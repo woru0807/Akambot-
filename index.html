@@ -127,6 +127,13 @@ form textarea{flex:1;resize:none;max-height:120px;border:1px solid var(--line);b
     <div class="set"><span>Phiên bản ứng dụng</span><span class="mut">v2.5 Pro</span></div>
     <div class="set"><span>Xóa danh sách phát</span><button id="clr">Xóa</button></div>
   </div>
+  <div class="card"><h2>🤖 Kết nối Discord</h2>
+    <p class="mut" style="margin:0 0 4px">Dán Webhook của kênh Discord. Mỗi góp ý sẽ được bot “Akam Hub Bot” gửi về kênh đó.</p>
+    <div class="row"><input id="dh" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/…"><button class="btn" id="dsave">Lưu</button></div>
+    <div class="row"><button class="ghost" id="dtest">Gửi thử</button><button class="ghost" id="ddel">Ngắt kết nối</button></div>
+    <div id="dmsg" class="mut" style="margin-top:10px"></div>
+    <p class="mut" style="font-size:13px;margin:10px 0 0">Webhook chỉ được lưu trên trình duyệt của bạn, không nằm trong mã nguồn. Đừng chia sẻ link này cho ai.</p>
+  </div>
 </section>
 
 <section id="p-gopy" hidden>
@@ -140,7 +147,7 @@ form textarea{flex:1;resize:none;max-height:120px;border:1px solid var(--line);b
 
 <script>
 const $=id=>document.getElementById(id);
-const HOOK="https://discord.com/api/webhooks/1571372533452636161/5Lb9uvmmwy2R3MNoPEUPMaicMKS1lGDfjf2D3jppghhnBf6ibNWesdtXru6o5yONvXk_";/* Tạm thời: ai xem mã nguồn cũng thấy link này. Khi đã dùng Worker, hãy xoá dòng này. */
+const HOOK="";
 const API="";/* Dán URL Cloudflare Worker của bạn vào đây, ví dụ "https://akam.ten-ban.workers.dev" (không có dấu / ở cuối) */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
@@ -268,17 +275,27 @@ const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==="d
 function themeLabel(){$("theme").textContent=isDark()?"Đang bật":"Đang tắt"}
 $("theme").onclick=()=>{const t=isDark()?"light":"dark";document.documentElement.dataset.theme=t;LS.set("akam:theme",t);themeLabel()};
 {const t=LS.get("akam:theme",null);if(t)document.documentElement.dataset.theme=t}
+const DH_RE=/^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/;
+function discord(title,text){
+  const u=LS.get("akam:dh","");if(!u)return Promise.reject(0);
+  return fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:"Akam Hub Bot",allowed_mentions:{parse:[]},embeds:[{title,description:text.slice(0,1500),color:1096065,timestamp:new Date().toISOString(),footer:{text:"Akam Hub"}}]})});
+}
+function dstate(){$("dmsg").textContent=LS.get("akam:dh","")?"✅ Đã kết nối Discord trên thiết bị này.":"Chưa kết nối.";$("dh").value=""}
+$("dsave").onclick=()=>{const u=$("dh").value.trim();if(!DH_RE.test(u)){$("dmsg").textContent="Link webhook không hợp lệ. Link đúng bắt đầu bằng https://discord.com/api/webhooks/";return}LS.set("akam:dh",u);dstate();$("dmsg").textContent="✅ Đã lưu. Bấm “Gửi thử” để kiểm tra."};
+$("dtest").onclick=async()=>{$("dmsg").textContent="Đang gửi thử…";try{const r=await discord("✅ Kết nối thành công","Akam Hub đã kết nối với Discord của bạn.");$("dmsg").textContent=r.ok?"✅ Đã gửi, hãy xem kênh Discord của bạn.":"❌ Discord từ chối (link sai hoặc webhook đã bị xóa)."}catch(e){$("dmsg").textContent=LS.get("akam:dh","")?"❌ Không gửi được (hãy mở trang ngoài Claude, ví dụ trên GitHub Pages).":"Hãy dán link webhook và bấm Lưu trước."}};
+$("ddel").onclick=()=>{LS.set("akam:dh","");dstate()};
+dstate();
 $("fsend").onclick=async()=>{
   const v=$("fb").value.trim(),m=$("fmsg"),b=$("fsend");if(!v){m.textContent="Hãy nhập nội dung trước khi gửi.";return}
   if(Date.now()-LS.get("akam:fbt",0)<30000){m.textContent="Bạn gửi hơi nhanh, hãy đợi ít giây rồi gửi lại.";return}
   b.disabled=true;m.textContent="Đang gửi…";
   try{
-    const r=API?await fetch(API+"/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:v})}):await fetch(HOOK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:"Akam Hub Bot",allowed_mentions:{parse:[]},embeds:[{title:"💬 Góp ý mới",description:v.slice(0,1500),color:1096065,timestamp:new Date().toISOString(),footer:{text:"Akam Hub"}}]})});
+    const r=API?await fetch(API+"/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:v})}):await discord("💬 Góp ý mới",v);
     if(!r.ok)throw 0;
     LS.set("akam:fbt",Date.now());$("fb").value="";m.textContent="Đã gửi về Discord, cảm ơn bạn! 💚";
   }catch(e){
     const a=LS.get("akam:fb",[]);a.push({t:Date.now(),v});LS.set("akam:fb",a);
-    m.textContent="Chưa gửi được về Discord (hãy mở trang ngoài Claude, ví dụ trên GitHub Pages). Góp ý đã được lưu tạm trên máy bạn.";
+    m.textContent=(LS.get("akam:dh","")||API?"Chưa gửi được về Discord (hãy mở trang ngoài Claude, ví dụ trên GitHub Pages). ":"Chưa kết nối Discord — hãy vào Cài đặt → Kết nối Discord. ")+"Góp ý đã được lưu tạm trên máy bạn.";
   }
   b.disabled=false;
 };
