@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Akam Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,800;1,900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--text:#16161d;--mut:#6b6b7b;--line:#e3e3ea;--g:#10b981;--g2:#2dd4bf;--r:#ef4444;--in:#f0f0f5;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -70,9 +71,37 @@ textarea.fb{width:100%;height:120px;resize:none;margin:12px 0}
 form{display:flex;gap:8px;align-items:flex-end;padding:10px 14px 12px;border-top:1px solid var(--line)}
 form textarea{flex:1;resize:none;max-height:120px;border:1px solid var(--line);background:var(--in);color:var(--text);border-radius:16px;padding:10px 14px;font:inherit;outline:none}
 #send{width:42px;height:42px;border:0;border-radius:50%;color:#fff;font-size:18px;cursor:pointer;background:linear-gradient(135deg,var(--g),var(--g2))}
+
+/* ===== Neon: nền màu + sao bay + chữ gaming ===== */
+:root:root:root:not([data-theme="light"]){--bg:#0a0a12;--card:rgba(20,18,32,.64);--text:#f3f1fa;--mut:#aaa7c0;--line:rgba(255,255,255,.13);--in:rgba(8,8,16,.72);color-scheme:dark}
+:root[data-theme="light"] #bg,:root[data-theme="light"] #stars{display:none}
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0a0a12;pointer-events:none}
+#bg i{position:absolute;width:85vmax;height:85vmax;border-radius:50%;will-change:transform}
+#bg i:nth-child(1){left:-35vmax;top:-30vmax;background:radial-gradient(closest-side,rgba(255,36,70,.85),transparent);animation:f1 20s ease-in-out infinite alternate}
+#bg i:nth-child(2){right:-40vmax;top:-5vmax;background:radial-gradient(closest-side,rgba(255,200,40,.75),transparent);animation:f2 24s ease-in-out infinite alternate}
+#bg i:nth-child(3){left:-40vmax;bottom:-40vmax;background:radial-gradient(closest-side,rgba(255,70,190,.8),transparent);animation:f3 22s ease-in-out infinite alternate}
+#bg i:nth-child(4){right:-35vmax;bottom:-35vmax;background:radial-gradient(closest-side,rgba(40,120,255,.85),transparent);animation:f4 26s ease-in-out infinite alternate}
+@keyframes f1{to{transform:translate(45vmax,35vmax) scale(1.2)}}
+@keyframes f2{to{transform:translate(-45vmax,30vmax) scale(1.15)}}
+@keyframes f3{to{transform:translate(45vmax,-35vmax) scale(1.25)}}
+@keyframes f4{to{transform:translate(-45vmax,-35vmax) scale(1.1)}}
+#bg::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.5px) 0 0/16px 16px;-webkit-mask:linear-gradient(to top,#000,transparent 70%);mask:linear-gradient(to top,#000,transparent 70%);animation:dots 14s linear infinite}
+@keyframes dots{to{background-position:0 -160px}}
+#bg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 70px,rgba(255,255,255,.05) 70px 74px),radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.55))}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.app{position:relative;z-index:1}
+.card,nav,.sub{-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35)}
+nav{background:rgba(12,10,22,.55);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:12px 18px;margin-top:12px;font-size:16px}
+.sub{background:rgba(12,10,22,.45);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:10px 18px;margin-top:10px}
+nav,.sub,.card h2{font-family:"Exo 2","Nunito",system-ui,sans-serif;font-style:italic;font-weight:800;letter-spacing:.2px}
+nav a.brand{font-weight:900;font-size:22px;background:linear-gradient(180deg,#fff 0%,#ffc2cc 35%,#ff2d4a 62%,#a30f2c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(255,45,74,.75))}
+nav a.on,.sub a.on{color:#fff;text-shadow:0 0 10px #ff4fb8,0 0 24px rgba(255,79,184,.65)}
+body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#chat{background:rgba(6,6,12,.35)}
 </style>
 </head>
 <body>
+<div id="bg"><i></i><i></i><i></i><i></i></div><canvas id="stars"></canvas>
 <div class="app">
 <nav><a class="brand" href="#sanh">▶ Akam Hub</a><a data-p="sanh" href="#sanh">🏠 Sảnh</a><a data-p="nhac" href="#nhac">🎵 Nhạc</a><a data-p="game" href="#game">🎮 Game</a><a data-p="ai" href="#ai">✨ AI</a></nav>
 <div class="sub"><a data-p="caidat" href="#caidat">⚙️ Cài đặt</a><a data-p="gopy" href="#gopy">💬 Góp ý</a></div>
@@ -134,6 +163,13 @@ form textarea{flex:1;resize:none;max-height:120px;border:1px solid var(--line);b
     <div id="dmsg" class="mut" style="margin-top:10px"></div>
     <p class="mut" style="font-size:13px;margin:10px 0 0">Webhook chỉ được lưu trên trình duyệt của bạn, không nằm trong mã nguồn. Đừng chia sẻ link này cho ai.</p>
   </div>
+  <div class="card"><h2>🔑 Khóa AI (Nova)</h2>
+    <p class="mut" style="margin:0 0 4px">Dán API key Anthropic để Nova trả lời ngay trên trang này. Lấy key tại console.anthropic.com → API keys.</p>
+    <div class="row"><input id="ak" type="password" autocomplete="off" placeholder="sk-ant-…"><button class="btn" id="aksave">Lưu</button></div>
+    <div class="row"><button class="ghost" id="aktest">Thử</button><button class="ghost" id="akdel">Xóa key</button></div>
+    <div id="akmsg" class="mut" style="margin-top:10px"></div>
+    <p class="mut" style="font-size:13px;margin:10px 0 0">Key chỉ lưu trong trình duyệt của bạn. Hãy tạo key riêng và đặt hạn mức chi tiêu thấp. Đừng chia sẻ key.</p>
+  </div>
 </section>
 
 <section id="p-gopy" hidden>
@@ -148,7 +184,7 @@ form textarea{flex:1;resize:none;max-height:120px;border:1px solid var(--line);b
 <script>
 const $=id=>document.getElementById(id);
 const HOOK="";
-const API="https://floral-hall-1009.nphi0807.workers.dev";
+const API="";/* Dán URL Cloudflare Worker của bạn vào đây, ví dụ "https://akam.ten-ban.workers.dev" (không có dấu / ở cuối) */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- Điều hướng ---------- */
@@ -285,6 +321,17 @@ $("dsave").onclick=()=>{const u=$("dh").value.trim();if(!DH_RE.test(u)){$("dmsg"
 $("dtest").onclick=async()=>{$("dmsg").textContent="Đang gửi thử…";try{const r=await discord("✅ Kết nối thành công","Akam Hub đã kết nối với Discord của bạn.");$("dmsg").textContent=r.ok?"✅ Đã gửi, hãy xem kênh Discord của bạn.":"❌ Discord từ chối (link sai hoặc webhook đã bị xóa)."}catch(e){$("dmsg").textContent=LS.get("akam:dh","")?"❌ Không gửi được (hãy mở trang ngoài Claude, ví dụ trên GitHub Pages).":"Hãy dán link webhook và bấm Lưu trước."}};
 $("ddel").onclick=()=>{LS.set("akam:dh","");dstate()};
 dstate();
+const AH=k=>({"x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true","content-type":"application/json"});
+function akstate(){$("akmsg").textContent=LS.get("akam:ak","")?"✅ Đã lưu key trên thiết bị này.":"Chưa có key.";$("ak").value=""}
+$("aksave").onclick=()=>{const k=$("ak").value.trim();if(!/^sk-ant-[\w-]{20,}$/.test(k)){$("akmsg").textContent="Key không hợp lệ. Key đúng bắt đầu bằng sk-ant-";return}LS.set("akam:ak",k);akstate();$("akmsg").textContent="✅ Đã lưu. Bấm “Thử” để kiểm tra."};
+$("akdel").onclick=()=>{LS.set("akam:ak","");akstate()};
+$("aktest").onclick=async()=>{
+  const k=LS.get("akam:ak","");if(!k){$("akmsg").textContent="Hãy dán key và bấm Lưu trước.";return}
+  $("akmsg").textContent="Đang thử…";
+  try{const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:AH(k),body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:20,messages:[{role:"user",content:"Say OK"}]})});const j=await r.json();$("akmsg").textContent=r.ok?"✅ Key hoạt động, Nova sẵn sàng.":"❌ "+((j.error&&j.error.message)||"Key bị từ chối.")}
+  catch(e){$("akmsg").textContent="❌ Không kết nối được (hãy mở trang ngoài Claude, ví dụ trên GitHub Pages)."}
+};
+akstate();
 $("fsend").onclick=async()=>{
   const v=$("fb").value.trim(),m=$("fmsg"),b=$("fsend");if(!v){m.textContent="Hãy nhập nội dung trước khi gửi.";return}
   if(Date.now()-LS.get("akam:fbt",0)<30000){m.textContent="Bạn gửi hơi nhanh, hãy đợi ít giây rồi gửi lại.";return}
@@ -359,11 +406,17 @@ async function ask(text){
   ctrl=new AbortController();setBusy(true);let out="";
   try{
     if(sample){const r=await sample(h,{signal:ctrl.signal,cache:false,modelTier:"complex",onText:({text:t})=>{out=t;d.innerHTML=md(t);c.scrollTop=c.scrollHeight}});out=r.text||out}
-    else{const r=await fetch(API+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:h}),signal:ctrl.signal});if(!r.ok)throw{code:"no_server"};out=(await r.json()).text||"";d.innerHTML=md(out)}
+    else if(API){const r=await fetch(API+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:h}),signal:ctrl.signal});if(!r.ok)throw{code:"no_server"};out=(await r.json()).text||"";d.innerHTML=md(out)}
+    else{
+      const k=LS.get("akam:ak","");if(!k)throw{code:"no_server"};
+      const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:AH(k),body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:1500,messages:h}),signal:ctrl.signal});
+      const j=await r.json();if(!r.ok)throw{code:r.status===401?"bad_key":"api_err",message:(j.error&&j.error.message)||""};
+      out=(j.content||[]).map(c=>c.text||"").join("");d.innerHTML=md(out);
+    }
   }
   catch(e){
     if(e&&e.text)out=e.text;
-    if(!(e&&e.name==="AbortError")){note(e&&e.code==="not_granted"?"Bạn cần cho phép Nova dùng Claude để trò chuyện.":e&&e.code==="rate_limited"?"Bạn gửi hơi nhanh, hãy thử lại sau ít giây.":e&&e.code==="no_server"?"Nova chưa được bật trên trang này (chủ trang cần cài Worker và dán URL vào biến API).":"Có lỗi xảy ra, hãy thử lại.")}
+    if(!(e&&e.name==="AbortError")){note(e&&e.code==="not_granted"?"Bạn cần cho phép Nova dùng Claude để trò chuyện.":e&&e.code==="rate_limited"?"Bạn gửi hơi nhanh, hãy thử lại sau ít giây.":e&&e.code==="bad_key"?"API key không đúng, hãy kiểm tra lại trong Cài đặt.":e&&e.code==="api_err"?"Anthropic báo lỗi: "+(e.message||"không rõ"):e&&e.code==="no_server"?"Nova chưa được bật: vào Cài đặt → Khóa AI và dán API key của bạn.":"Có lỗi xảy ra, hãy thử lại.")}
   }
   setBusy(false);ctrl=null;
   if(out){S.msgs.push({role:"assistant",content:out});save()}else S.msgs.pop();
@@ -375,6 +428,38 @@ $("inp").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&matchMe
 $("new").onclick=()=>{if(busy&&ctrl)ctrl.abort();S.msgs=[];save();note("");renderChat()};
 
 themeLabel();drawQ();renderModes();renderLang();renderChat();route();
+
+/* Sao trắng bay liên tục từ dưới lên */
+(()=>{
+  const cv=document.getElementById("stars");if(!cv||!cv.getContext)return;
+  const cx=cv.getContext("2d"),dpr=Math.min(window.devicePixelRatio||1,2);
+  const k=matchMedia("(prefers-reduced-motion: reduce)").matches?.35:1;
+  let W=0,H=0,S=[];
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  function mk(s,fresh){const big=Math.random()<.24;s=s||{};s.big=big;s.r=big?rnd(4,8):rnd(.7,2);s.x=rnd(-.15*W,W);s.y=fresh?rnd(0,H):H+rnd(10,60);s.vy=big?rnd(30,70):rnd(45,130);s.vx=rnd(10,45);s.tw=rnd(1.5,4);s.ph=rnd(0,6.28);return s}
+  function fit(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+  function spark(x,y,r){cx.beginPath();cx.moveTo(x,y-r);cx.quadraticCurveTo(x,y,x+r,y);cx.quadraticCurveTo(x,y,x,y+r);cx.quadraticCurveTo(x,y,x-r,y);cx.quadraticCurveTo(x,y,x,y-r);cx.fill()}
+  fit();
+  const n=Math.round(Math.min(110,Math.max(45,W*H/9000)));
+  for(let i=0;i<n;i++)S.push(mk(null,true));
+  addEventListener("resize",fit);
+  let last=performance.now();
+  function tick(t){
+    requestAnimationFrame(tick);
+    const dt=Math.min((t-last)/1000,.05);last=t;
+    if(document.documentElement.dataset.theme==="light"){return}
+    cx.clearRect(0,0,W,H);cx.fillStyle="#fff";
+    for(const s of S){
+      s.y-=s.vy*dt*k;s.x+=s.vx*dt*k;
+      if(s.y<-20||s.x>W+20)mk(s,false);
+      const a=.55+.45*Math.sin(t/1000*s.tw+s.ph);
+      if(s.big){cx.globalAlpha=a*.22;cx.beginPath();cx.arc(s.x,s.y,s.r*1.9,0,6.2832);cx.fill();cx.globalAlpha=a;spark(s.x,s.y,s.r)}
+      else{cx.globalAlpha=a*.9;cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.2832);cx.fill()}
+    }
+    cx.globalAlpha=1;
+  }
+  requestAnimationFrame(tick);
+})();
 </script>
 </body>
 </html>
