@@ -140,6 +140,8 @@ form textarea{flex:1;resize:none;max-height:120px;border:1px solid var(--line);b
 
 <script>
 const $=id=>document.getElementById(id);
+const HOOK="https://discord.com/api/webhooks/1571372533452636161/5Lb9uvmmwy2R3MNoPEUPMaicMKS1lGDfjf2D3jppghhnBf6ibNWesdtXru6o5yONvXk_";/* Tạm thời: ai xem mã nguồn cũng thấy link này. Khi đã dùng Worker, hãy xoá dòng này. */
+const API="";/* Dán URL Cloudflare Worker của bạn vào đây, ví dụ "https://akam.ten-ban.workers.dev" (không có dấu / ở cuối) */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- Điều hướng ---------- */
@@ -268,14 +270,15 @@ $("theme").onclick=()=>{const t=isDark()?"light":"dark";document.documentElement
 {const t=LS.get("akam:theme",null);if(t)document.documentElement.dataset.theme=t}
 $("fsend").onclick=async()=>{
   const v=$("fb").value.trim(),m=$("fmsg"),b=$("fsend");if(!v){m.textContent="Hãy nhập nội dung trước khi gửi.";return}
+  if(Date.now()-LS.get("akam:fbt",0)<30000){m.textContent="Bạn gửi hơi nhanh, hãy đợi ít giây rồi gửi lại.";return}
   b.disabled=true;m.textContent="Đang gửi…";
   try{
-    const r=await fetch("/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:v})});
+    const r=API?await fetch(API+"/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:v})}):await fetch(HOOK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:"Akam Hub Bot",allowed_mentions:{parse:[]},embeds:[{title:"💬 Góp ý mới",description:v.slice(0,1500),color:1096065,timestamp:new Date().toISOString(),footer:{text:"Akam Hub"}}]})});
     if(!r.ok)throw 0;
-    $("fb").value="";m.textContent="Đã gửi về Discord, cảm ơn bạn! 💚";
+    LS.set("akam:fbt",Date.now());$("fb").value="";m.textContent="Đã gửi về Discord, cảm ơn bạn! 💚";
   }catch(e){
     const a=LS.get("akam:fb",[]);a.push({t:Date.now(),v});LS.set("akam:fb",a);
-    m.textContent="Chưa kết nối Discord (cần chạy server.js). Góp ý đã được lưu tạm trên máy bạn.";
+    m.textContent="Chưa gửi được về Discord (hãy mở trang ngoài Claude, ví dụ trên GitHub Pages). Góp ý đã được lưu tạm trên máy bạn.";
   }
   b.disabled=false;
 };
@@ -339,11 +342,11 @@ async function ask(text){
   ctrl=new AbortController();setBusy(true);let out="";
   try{
     if(sample){const r=await sample(h,{signal:ctrl.signal,cache:false,modelTier:"complex",onText:({text:t})=>{out=t;d.innerHTML=md(t);c.scrollTop=c.scrollHeight}});out=r.text||out}
-    else{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:h}),signal:ctrl.signal});if(!r.ok)throw{code:"no_server"};out=(await r.json()).text||"";d.innerHTML=md(out)}
+    else{const r=await fetch(API+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:h}),signal:ctrl.signal});if(!r.ok)throw{code:"no_server"};out=(await r.json()).text||"";d.innerHTML=md(out)}
   }
   catch(e){
     if(e&&e.text)out=e.text;
-    if(!(e&&e.name==="AbortError")){note(e&&e.code==="not_granted"?"Bạn cần cho phép Nova dùng Claude để trò chuyện.":e&&e.code==="rate_limited"?"Bạn gửi hơi nhanh, hãy thử lại sau ít giây.":e&&e.code==="no_server"?"Nova cần chạy kèm server.js (có ANTHROPIC_API_KEY) hoặc mở trong Claude.":"Có lỗi xảy ra, hãy thử lại.")}
+    if(!(e&&e.name==="AbortError")){note(e&&e.code==="not_granted"?"Bạn cần cho phép Nova dùng Claude để trò chuyện.":e&&e.code==="rate_limited"?"Bạn gửi hơi nhanh, hãy thử lại sau ít giây.":e&&e.code==="no_server"?"Nova chưa được bật trên trang này (chủ trang cần cài Worker và dán URL vào biến API).":"Có lỗi xảy ra, hãy thử lại.")}
   }
   setBusy(false);ctrl=null;
   if(out){S.msgs.push({role:"assistant",content:out});save()}else S.msgs.pop();
