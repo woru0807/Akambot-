@@ -4,462 +4,225 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Akam Hub</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,800;1,900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#f4f5f7;--card:#fff;--text:#16161d;--mut:#6b6b7b;--line:#e3e3ea;--g:#10b981;--g2:#2dd4bf;--r:#ef4444;--in:#f0f0f5;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121214;--card:#1b1b1f;--text:#ececf2;--mut:#8d8d9b;--line:#2a2a31;--in:#0b0b0e;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#121214;--card:#1b1b1f;--text:#ececf2;--mut:#8d8d9b;--line:#2a2a31;--in:#0b0b0e;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.app{max-width:560px;margin:0 auto;padding:0 16px 28px}
-nav{display:flex;gap:6px 14px;flex-wrap:wrap;padding:14px 0 10px;font-weight:600;font-size:15px}
-nav a,.sub a{color:var(--text);text-decoration:none;white-space:nowrap}
-nav a.brand{color:var(--r);font-weight:700}nav a.on{color:var(--g)}
-.sub{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
-.sub a{color:var(--mut)}.sub a.on{color:var(--text);font-weight:600}
-.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px;margin-top:18px}
-.card h2{margin:0 0 8px;font-size:20px}
-.center{text-align:center}.center h2{color:var(--g)}.mut{color:var(--mut)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.tile{display:block;text-decoration:none;color:var(--text);padding:16px;border-radius:20px;margin:0!important}
-.tile b{display:block}.tile span{font-size:13px;color:var(--mut)}
-.np{background:linear-gradient(145deg,rgba(16,185,129,.18),var(--card) 60%)}
-.nowt{color:var(--g);font-weight:700;margin:0 0 14px;overflow-wrap:anywhere}
-.stage{aspect-ratio:16/9;background:#000;border-radius:18px;overflow:hidden;display:grid;place-items:center;color:#8d8d9b;text-align:center;padding:10px;font-size:15px}
-.stage:has(iframe){padding:0}
-.stage iframe{width:100%;height:100%;border:0;display:block}
-.stage a{color:var(--g)}
-.ctl{display:flex;align-items:center;justify-content:space-between;margin:22px 4px 12px}
-.ib{background:none;border:0;color:var(--mut);font-size:22px;padding:8px;cursor:pointer}.ib.on{color:var(--g)}
-.pp{width:68px;height:68px;border-radius:50%;border:0;font-size:26px;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--g),var(--g2));box-shadow:0 0 28px rgba(16,185,129,.45)}
-input[type=range]{width:100%;accent-color:var(--g)}
-.tm{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
-.row{display:flex;gap:10px;margin-top:12px}
-.row input,textarea.fb{flex:1;min-width:0;background:var(--in);border:1px solid var(--line);color:var(--text);border-radius:16px;padding:13px 14px;font:inherit;outline:none}
-.btn{border:0;border-radius:16px;padding:12px 20px;color:#fff;font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--g),var(--g2))}
-.q{list-style:none;margin:12px 0 0;padding:0}
-.q li{display:flex;align-items:center;gap:8px;padding:10px 2px;border-top:1px solid var(--line)}
-.q li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
-.q li.cur span{color:var(--g);font-weight:600}
-.q button{background:none;border:0;color:var(--mut);font-size:16px;cursor:pointer}
-#msg,#note{font-size:13px;color:var(--mut);min-height:18px;margin-top:8px}#note{color:#e5484d;padding:0 14px;display:none}
-.set{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
-.set button{background:none;border:0;color:var(--g);font:inherit;font-weight:700;cursor:pointer}
-textarea.fb{width:100%;height:120px;resize:none;margin:12px 0}
-.chat{display:flex;flex-direction:column;height:min(620px,calc(100dvh - 150px));padding:0;overflow:hidden}
-.ch{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
-.ghost{background:none;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:5px 11px;font-size:13px;cursor:pointer}
-.ch .r{display:flex;gap:6px;align-items:center}.ch select{background:var(--in);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:5px 6px;font-size:13px;max-width:128px}
-.modes{display:flex;gap:8px;padding:10px 14px;overflow-x:auto}
-.mode{white-space:nowrap;border:0;border-radius:99px;padding:6px 13px;font-size:13px;background:var(--in);color:var(--text);cursor:pointer}
-.mode.on{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff}
-#chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
-.msg{max-width:92%;padding:10px 14px;border-radius:18px;overflow-wrap:anywhere}
-.msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;border-bottom-right-radius:6px;white-space:pre-wrap}
-.msg.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
-.msg p{margin:0 0 8px}.msg p:last-child{margin:0}.msg ul,.msg ol{margin:4px 0 8px;padding-left:22px}.msg h3,.msg h4{margin:8px 0 4px}
-.msg code{background:var(--in);padding:1px 6px;border-radius:6px;font-size:.88em}
-.msg pre{background:#0a0a12;color:#e8e8ff;padding:12px;border-radius:12px;overflow-x:auto}.msg pre code{background:none;padding:0}
-.tools button{background:none;border:0;color:var(--mut);font-size:12px;padding:6px 6px 0 0;cursor:pointer}
-.dots span{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--mut);animation:b 1s infinite}
-.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
-@keyframes b{0%,80%,100%{opacity:.3}40%{opacity:1}}
-#empty{margin:auto;text-align:center}#empty p{color:var(--mut)}
-.sug{display:grid;gap:8px}.sug button{text-align:left;background:var(--card);border:1px solid var(--line);color:var(--text);padding:10px 13px;border-radius:14px;font:inherit;font-size:14px;cursor:pointer}
-form{display:flex;gap:8px;align-items:flex-end;padding:10px 14px 12px;border-top:1px solid var(--line)}
-form textarea{flex:1;resize:none;max-height:120px;border:1px solid var(--line);background:var(--in);color:var(--text);border-radius:16px;padding:10px 14px;font:inherit;outline:none}
-#send{width:42px;height:42px;border:0;border-radius:50%;color:#fff;font-size:18px;cursor:pointer;background:linear-gradient(135deg,var(--g),var(--g2))}
-
-/* ===== Neon: nền màu + sao bay + chữ gaming ===== */
-:root:root:root:not([data-theme="light"]){--bg:#0a0a12;--card:rgba(20,18,32,.64);--text:#f3f1fa;--mut:#aaa7c0;--line:rgba(255,255,255,.13);--in:rgba(8,8,16,.72);color-scheme:dark}
-:root[data-theme="light"] #bg,:root[data-theme="light"] #stars{display:none}
-#bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0a0a12;pointer-events:none}
-#bg i{position:absolute;width:85vmax;height:85vmax;border-radius:50%;will-change:transform}
-#bg i:nth-child(1){left:-35vmax;top:-30vmax;background:radial-gradient(closest-side,rgba(255,36,70,.85),transparent);animation:f1 20s ease-in-out infinite alternate}
-#bg i:nth-child(2){right:-40vmax;top:-5vmax;background:radial-gradient(closest-side,rgba(255,200,40,.75),transparent);animation:f2 24s ease-in-out infinite alternate}
-#bg i:nth-child(3){left:-40vmax;bottom:-40vmax;background:radial-gradient(closest-side,rgba(255,70,190,.8),transparent);animation:f3 22s ease-in-out infinite alternate}
-#bg i:nth-child(4){right:-35vmax;bottom:-35vmax;background:radial-gradient(closest-side,rgba(40,120,255,.85),transparent);animation:f4 26s ease-in-out infinite alternate}
-@keyframes f1{to{transform:translate(45vmax,35vmax) scale(1.2)}}
-@keyframes f2{to{transform:translate(-45vmax,30vmax) scale(1.15)}}
-@keyframes f3{to{transform:translate(45vmax,-35vmax) scale(1.25)}}
-@keyframes f4{to{transform:translate(-45vmax,-35vmax) scale(1.1)}}
-#bg::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.5px) 0 0/16px 16px;-webkit-mask:linear-gradient(to top,#000,transparent 70%);mask:linear-gradient(to top,#000,transparent 70%);animation:dots 14s linear infinite}
-@keyframes dots{to{background-position:0 -160px}}
-#bg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 70px,rgba(255,255,255,.05) 70px 74px),radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.55))}
-#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.app{position:relative;z-index:1}
-.card,nav,.sub{-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35)}
-nav{background:rgba(12,10,22,.55);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:12px 18px;margin-top:12px;font-size:16px}
-.sub{background:rgba(12,10,22,.45);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:10px 18px;margin-top:10px}
-nav,.sub,.card h2{font-family:"Exo 2","Nunito",system-ui,sans-serif;font-style:italic;font-weight:800;letter-spacing:.2px}
-nav a.brand{font-weight:900;font-size:22px;background:linear-gradient(180deg,#fff 0%,#ffc2cc 35%,#ff2d4a 62%,#a30f2c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(255,45,74,.75))}
-nav a.on,.sub a.on{color:#fff;text-shadow:0 0 10px #ff4fb8,0 0 24px rgba(255,79,184,.65)}
-body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-#chat{background:rgba(6,6,12,.35)}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,800;1,900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div id="bg"><i></i><i></i><i></i><i></i></div><canvas id="stars"></canvas>
-<div class="app">
-<nav><a class="brand" href="#sanh">▶ Akam Hub</a><a data-p="sanh" href="#sanh">🏠 Sảnh</a><a data-p="nhac" href="#nhac">🎵 Nhạc</a><a data-p="game" href="#game">🎮 Game</a><a data-p="ai" href="#ai">✨ AI</a></nav>
-<div class="sub"><a data-p="caidat" href="#caidat">⚙️ Cài đặt</a><a data-p="gopy" href="#gopy">💬 Góp ý</a></div>
+<div id="bg"><i></i><i></i><i></i><i></i></div>
+<canvas id="stars"></canvas>
+<div id="ov"></div>
 
-<section id="p-sanh">
-  <div class="card center"><h2>Sảnh Akam Hub</h2><p class="mut" style="margin:0">Chào mừng bạn đến với hệ thống giải trí tổng hợp.</p></div>
-  <div class="grid">
-    <a class="card tile" href="#nhac">🎵<b>Nghe nhạc</b><span>Dán link bất kỳ</span></a>
-    <a class="card tile" href="#ai">✨<b>Hỏi Nova AI</b><span>Trợ lý thông minh</span></a>
-  </div>
-</section>
+<aside id="drawer" inert>
+  <div class="dh"><a class="brand" href="#sanh">▶ Akam Hub</a><button id="dclose" aria-label="Đóng menu">✕</button></div>
+  <a data-p="sanh" href="#sanh">🏠 Sảnh</a>
+  <div class="dt">Giải trí</div>
+  <a data-p="nhac" href="#nhac">🎵 Nhạc</a>
+  <a data-p="game" href="#game">🎮 Game</a>
+  <div class="dt">Công cụ</div>
+  <a data-p="ai" href="#ai">✨ AI</a>
+  <div class="dt">Hệ thống</div>
+  <a data-p="caidat" href="#caidat">⚙️ Cài đặt</a>
+  <a data-p="gopy" href="#gopy">💬 Góp ý</a>
+</aside>
 
-<section id="p-nhac" hidden>
-  <div class="card np">
-    <p class="nowt" id="nowt">Chưa có bài nào đang phát</p>
-    <div class="stage" id="stage">Dán link bên dưới để bắt đầu nghe nhạc 🎵</div>
-    <div class="ctl">
-      <button class="ib" id="shuf" aria-label="Ngẫu nhiên">🔀</button>
-      <button class="ib" id="prev" aria-label="Bài trước">⏮</button>
-      <button class="pp" id="pp" aria-label="Phát/Dừng">▶</button>
-      <button class="ib" id="next" aria-label="Bài sau">⏭</button>
-      <button class="ib" id="rep" aria-label="Lặp lại">🔁</button>
+<div id="auth" class="modal" hidden>
+  <div class="sheet">
+    <button id="aclose" class="x" aria-label="Đóng">✕</button>
+    <div id="pa">
+      <div class="tabs"><button id="tlogin" class="on" type="button">Đăng nhập</button><button id="treg" type="button">Đăng ký</button></div>
+      <div id="gwrap">
+        <div id="gbtn">
+          <button type="button" class="gfb" id="gfb">
+            <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+            <span id="gtxt">Đăng nhập bằng Google</span>
+          </button>
+        </div>
+        <div class="hr"></div>
+      </div>
+      <form id="aform" novalidate>
+        <div id="regf" hidden>
+          <div class="two">
+            <label>Họ<input id="fl" autocomplete="family-name" maxlength="30" placeholder="Họ của bạn"></label>
+            <label>Tên<input id="ff" autocomplete="given-name" maxlength="30" placeholder="Tên của bạn"></label>
+          </div>
+          <label>Biệt danh <small>(không bắt buộc)</small><input id="fn" maxlength="30" placeholder="Biệt danh của bạn"></label>
+          <label>Ngày/tháng/năm sinh<input id="fb" type="date"></label>
+        </div>
+        <label id="lu"><span id="lut">Tên đăng nhập</span><input id="au" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false"></label>
+        <div id="regg" hidden>
+          <div class="glab">Giới tính</div>
+          <div class="gen">
+            <label class="rd"><input type="radio" name="gd" id="gnam" value="nam">Nam</label>
+            <label class="rd"><input type="radio" name="gd" id="gnu" value="nu">Nữ</label>
+          </div>
+        </div>
+        <label>Mật khẩu của bạn<input id="ap" type="password" autocomplete="current-password" placeholder="Mật khẩu của bạn"></label>
+        <label id="lp2" hidden>Nhập lại mật khẩu<input id="ap2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></label>
+        <button class="go" id="asubmit" type="submit">Đăng nhập</button>
+        <div id="amsg" class="amsg"></div>
+      </form>
+      <div class="links">
+        <button type="button" class="lnk u" id="forgot" hidden>Quên mật khẩu?</button>
+        <button type="button" class="lnk u" id="swmode">Chưa có tài khoản? Đăng ký</button>
+      </div>
+      <p class="anote" id="anote">Tài khoản được lưu ngay trên thiết bị này, chưa đồng bộ giữa các máy.</p>
     </div>
-    <input type="range" id="seek" min="0" max="100" value="0" step="1">
-    <div class="tm"><span id="t1">0:00</span><span id="t2">0:00</span></div>
-  </div>
-  <div class="card">
-    <h2>🌐 Phát nhạc từ link bất kỳ</h2>
-    <div class="row"><input id="url" type="url" placeholder="Dán link YouTube, Spotify, SoundCloud, mp3…"><button class="btn" id="go">▶ Phát</button></div>
-    <div id="msg"></div>
-    <ul class="q" id="queue"></ul>
-  </div>
-</section>
 
-<section id="p-game" hidden>
-  <div class="card center"><h2>Kho Game</h2><p class="mut" style="margin:0">Danh sách game và tiện ích Script đang được cập nhật.</p></div>
-</section>
+    <div id="pf" hidden>
+      <h3 class="ft">Quên mật khẩu</h3>
+      <form id="fform">
+        <label>Email đã đăng ký<input id="fe" type="email" autocomplete="email" maxlength="120" autocapitalize="none" spellcheck="false"></label>
+        <div id="fstep2" hidden>
+          <label>Mã 4 số trong email<input id="fc" class="code" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="••••"></label>
+          <label>Mật khẩu mới<input id="fp" type="password" autocomplete="new-password"></label>
+          <label>Nhập lại mật khẩu mới<input id="fp2" type="password" autocomplete="new-password"></label>
+        </div>
+        <button class="go" id="fgo" type="submit">Gửi mã</button>
+        <div id="fmsg" class="amsg"></div>
+      </form>
+      <div class="frow" style="justify-content:space-between;margin:8px 0 0">
+        <button type="button" class="lnk" id="fback">← Quay lại đăng nhập</button>
+        <button type="button" class="lnk" id="fresend" hidden>Gửi lại mã</button>
+      </div>
+    </div>
 
-<section id="p-ai" hidden>
-  <div class="card chat">
-    <div class="ch"><b>✨ Nova AI</b><div class="r"><select id="lang" aria-label="Ngôn ngữ trả lời"></select><button class="ghost" id="new">+ Mới</button></div></div>
-    <div class="modes" id="modes"></div>
-    <div id="chat"></div>
-    <div id="note"></div>
-    <form id="form"><textarea id="inp" rows="1" placeholder="Hỏi Nova bất cứ điều gì…"></textarea><button type="submit" id="send" aria-label="Gửi">➤</button></form>
+    <div id="pb" hidden>
+      <div class="av" id="bav">A</div>
+      <h3 id="bname"></h3>
+      <p class="anote" id="bmail">Bạn đang đăng nhập trên thiết bị này.</p>
+      <button class="go" id="bout" type="button">Đăng xuất</button>
+    </div>
   </div>
-</section>
-
-<section id="p-caidat" hidden>
-  <div class="card"><h2>Cài đặt hệ thống</h2>
-    <div class="set"><span>Giao diện tối (Dark Mode)</span><button id="theme"></button></div>
-    <div class="set"><span>Phiên bản ứng dụng</span><span class="mut">v2.5 Pro</span></div>
-    <div class="set"><span>Xóa danh sách phát</span><button id="clr">Xóa</button></div>
-  </div>
-  <div class="card"><h2>🤖 Kết nối Discord</h2>
-    <p class="mut" style="margin:0 0 4px">Dán Webhook của kênh Discord. Mỗi góp ý sẽ được bot “Akam Hub Bot” gửi về kênh đó.</p>
-    <div class="row"><input id="dh" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/…"><button class="btn" id="dsave">Lưu</button></div>
-    <div class="row"><button class="ghost" id="dtest">Gửi thử</button><button class="ghost" id="ddel">Ngắt kết nối</button></div>
-    <div id="dmsg" class="mut" style="margin-top:10px"></div>
-    <p class="mut" style="font-size:13px;margin:10px 0 0">Webhook chỉ được lưu trên trình duyệt của bạn, không nằm trong mã nguồn. Đừng chia sẻ link này cho ai.</p>
-  </div>
-  <div class="card"><h2>🔑 Khóa AI (Nova)</h2>
-    <p class="mut" style="margin:0 0 4px">Dán API key Anthropic để Nova trả lời ngay trên trang này. Lấy key tại console.anthropic.com → API keys.</p>
-    <div class="row"><input id="ak" type="password" autocomplete="off" placeholder="sk-ant-…"><button class="btn" id="aksave">Lưu</button></div>
-    <div class="row"><button class="ghost" id="aktest">Thử</button><button class="ghost" id="akdel">Xóa key</button></div>
-    <div id="akmsg" class="mut" style="margin-top:10px"></div>
-    <p class="mut" style="font-size:13px;margin:10px 0 0">Key chỉ lưu trong trình duyệt của bạn. Hãy tạo key riêng và đặt hạn mức chi tiêu thấp. Đừng chia sẻ key.</p>
-  </div>
-</section>
-
-<section id="p-gopy" hidden>
-  <div class="card"><h2>Góp ý &amp; Báo lỗi</h2>
-    <textarea class="fb" id="fb" placeholder="Nhập ý kiến đóng góp của bạn…"></textarea>
-    <button class="btn" id="fsend" style="width:100%;padding:15px">Gửi đi</button>
-    <div id="fmsg" class="mut" style="margin-top:10px"></div>
-  </div>
-</section>
 </div>
 
-<script>
-const $=id=>document.getElementById(id);
-const HOOK="";
-const API="";/* Dán URL Cloudflare Worker của bạn vào đây, ví dụ "https://akam.ten-ban.workers.dev" (không có dấu / ở cuối) */
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+<div class="app">
+  <nav class="top">
+    <button id="menu" class="burger" aria-label="Mở menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <a class="brand" href="#sanh">▶ Akam Hub</a>
+    <button id="who" class="who" aria-label="Đăng nhập">👤</button>
+  </nav>
 
-/* ---------- Điều hướng ---------- */
-const PAGES=["sanh","nhac","game","ai","caidat","gopy"];
-function route(){
-  const h=location.hash.slice(1),p=PAGES.includes(h)?h:"sanh";
-  PAGES.forEach(n=>{$("p-"+n).hidden=n!==p});
-  document.querySelectorAll("[data-p]").forEach(a=>a.classList.toggle("on",a.dataset.p===p));
-  if(p==="ai")$("chat").scrollTop=$("chat").scrollHeight;
-}
-addEventListener("hashchange",route);
+  <section id="p-sanh">
+    <div class="card center"><h2>Sảnh Akam Hub</h2><p class="mut" style="margin:0">Chào mừng bạn đến với hệ thống giải trí tổng hợp.</p></div>
+    <div class="grid">
+      <a class="card tile" href="#nhac">🎵<b>Nghe nhạc</b><span>Dán link bất kỳ</span></a>
+      <a class="card tile" href="#ai">✨<b>Hỏi Nova AI</b><span>Trợ lý thông minh</span></a>
+    </div>
+  </section>
 
-/* ---------- Trình phát nhạc đa nguồn ---------- */
-function parse(u){
-  u=(u||"").trim();if(!u)return null;
-  if(!/^https?:\/\//i.test(u))u="https://"+u;
-  let url;try{url=new URL(u)}catch(e){return null}
-  const raw=url.hostname,h=raw.replace(/^(www\.|m\.|music\.)/,""),p=url.pathname,q=url.searchParams,base={open:url.href};
-  if(/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba|webm|mp4)$/i.test(p)){let n=p.split("/").pop();try{n=decodeURIComponent(n)}catch(e){}return{...base,k:"audio",src:url.href,label:"File: "+n}}
-  if(["youtu.be","youtube.com","youtube-nocookie.com"].includes(h)){
-    const id=h==="youtu.be"?p.slice(1):(q.get("v")||(p.match(/\/(?:shorts|embed|live|v)\/([\w-]{6,})/)||[])[1]),list=q.get("list");
-    const o="autoplay=1&enablejsapi=1&playsinline=1&rel=0";
-    if(id)return{...base,k:"yt",src:"https://www.youtube-nocookie.com/embed/"+id+"?"+o+(list?"&list="+list:""),label:"YouTube · "+id};
-    if(list)return{...base,k:"yt",src:"https://www.youtube-nocookie.com/embed/videoseries?list="+list+"&"+o,label:"YouTube · danh sách phát"};
-  }
-  if(h==="open.spotify.com"){const m=p.match(/\/(track|album|playlist|episode|show|artist)\/(\w+)/);if(m)return{...base,k:"frame",src:"https://open.spotify.com/embed/"+m[1]+"/"+m[2],label:"Spotify · "+m[1]}}
-  if(h==="soundcloud.com"||h==="on.soundcloud.com")return{...base,k:"frame",src:"https://w.soundcloud.com/player/?auto_play=true&url="+encodeURIComponent(url.href),label:"SoundCloud · "+p.slice(1,40)};
-  if(raw==="music.apple.com")return{...base,k:"frame",src:"https://embed.music.apple.com"+p+url.search,label:"Apple Music"};
-  if(h==="deezer.com"){const m=p.match(/(track|album|playlist)\/(\d+)/);if(m)return{...base,k:"frame",src:"https://widget.deezer.com/widget/dark/"+m[1]+"/"+m[2],label:"Deezer · "+m[1]}}
-  if(h==="vimeo.com"){const m=p.match(/(\d+)/);if(m)return{...base,k:"frame",src:"https://player.vimeo.com/video/"+m[1]+"?autoplay=1",label:"Vimeo · "+m[1]}}
-  if(h==="dailymotion.com"||raw==="dai.ly"){const m=raw==="dai.ly"?p.slice(1):(p.match(/\/video\/(\w+)/)||[])[1];if(m)return{...base,k:"frame",src:"https://www.dailymotion.com/embed/video/"+m+"?autoplay=1",label:"Dailymotion · "+m}}
-  if(h==="mixcloud.com")return{...base,k:"frame",src:"https://player-widget.mixcloud.com/widget/iframe/?autoplay=1&feed="+encodeURIComponent(p),label:"Mixcloud · "+p.slice(1,40)};
-  if(h==="bilibili.com"){const m=p.match(/(BV\w+)/);if(m)return{...base,k:"frame",src:"https://player.bilibili.com/player.html?autoplay=1&bvid="+m[1],label:"Bilibili · "+m[1]}}
-  if(h==="tiktok.com"){const m=p.match(/\/video\/(\d+)/);if(m)return{...base,k:"frame",src:"https://www.tiktok.com/embed/v2/"+m[1],label:"TikTok · "+m[1]}}
-  if(h==="facebook.com"||raw==="fb.watch")return{...base,k:"frame",src:"https://www.facebook.com/plugins/video.php?autoplay=true&href="+encodeURIComponent(url.href),label:"Facebook · video"};
-  return{...base,k:"auto",src:url.href,label:h+p.slice(0,28)};
-}
-let Q=LS.get("akam:q",[]).map(x=>{const t=parse(x.open);if(t&&x.title){t.title=x.title;t.label=x.title}return t}).filter(Boolean),cur=-1,el=null,playing=false,shuf=false,rep=0;
-const st=$("stage");
-const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
-function saveQ(){LS.set("akam:q",Q.map(x=>({open:x.open,title:x.title})))}
-function setProg(c,d){$("seek").max=d>0?d:100;$("seek").value=c||0;$("t1").textContent=fmt(c);$("t2").textContent=fmt(d)}
-function icon(b){playing=b;$("pp").textContent=b?"⏸":"▶"}
-function yt(func,args){if(el&&el.contentWindow)el.contentWindow.postMessage(JSON.stringify({event:"command",func,args:args||[]}),"*")}
-function drawQ(){
-  const ul=$("queue");ul.textContent="";
-  Q.forEach((t,i)=>{
-    const li=document.createElement("li");if(i===cur)li.className="cur";
-    const s=document.createElement("span");s.textContent=(i===cur?"▶ ":"")+t.label;s.onclick=()=>play(i);
-    const x=document.createElement("button");x.textContent="✕";x.setAttribute("aria-label","Xóa");
-    x.onclick=()=>{Q.splice(i,1);if(i<cur)cur--;else if(i===cur){cur=-1;stop()}saveQ();drawQ()};
-    li.append(s,x);ul.appendChild(li);
-  });
-}
-function stop(){if(el&&el.pause){el.pause();el.src=""}el=null;st.textContent="Dán link bên dưới để bắt đầu nghe nhạc 🎵";st.style.fontSize="";$("nowt").textContent="Chưa có bài nào đang phát";icon(false);setProg(0,0)}
-function fallback(t,blocked){
-  el=null;icon(false);st.textContent="";st.style.fontSize="";
-  const d=document.createElement("div");d.textContent=blocked?"Trang xuất bản trong Claude chặn trình phát nhúng, nên link này cần nghe ở tab ngoài.":"Link này không phát trực tiếp được trong trang.";
-  const a=document.createElement("a");a.href=t.open;a.target="_blank";a.rel="noopener";a.textContent="▶ Mở & nghe trong tab mới ↗";a.style.cssText="display:inline-block;margin-top:12px;padding:10px 18px;border-radius:14px;color:#fff;font-weight:700;text-decoration:none;background:linear-gradient(135deg,var(--g),var(--g2))";
-  d.append(document.createElement("br"),a);st.appendChild(d);
-}
-const OE={youtube:"https://www.youtube.com/oembed?format=json&url=",spotify:"https://open.spotify.com/oembed?url=",soundcloud:"https://soundcloud.com/oembed?format=json&url=",vimeo:"https://vimeo.com/api/oembed.json?url="};
-async function title(t){
-  if(t.title||t.k==="audio")return;
-  const k=Object.keys(OE).find(x=>t.label.toLowerCase().startsWith(x));if(!k)return;
-  try{const r=await fetch(OE[k]+encodeURIComponent(t.open));if(!r.ok)return;const j=await r.json();
-    if(j.title){t.title=t.label=j.title;if(Q[cur]===t)$("nowt").textContent="Đang phát: "+j.title;saveQ();drawQ()}}catch(e){}
-}
-document.addEventListener("securitypolicyviolation",e=>{if(cur>=0&&Q[cur]&&/frame|child/.test(e.violatedDirective))fallback(Q[cur],true)});
-function play(i){
-  if(i<0||i>=Q.length)return;
-  if(el&&el.pause){el.pause();el.src=""}
-  cur=i;const t=Q[i];el=null;st.textContent="";st.style.fontSize="";setProg(0,0);
-  $("nowt").textContent="Đang phát: "+t.label;$("msg").textContent="";title(t);
-  if(t.k==="yt"||t.k==="frame"){
-    const f=document.createElement("iframe");f.allow="autoplay; encrypted-media; fullscreen; picture-in-picture";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";
-    f.onload=()=>{if(t.k==="yt")f.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*")};
-    f.src=t.src;st.appendChild(f);el=f;icon(true);
-  }else{
-    const a=new Audio();a.src=t.src;el=a;
-    a.ontimeupdate=()=>setProg(a.currentTime,a.duration||0);
-    a.onplay=()=>icon(true);a.onpause=()=>icon(false);a.onended=()=>next(true);a.onerror=()=>fallback(t);
-    st.textContent="🎵";st.style.fontSize="56px";
-    a.play().catch(()=>{});
-  }
-  drawQ();
-}
-function next(auto){
-  if(!Q.length)return;
-  if(auto&&rep===2){play(cur);return}
-  let n=shuf&&Q.length>1?(()=>{let r;do{r=Math.floor(Math.random()*Q.length)}while(r===cur);return r})():cur+1;
-  if(n>=Q.length){if(rep===1||!auto)n=0;else{icon(false);return}}
-  play(n);
-}
-function prev(){if(Q.length)play(cur<=0?Q.length-1:cur-1)}
-addEventListener("message",e=>{
-  if(!el||e.source!==el.contentWindow||typeof e.data!=="string")return;
-  let d;try{d=JSON.parse(e.data)}catch(x){return}
-  if(d.event==="infoDelivery"&&d.info){
-    if(d.info.currentTime!=null)setProg(d.info.currentTime,d.info.duration||+$("seek").max);
-    if(d.info.playerState===1)icon(true);else if(d.info.playerState===2)icon(false);else if(d.info.playerState===0)next(true);
-  }
-});
-$("pp").onclick=()=>{
-  if(!el){if(Q.length)play(cur<0?0:cur);return}
-  if(el.pause){el.paused?el.play():el.pause()}
-  else if(el.src.includes("youtube")){yt(playing?"pauseVideo":"playVideo");icon(!playing)}
-  else $("msg").textContent="Với nguồn này, hãy bấm nút phát ngay trong khung video.";
-};
-$("next").onclick=()=>next(false);$("prev").onclick=prev;
-$("shuf").onclick=()=>{shuf=!shuf;$("shuf").classList.toggle("on",shuf)};
-$("rep").onclick=()=>{rep=(rep+1)%3;$("rep").textContent=rep===2?"🔂":"🔁";$("rep").classList.toggle("on",rep>0)};
-$("seek").oninput=e=>{const v=+e.target.value;if(el&&el.pause)el.currentTime=v;else if(el)yt("seekTo",[v,true])};
-function add(){
-  const v=$("url").value;if(!v.trim())return;
-  const t=parse(v);if(!t){$("msg").textContent="Link không hợp lệ, hãy kiểm tra lại.";return}
-  Q.push(t);saveQ();$("url").value="";play(Q.length-1);
-}
-$("go").onclick=add;$("url").addEventListener("keydown",e=>{if(e.key==="Enter")add()});
-$("clr").onclick=()=>{Q=[];cur=-1;saveQ();stop();drawQ()};
+  <section id="p-nhac" hidden>
+    <div class="card np">
+      <p class="nowt" id="nowt">Chưa có bài nào đang phát</p>
+      <div class="stage" id="stage">Tìm bài hát hoặc dán link bên dưới để nghe nhạc 🎵</div>
+      <div class="ctl">
+        <button class="ib" id="shuf" aria-label="Ngẫu nhiên">🔀</button>
+        <button class="ib" id="prev" aria-label="Bài trước">⏮</button>
+        <button class="pp" id="pp" aria-label="Phát/Dừng">▶</button>
+        <button class="ib" id="next" aria-label="Bài sau">⏭</button>
+        <button class="ib" id="rep" aria-label="Lặp lại">🔁</button>
+      </div>
+      <input type="range" id="seek" min="0" max="100" value="0" step="1">
+      <div class="tm"><span id="t1">0:00</span><span id="t2">0:00</span></div>
+      <div class="bgrow" id="bgrow" hidden>
+        <div id="bgnote"></div>
+        <a id="ytapp" class="bga" target="_blank" rel="noopener" hidden>↗ Mở trong ứng dụng YouTube</a>
+      </div>
+    </div>
 
-/* ---------- Cài đặt & Góp ý ---------- */
-const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches};
-function themeLabel(){$("theme").textContent=isDark()?"Đang bật":"Đang tắt"}
-$("theme").onclick=()=>{const t=isDark()?"light":"dark";document.documentElement.dataset.theme=t;LS.set("akam:theme",t);themeLabel()};
-{const t=LS.get("akam:theme",null);if(t)document.documentElement.dataset.theme=t}
-const DH_RE=/^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/;
-function discord(title,text){
-  const u=LS.get("akam:dh","");if(!u)return Promise.reject(0);
-  return fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:"Akam Hub Bot",allowed_mentions:{parse:[]},embeds:[{title,description:text.slice(0,1500),color:1096065,timestamp:new Date().toISOString(),footer:{text:"Akam Hub"}}]})});
-}
-function dstate(){$("dmsg").textContent=LS.get("akam:dh","")?"✅ Đã kết nối Discord trên thiết bị này.":"Chưa kết nối.";$("dh").value=""}
-$("dsave").onclick=()=>{const u=$("dh").value.trim();if(!DH_RE.test(u)){$("dmsg").textContent="Link webhook không hợp lệ. Link đúng bắt đầu bằng https://discord.com/api/webhooks/";return}LS.set("akam:dh",u);dstate();$("dmsg").textContent="✅ Đã lưu. Bấm “Gửi thử” để kiểm tra."};
-$("dtest").onclick=async()=>{$("dmsg").textContent="Đang gửi thử…";try{const r=await discord("✅ Kết nối thành công","Akam Hub đã kết nối với Discord của bạn.");$("dmsg").textContent=r.ok?"✅ Đã gửi, hãy xem kênh Discord của bạn.":"❌ Discord từ chối (link sai hoặc webhook đã bị xóa)."}catch(e){$("dmsg").textContent=LS.get("akam:dh","")?"❌ Không gửi được (hãy mở trang ngoài Claude, ví dụ trên GitHub Pages).":"Hãy dán link webhook và bấm Lưu trước."}};
-$("ddel").onclick=()=>{LS.set("akam:dh","");dstate()};
-dstate();
-const AH=k=>({"x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true","content-type":"application/json"});
-function akstate(){$("akmsg").textContent=LS.get("akam:ak","")?"✅ Đã lưu key trên thiết bị này.":"Chưa có key.";$("ak").value=""}
-$("aksave").onclick=()=>{const k=$("ak").value.trim();if(!/^sk-ant-[\w-]{20,}$/.test(k)){$("akmsg").textContent="Key không hợp lệ. Key đúng bắt đầu bằng sk-ant-";return}LS.set("akam:ak",k);akstate();$("akmsg").textContent="✅ Đã lưu. Bấm “Thử” để kiểm tra."};
-$("akdel").onclick=()=>{LS.set("akam:ak","");akstate()};
-$("aktest").onclick=async()=>{
-  const k=LS.get("akam:ak","");if(!k){$("akmsg").textContent="Hãy dán key và bấm Lưu trước.";return}
-  $("akmsg").textContent="Đang thử…";
-  try{const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:AH(k),body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:20,messages:[{role:"user",content:"Say OK"}]})});const j=await r.json();$("akmsg").textContent=r.ok?"✅ Key hoạt động, Nova sẵn sàng.":"❌ "+((j.error&&j.error.message)||"Key bị từ chối.")}
-  catch(e){$("akmsg").textContent="❌ Không kết nối được (hãy mở trang ngoài Claude, ví dụ trên GitHub Pages)."}
-};
-akstate();
-$("fsend").onclick=async()=>{
-  const v=$("fb").value.trim(),m=$("fmsg"),b=$("fsend");if(!v){m.textContent="Hãy nhập nội dung trước khi gửi.";return}
-  if(Date.now()-LS.get("akam:fbt",0)<30000){m.textContent="Bạn gửi hơi nhanh, hãy đợi ít giây rồi gửi lại.";return}
-  b.disabled=true;m.textContent="Đang gửi…";
-  try{
-    const r=API?await fetch(API+"/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:v})}):await discord("💬 Góp ý mới",v);
-    if(!r.ok)throw 0;
-    LS.set("akam:fbt",Date.now());$("fb").value="";m.textContent="Đã gửi về Discord, cảm ơn bạn! 💚";
-  }catch(e){
-    const a=LS.get("akam:fb",[]);a.push({t:Date.now(),v});LS.set("akam:fb",a);
-    m.textContent=(LS.get("akam:dh","")||API?"Chưa gửi được về Discord (hãy mở trang ngoài Claude, ví dụ trên GitHub Pages). ":"Chưa kết nối Discord — hãy vào Cài đặt → Kết nối Discord. ")+"Góp ý đã được lưu tạm trên máy bạn.";
-  }
-  b.disabled=false;
-};
+    <div class="card" id="ysrch">
+      <h2>🔎 Tìm nhạc trên YouTube</h2>
+      <form id="sf" class="sbar" role="search">
+        <input id="sq" type="search" enterkeyhint="search" placeholder="Tìm trên YouTube" autocomplete="off" aria-label="Tìm trên YouTube">
+        <button type="button" id="sclr" hidden aria-label="Xóa chữ">✕</button>
+        <button type="submit" id="sgo" aria-label="Tìm">🔍</button>
+      </form>
+      <div id="sh"></div>
+      <div id="smsg"></div>
+      <ul class="sr" id="sres"></ul>
+    </div>
 
-/* ---------- Nova AI ---------- */
-const MODES={smart:{n:"Thông minh",p:"Trả lời chính xác, ngắn gọn, đi thẳng vào vấn đề."},creative:{n:"Sáng tạo",p:"Viết sáng tạo, giàu hình ảnh, ý tưởng mới lạ."},code:{n:"Lập trình",p:"Bạn là kỹ sư phần mềm cấp cao. Viết code sạch, có chú thích, giải thích ngắn gọn."},analyst:{n:"Phân tích",p:"Suy nghĩ từng bước, so sánh ưu nhược điểm, kết luận rõ ràng."},translate:{n:"Dịch thuật",p:"Bạn là phiên dịch viên chuyên nghiệp: dịch chính xác, tự nhiên, giữ giọng điệu; nếu người dùng không nêu ngôn ngữ đích thì dịch sang ngôn ngữ đã chọn (hoặc giữa tiếng Việt và tiếng Anh); kèm phiên âm với chữ không phải Latin."}};
-const LANGS=[["auto","Tự động","vi-VN"],["vi","Tiếng Việt","vi-VN"],["en","English","en-US"],["ja","日本語","ja-JP"],["ko","한국어","ko-KR"],["zh","中文","zh-CN"],["es","Español","es-ES"],["fr","Français","fr-FR"],["de","Deutsch","de-DE"],["ru","Русский","ru-RU"],["th","ไทย","th-TH"],["id","Bahasa Indonesia","id-ID"],["pt","Português","pt-BR"],["ar","العربية","ar-SA"],["hi","हिन्दी","hi-IN"]];
-const sys=()=>"Bạn là Nova, một trợ lý AI đa ngôn ngữ cao cấp, thông thạo mọi ngôn ngữ trên thế giới. "+(S.lang==="auto"?"Hãy nhận biết ngôn ngữ trong tin nhắn mới nhất của người dùng và trả lời đúng bằng ngôn ngữ đó (đổi ngay khi họ đổi ngôn ngữ; nếu không rõ thì dùng tiếng Việt). ":"Hãy luôn trả lời bằng "+LANGS.find(l=>l[0]===S.lang)[1]+", dù người dùng viết bằng ngôn ngữ nào. ")+"Rõ ràng, có cấu trúc, trung thực; nếu không chắc thì nói rõ. Dùng Markdown khi hữu ích. ";
-const SUG=["Giải thích blockchain như tôi 10 tuổi","Viết email xin nghỉ phép lịch sự","Lên kế hoạch học tiếng Anh 30 ngày","Dịch “Chúc bạn một ngày tốt lành” sang 5 thứ tiếng"];
-let S=LS.get("nova:chat",{mode:"smart",msgs:[]}),busy=false,ctrl=null,sample=null;
-if(!S||!Array.isArray(S.msgs)||!MODES[S.mode])S={mode:"smart",msgs:[]};
-if(!LANGS.some(l=>l[0]===S.lang))S.lang="auto";
-const save=()=>LS.set("nova:chat",S);
-function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
-function md(src){
-  const B=[];
-  let s=esc(src).replace(/```(\w*)\n?([\s\S]*?)(```|$)/g,(m,l,c)=>{B.push("<pre><code>"+c.replace(/\n$/,"")+"</code></pre>");return "§§"+(B.length-1)+"§§"});
-  s=s.replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<strong>$1</strong>")
-   .replace(/^#{1,2} (.*)$/gm,"<h3>$1</h3>").replace(/^#{3,} (.*)$/gm,"<h4>$1</h4>")
-   .replace(/^(?:[-*] .*(?:\n|$))+/gm,m=>"<ul>"+m.trim().split("\n").map(l=>"<li>"+l.replace(/^[-*] /,"")+"</li>").join("")+"</ul>\n\n")
-   .replace(/^(?:\d+\. .*(?:\n|$))+/gm,m=>"<ol>"+m.trim().split("\n").map(l=>"<li>"+l.replace(/^\d+\. /,"")+"</li>").join("")+"</ol>\n\n");
-  s=s.split(/\n{2,}/).map(p=>{p=p.trim();if(!p)return "";return /^<(ul|ol|h3|h4)/.test(p)||/^§§\d+§§$/.test(p)?p:"<p>"+p.replace(/\n/g,"<br>")+"</p>"}).join("");
-  return s.replace(/§§(\d+)§§/g,(m,i)=>B[+i]);
-}
-function renderModes(){const e=$("modes");e.textContent="";Object.keys(MODES).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="mode"+(S.mode===k?" on":"");b.textContent=MODES[k].n;b.onclick=()=>{S.mode=k;save();renderModes()};e.appendChild(b)})}
-function bubble(role,text){const d=document.createElement("div");d.className="msg "+role;if(role==="user")d.textContent=text;else d.innerHTML=text?md(text):'<div class="dots"><span></span><span></span><span></span></div>';return d}
-function tools(d,text){const t=document.createElement("div");t.className="tools";const c=document.createElement("button");c.type="button";c.textContent="Sao chép";c.onclick=async()=>{try{await navigator.clipboard.writeText(text);c.textContent="Đã chép ✓"}catch(e){c.textContent="Không chép được"}};const v=document.createElement("button");v.type="button";v.textContent="🔊 Đọc";v.onclick=()=>speak(text,v);t.append(c,v);d.appendChild(t)}
-function vlang(t){
-  if(/[\u3040-\u30ff]/.test(t))return"ja-JP";if(/[\uac00-\ud7af]/.test(t))return"ko-KR";if(/[\u4e00-\u9fff]/.test(t))return"zh-CN";
-  if(/[\u0e00-\u0e7f]/.test(t))return"th-TH";if(/[\u0400-\u04ff]/.test(t))return"ru-RU";if(/[\u0600-\u06ff]/.test(t))return"ar-SA";if(/[\u0900-\u097f]/.test(t))return"hi-IN";
-  if(S.lang!=="auto")return LANGS.find(l=>l[0]===S.lang)[2];
-  return /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(t)?"vi-VN":"en-US";
-}
-function speak(t,b){
-  const ss=window.speechSynthesis;if(!ss){b.textContent="Không hỗ trợ đọc";return}
-  if(ss.speaking){ss.cancel();b.textContent="🔊 Đọc";return}
-  const u=new SpeechSynthesisUtterance(t.replace(/```[\s\S]*?```/g," ").replace(/[*#`_>]/g,""));u.lang=vlang(t);
-  u.onend=u.onerror=()=>{b.textContent="🔊 Đọc"};b.textContent="⏹ Dừng";ss.speak(u);
-}
-function renderLang(){const s=$("lang");LANGS.forEach(l=>{const o=document.createElement("option");o.value=l[0];o.textContent=l[0]==="auto"?"🌐 Tự động":l[1];s.appendChild(o)});s.value=S.lang;s.onchange=()=>{S.lang=s.value;save()}}
-function renderChat(){
-  const c=$("chat");c.textContent="";
-  if(!S.msgs.length){
-    const e=document.createElement("div");e.id="empty";e.innerHTML="<h3>Xin chào, mình là Nova ✨</h3><p>Hỏi mình bất cứ điều gì nhé.</p><div class=\"sug\"></div>";
-    SUG.forEach(q=>{const b=document.createElement("button");b.type="button";b.textContent=q;b.onclick=()=>ask(q);e.querySelector(".sug").appendChild(b)});
-    c.appendChild(e);return;
-  }
-  S.msgs.forEach(m=>{const d=bubble(m.role==="user"?"user":"ai",m.content);if(m.role!=="user")tools(d,m.content);c.appendChild(d)});
-  c.scrollTop=c.scrollHeight;
-}
-function note(t){const n=$("note");n.textContent=t||"";n.style.display=t?"block":"none"}
-function setBusy(b){busy=b;$("send").textContent=b?"■":"➤"}
-async function ask(text){
-  text=(text||"").trim();if(!text||busy)return;
-  if(!sample){try{sample=await claude.use("sample")}catch(e){sample=null}}
-  note("");S.msgs.push({role:"user",content:text});$("inp").value="";$("inp").style.height="auto";renderChat();
-  const c=$("chat"),d=bubble("ai","");c.appendChild(d);c.scrollTop=c.scrollHeight;
-  const h=S.msgs.slice(-20).map(m=>({role:m.role,content:m.content}));
-  while(h.length&&h[0].role!=="user")h.shift();
-  h[0].content="[Hướng dẫn hệ thống: "+sys()+MODES[S.mode].p+"]\n\n"+h[0].content;
-  ctrl=new AbortController();setBusy(true);let out="";
-  try{
-    if(sample){const r=await sample(h,{signal:ctrl.signal,cache:false,modelTier:"complex",onText:({text:t})=>{out=t;d.innerHTML=md(t);c.scrollTop=c.scrollHeight}});out=r.text||out}
-    else if(API){const r=await fetch(API+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:h}),signal:ctrl.signal});if(!r.ok)throw{code:"no_server"};out=(await r.json()).text||"";d.innerHTML=md(out)}
-    else{
-      const k=LS.get("akam:ak","");if(!k)throw{code:"no_server"};
-      const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:AH(k),body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:1500,messages:h}),signal:ctrl.signal});
-      const j=await r.json();if(!r.ok)throw{code:r.status===401?"bad_key":"api_err",message:(j.error&&j.error.message)||""};
-      out=(j.content||[]).map(c=>c.text||"").join("");d.innerHTML=md(out);
-    }
-  }
-  catch(e){
-    if(e&&e.text)out=e.text;
-    if(!(e&&e.name==="AbortError")){note(e&&e.code==="not_granted"?"Bạn cần cho phép Nova dùng Claude để trò chuyện.":e&&e.code==="rate_limited"?"Bạn gửi hơi nhanh, hãy thử lại sau ít giây.":e&&e.code==="bad_key"?"API key không đúng, hãy kiểm tra lại trong Cài đặt.":e&&e.code==="api_err"?"Anthropic báo lỗi: "+(e.message||"không rõ"):e&&e.code==="no_server"?"Nova chưa được bật: vào Cài đặt → Khóa AI và dán API key của bạn.":"Có lỗi xảy ra, hãy thử lại.")}
-  }
-  setBusy(false);ctrl=null;
-  if(out){S.msgs.push({role:"assistant",content:out});save()}else S.msgs.pop();
-  renderChat();
-}
-$("form").addEventListener("submit",e=>{e.preventDefault();if(busy&&ctrl){ctrl.abort();return}ask($("inp").value)});
-$("inp").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,120)+"px"});
-$("inp").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&matchMedia("(pointer:fine)").matches){e.preventDefault();$("form").requestSubmit()}});
-$("new").onclick=()=>{if(busy&&ctrl)ctrl.abort();S.msgs=[];save();note("");renderChat()};
+    <div class="card">
+      <h2>🌐 Phát nhạc từ link bất kỳ</h2>
+      <div class="row">
+        <input id="url" type="url" placeholder="Dán link YouTube, Spotify, SoundCloud, mp3…">
+        <button class="btn" id="go">▶ Phát</button>
+      </div>
+      <div id="msg"></div>
+      <ul class="q" id="queue"></ul>
+    </div>
+  </section>
 
-themeLabel();drawQ();renderModes();renderLang();renderChat();route();
+  <section id="p-game" hidden>
+    <div class="card center"><h2>Kho Game</h2></div>
+    <div class="gg" id="ggrid"></div>
+  </section>
 
-/* Sao trắng bay liên tục từ dưới lên */
-(()=>{
-  const cv=document.getElementById("stars");if(!cv||!cv.getContext)return;
-  const cx=cv.getContext("2d"),dpr=Math.min(window.devicePixelRatio||1,2);
-  const k=matchMedia("(prefers-reduced-motion: reduce)").matches?.35:1;
-  let W=0,H=0,S=[];
-  const rnd=(a,b)=>a+Math.random()*(b-a);
-  function mk(s,fresh){const big=Math.random()<.24;s=s||{};s.big=big;s.r=big?rnd(4,8):rnd(.7,2);s.x=rnd(-.15*W,W);s.y=fresh?rnd(0,H):H+rnd(10,60);s.vy=big?rnd(30,70):rnd(45,130);s.vx=rnd(10,45);s.tw=rnd(1.5,4);s.ph=rnd(0,6.28);return s}
-  function fit(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
-  function spark(x,y,r){cx.beginPath();cx.moveTo(x,y-r);cx.quadraticCurveTo(x,y,x+r,y);cx.quadraticCurveTo(x,y,x,y+r);cx.quadraticCurveTo(x,y,x-r,y);cx.quadraticCurveTo(x,y,x,y-r);cx.fill()}
-  fit();
-  const n=Math.round(Math.min(110,Math.max(45,W*H/9000)));
-  for(let i=0;i<n;i++)S.push(mk(null,true));
-  addEventListener("resize",fit);
-  let last=performance.now();
-  function tick(t){
-    requestAnimationFrame(tick);
-    const dt=Math.min((t-last)/1000,.05);last=t;
-    if(document.documentElement.dataset.theme==="light"){return}
-    cx.clearRect(0,0,W,H);cx.fillStyle="#fff";
-    for(const s of S){
-      s.y-=s.vy*dt*k;s.x+=s.vx*dt*k;
-      if(s.y<-20||s.x>W+20)mk(s,false);
-      const a=.55+.45*Math.sin(t/1000*s.tw+s.ph);
-      if(s.big){cx.globalAlpha=a*.22;cx.beginPath();cx.arc(s.x,s.y,s.r*1.9,0,6.2832);cx.fill();cx.globalAlpha=a;spark(s.x,s.y,s.r)}
-      else{cx.globalAlpha=a*.9;cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.2832);cx.fill()}
-    }
-    cx.globalAlpha=1;
-  }
-  requestAnimationFrame(tick);
-})();
-</script>
+  <section id="p-ai" hidden>
+    <div class="card chat">
+      <div class="ch"><b>✨ Nova AI</b><div class="r"><select id="lang" aria-label="Ngôn ngữ trả lời"></select><button class="ghost" id="new">+ Mới</button></div></div>
+      <div class="modes" id="modes"></div>
+      <div id="chat"></div>
+      <div id="note"></div>
+      <form id="form"><textarea id="inp" rows="1" placeholder="Hỏi Nova bất cứ điều gì…"></textarea><button type="submit" id="send" aria-label="Gửi">➤</button></form>
+    </div>
+  </section>
+
+  <section id="p-caidat" hidden>
+    <div class="card">
+      <h2>Cài đặt hệ thống</h2>
+      <div class="set"><span>Giao diện tối (Dark Mode)</span><button id="theme"></button></div>
+      <div class="set"><span>Phiên bản ứng dụng</span><span class="mut">v2.5 Pro</span></div>
+      <div class="set"><span>Xóa danh sách phát</span><button id="clr">Xóa</button></div>
+    </div>
+
+    <div class="card">
+      <h2>👑 Cao cấp</h2>
+      <p class="mut" style="margin:0 0 12px">Khu vực dành riêng cho admin: liên kết Discord và khóa AI cho cả trang.</p>
+      <button class="btn" id="premgo">Vào mục Cao cấp</button>
+      <div id="premmsg" class="mut" style="margin-top:10px"></div>
+      <div id="admlock" hidden>
+        <div class="row" style="margin-top:8px">
+          <input id="admcode" type="password" autocomplete="off" placeholder="Mã admin">
+          <button class="btn" id="admok">Mở khóa</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="prem" hidden>
+      <div class="card"><div class="set" style="border:0;padding:0"><span>👑 Bạn đang là admin</span><button class="ghost" id="admout">Thoát</button></div></div>
+      <div class="card">
+        <h2>🤖 Kết nối Discord</h2>
+        <p class="mut" style="margin:0 0 4px">Dán Webhook của kênh Discord. Mỗi góp ý sẽ được bot “Akam Hub Bot” gửi về kênh đó.</p>
+        <div class="row"><input id="dh" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/…"><button class="btn" id="dsave">Lưu</button></div>
+        <div class="row"><button class="ghost" id="dtest">Gửi thử</button><button class="ghost" id="ddel">Ngắt kết nối</button></div>
+        <div id="dmsg" class="mut" style="margin-top:10px"></div>
+        <p class="mut" style="font-size:13px;margin:10px 0 0">Đừng chia sẻ link webhook này cho ai.</p>
+      </div>
+      <div class="card">
+        <h2>🔑 Khóa AI (Nova)</h2>
+        <p class="mut" style="margin:0 0 4px">Dán API key Anthropic để Nova trả lời ngay trên trang này. Lấy key tại console.anthropic.com → API keys.</p>
+        <div class="row"><input id="ak" type="password" autocomplete="off" placeholder="sk-ant-…"><button class="btn" id="aksave">Lưu</button></div>
+        <div class="row"><button class="ghost" id="aktest">Thử</button><button class="ghost" id="akdel">Xóa key</button></div>
+        <div id="akmsg" class="mut" style="margin-top:10px"></div>
+        <p class="mut" style="font-size:13px;margin:10px 0 0">Hãy tạo key riêng và đặt hạn mức chi tiêu thấp. Đừng chia sẻ key.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="p-gopy" hidden>
+    <div class="card">
+      <h2>Góp ý &amp; Báo lỗi</h2>
+      <textarea class="fb" id="fb" placeholder="Nhập ý kiến đóng góp của bạn…"></textarea>
+      <button class="btn" id="fsend" style="width:100%;padding:15px">Gửi đi</button>
+      <div id="fmsg" class="mut" style="margin-top:10px"></div>
+    </div>
+  </section>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/games.js"></script>
 </body>
 </html>
