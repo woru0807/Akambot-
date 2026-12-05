@@ -8,4 +8,3 @@ const GAMES=[
  g.innerHTML=GAMES.map((x,i)=>`<div class="gc" data-i="${i}"><div class="gt"><img src="${x.img}" alt="${esc(x.title)}"></div><div class="gi"><b>${esc(x.title)}</b><span>${esc(x.sub||"▶ Chơi ngay")}</span></div></div>`).join("");
  g.addEventListener("click",e=>{const c=e.target.closest(".gc");if(!c)return;const x=GAMES[+c.dataset.i];if(x.open)x.open();else if(x.url)window.open(x.url,"_blank","noopener")});
 })();
-
