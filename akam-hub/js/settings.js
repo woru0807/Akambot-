@@ -1,119 +1,41 @@
-/* CÀI ĐẶT + CAO CẤP + GÓP Ý */
-function setDark(on) {
-  document.documentElement.classList.toggle('dark', on);
-  LS.set('akam:dark', on ? 1 : 0);
-  $('dark-tog').checked = on;
+/* ---------- Cài đặt & Góp ý ---------- */
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches};
+function themeLabel(){$("theme").textContent=isDark()?"Đang bật":"Đang tắt"}
+$("theme").onclick=()=>{const t=isDark()?"light":"dark";document.documentElement.dataset.theme=t;LS.set("akam:theme",t);themeLabel()};
+{const t=LS.get("akam:theme",null);if(t)document.documentElement.dataset.theme=t}
+const DH_RE=/^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/;
+function discord(title,text){
+  const u=LS.get("akam:dh","");if(!u)return Promise.reject(0);
+  return fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:"Akam Hub Bot",allowed_mentions:{parse:[]},embeds:[{title,description:text.slice(0,1500),color:1096065,timestamp:new Date().toISOString(),footer:{text:"Akam Hub"}}]})});
 }
-setDark(LS.get('akam:dark', 1) === 1);
+function dstate(){$("dmsg").textContent=LS.get("akam:dh","")?"✅ Đã kết nối Discord trên thiết bị này.":"Chưa kết nối.";$("dh").value=""}
+$("dsave").onclick=()=>{const u=$("dh").value.trim();if(!DH_RE.test(u)){$("dmsg").textContent="Link webhook không hợp lệ. Link đúng bắt đầu bằng https://discord.com/api/webhooks/";return}LS.set("akam:dh",u);dstate();$("dmsg").textContent="✅ Đã lưu. Bấm “Gửi thử” để kiểm tra."};
+$("dtest").onclick=async()=>{$("dmsg").textContent="Đang gửi thử…";try{const r=await discord("✅ Kết nối thành công","Akam Hub đã kết nối với Discord của bạn.");$("dmsg").textContent=r.ok?"✅ Đã gửi, hãy xem kênh Discord của bạn.":"❌ Discord từ chối (link sai hoặc webhook đã bị xóa)."}catch(e){$("dmsg").textContent=LS.get("akam:dh","")?"❌ Không gửi được (hãy mở trang ngoài Claude, ví dụ trên GitHub Pages).":"Hãy dán link webhook và bấm Lưu trước."}};
+$("ddel").onclick=()=>{LS.set("akam:dh","");dstate()};
+dstate();
+const AH=k=>({"x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true","content-type":"application/json"});
+function akstate(){$("akmsg").textContent=LS.get("akam:ak","")?"✅ Đã lưu key trên thiết bị này.":"Chưa có key.";$("ak").value=""}
+$("aksave").onclick=()=>{const k=$("ak").value.trim();if(!/^sk-ant-[\w-]{20,}$/.test(k)){$("akmsg").textContent="Key không hợp lệ. Key đúng bắt đầu bằng sk-ant-";return}LS.set("akam:ak",k);akstate();$("akmsg").textContent="✅ Đã lưu. Bấm “Thử” để kiểm tra."};
+$("akdel").onclick=()=>{LS.set("akam:ak","");akstate()};
+$("aktest").onclick=async()=>{
+  const k=LS.get("akam:ak","");if(!k){$("akmsg").textContent="Hãy dán key và bấm Lưu trước.";return}
+  $("akmsg").textContent="Đang thử…";
+  try{const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:AH(k),body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:20,messages:[{role:"user",content:"Say OK"}]})});const j=await r.json();$("akmsg").textContent=r.ok?"✅ Key hoạt động, Nova sẵn sàng.":"❌ "+((j.error&&j.error.message)||"Key bị từ chối.")}
+  catch(e){$("akmsg").textContent="❌ Không kết nối được (hãy mở trang ngoài Claude, ví dụ trên GitHub Pages)."}
+};
+akstate();
+$("fsend").onclick=async()=>{
+  const v=$("fb").value.trim(),m=$("fmsg"),b=$("fsend");if(!v){m.textContent="Hãy nhập nội dung trước khi gửi.";return}
+  if(Date.now()-LS.get("akam:fbt",0)<30000){m.textContent="Bạn gửi hơi nhanh, hãy đợi ít giây rồi gửi lại.";return}
+  b.disabled=true;m.textContent="Đang gửi…";
+  try{
+    const r=API?await fetch(API+"/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:v})}):await discord("💬 Góp ý mới",v);
+    if(!r.ok)throw 0;
+    LS.set("akam:fbt",Date.now());$("fb").value="";m.textContent="Đã gửi về Discord, cảm ơn bạn! 💚";
+  }catch(e){
+    const a=LS.get("akam:fb",[]);a.push({t:Date.now(),v});LS.set("akam:fb",a);
+    m.textContent=(LS.get("akam:dh","")||API?"Chưa gửi được về Discord (hãy mở trang ngoài Claude, ví dụ trên GitHub Pages). ":"Chưa kết nối Discord — hãy vào Cài đặt → Kết nối Discord. ")+"Góp ý đã được lưu tạm trên máy bạn.";
+  }
+  b.disabled=false;
+};
 
-/* Tải cấu hình công khai từ Worker (Webhook, Google ID, YT Key) */
-async function loadCfg() {
-  if (!API) return;
-  try {
-    const r = await fetch(API + '/api/config');
-    if (!r.ok) return;
-    const c = await r.json();
-    if (c.googleId) GOOGLE_ID = c.googleId;
-    if (c.ytKey) YT_KEY = c.ytKey;
-    if (c.hasWebhook) $('prem-st').textContent = 'Đã kết nối Discord';
-  } catch {}
-}
-loadCfg();
-
-let admTok = sessionStorage.getItem('akam:adm') || '';
-function togPrem() {
-  const b = $('prem');
-  b.style.display = b.style.display === 'none' ? 'block' : 'none';
-  if (admTok) {
-    $('adm-lock').style.display = 'none';
-    $('adm-box').style.display = 'block';
-  }
-}
-async function admLogin() {
-  const pw = $('adm-p').value;
-  if (!pw) return;
-  if (API) {
-    const r = await fetch(API + '/api/admin', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'login', pw })
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) return say('adm-msg', d.err || 'Sai mật khẩu');
-    admTok = d.token;
-    sessionStorage.setItem('akam:adm', admTok);
-    $('adm-wh').value = d.webhook || '';
-    $('adm-gid').value = d.googleId || GOOGLE_ID;
-    $('adm-yt').value = d.ytKey || YT_KEY;
-    $('adm-lock').style.display = 'none';
-    $('adm-box').style.display = 'block';
-    return;
-  }
-  if (pw === 'akam2026') {
-    admTok = 'local';
-    $('adm-gid').value = GOOGLE_ID;
-    $('adm-yt').value = YT_KEY;
-    $('adm-lock').style.display = 'none';
-    $('adm-box').style.display = 'block';
-  } else say('adm-msg', 'Sai mật khẩu');
-}
-async function admSave() {
-  const webhook = $('adm-wh').value.trim(), googleId = $('adm-gid').value.trim(), ytKey = $('adm-yt').value.trim();
-  if (API) {
-    const r = await fetch(API + '/api/admin', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + admTok },
-      body: JSON.stringify({ action: 'save', webhook, googleId, ytKey })
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) return say('adm-save-msg', d.err || 'Lỗi lưu');
-    GOOGLE_ID = googleId;
-    YT_KEY = ytKey;
-    return say('adm-save-msg', 'Đã lưu! Mọi người vào web đều dùng cấu hình này.', true);
-  }
-  GOOGLE_ID = googleId;
-  YT_KEY = ytKey;
-  say('adm-save-msg', 'Đã lưu tạm trên máy này (gắn Worker để lưu toàn trang).', true);
-}
-async function admTest() {
-  await postDiscord('Kiểm tra kết nối', 'Admin', 'Tin nhắn thử từ Akam Hub → Cao cấp.');
-  say('adm-save-msg', 'Đã gửi thử tin nhắn tới Discord.', true);
-}
-
-async function postDiscord(topic, name, body) {
-  if (API) {
-    const r = await fetch(API + '/api/feedback', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topic, name, body, user: USER?.email || '' })
-    });
-    return r.ok;
-  }
-  const wh = $('adm-wh')?.value?.trim() || HOOK;
-  if (!wh) return false;
-  const r = await fetch(wh, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      embeds: [{
-        title: '📩 Góp ý: ' + topic,
-        description: body,
-        color: 3718904,
-        fields: [{ name: 'Người gửi', value: name || 'Ẩn danh', inline: true }],
-        timestamp: new Date().toISOString()
-      }]
-    })
-  });
-  return r.ok;
-}
-async function sendFb(e) {
-  e.preventDefault();
-  const btn = $('fb-btn');
-  btn.disabled = true;
-  const ok = await postDiscord($('fb-t').value, $('fb-n').value.trim() || USER?.name || 'Ẩn danh', $('fb-b').value.trim());
-  btn.disabled = false;
-  if (ok) {
-    $('fb-b').value = '';
-    say('fb-msg', 'Đã gửi góp ý thành công! Cảm ơn bạn.', true);
-  } else say('fb-msg', 'Chưa cấu hình Discord Webhook (vào Cài đặt → Cao cấp).');
-}
