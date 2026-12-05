@@ -7,4 +7,3 @@ function route(){
   if(p==="ai")$("chat").scrollTop=$("chat").scrollHeight;
 }
 addEventListener("hashchange",route);
-
