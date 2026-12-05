@@ -1,239 +1,188 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Akam Hub</title>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,800;1,900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/effects.css">
 </head>
 <body>
-<div id="bg"></div>
-<canvas id="stars"></canvas>
-<div id="ov" onclick="closeD()"></div>
-
-<aside id="drawer">
-  <div class="d-hd"><span class="logo"><span class="dot"></span>Akam Hub</span><button class="d-x" onclick="closeD()">✕</button></div>
-  <nav class="d-nav">
-    <a href="#sanh" class="act" data-p="sanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Sảnh</a>
-    <a href="#nhac" data-p="nhac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Nhạc</a>
-    <a href="#game" data-p="game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>Game</a>
-    <a href="#ai" data-p="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4L22 12l-7.6 2.6L12 22l-2.4-7.4L2 12l7.6-2.6z"/></svg>AI</a>
-    <div class="d-sep"></div>
-    <a href="#caidat" data-p="caidat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Cài đặt</a>
-    <a href="#gopy" data-p="gopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Góp ý</a>
-  </nav>
+<div id="bg"><i></i><i></i><i></i><i></i></div><canvas id="stars"></canvas>
+<div id="ov"></div>
+<aside id="drawer" inert>
+  <div class="dh"><a class="brand" href="#sanh">▶ Akam Hub</a><button id="dclose" aria-label="Đóng menu">✕</button></div>
+  <a data-p="sanh" href="#sanh">🏠 Sảnh</a>
+  <div class="dt">Giải trí</div>
+  <a data-p="nhac" href="#nhac">🎵 Nhạc</a>
+  <a data-p="game" href="#game">🎮 Game</a>
+  <div class="dt">Công cụ</div>
+  <a data-p="ai" href="#ai">✨ AI</a>
+  <div class="dt">Hệ thống</div>
+  <a data-p="caidat" href="#caidat">⚙️ Cài đặt</a>
+  <a data-p="gopy" href="#gopy">💬 Góp ý</a>
 </aside>
-
-<div id="auth" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
+<div id="auth" class="modal" hidden>
   <div class="sheet">
-    <div id="v-in">
-      <div class="sh-hd"><h3>Đăng nhập</h3><button onclick="aClose()">✕</button></div>
-      <div id="g-btn" class="gwrap"></div>
-      <button type="button" id="g-fb" class="gfb" onclick="gFallback()"><svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.3l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.2 1.5-5 2.3-8.4 2.3-6.3 0-11.6-4-13.5-9.6l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Tiếp tục với Google</button>
-      <div class="or"><span>hoặc</span></div>
-      <form onsubmit="aIn(event)">
-        <div class="f"><label>Email</label><input id="in-e" type="email" required placeholder="ban@email.com" autocomplete="email"></div>
-        <div class="f"><label>Mật khẩu</label><div class="pw"><input id="in-p" type="password" required placeholder="••••••••" autocomplete="current-password"><button type="button" onclick="togP('in-p',this)">Hiện</button></div></div>
-        <div class="row-end"><a href="#" onclick="aView('v-fg');return false">Quên mật khẩu?</a></div>
-        <div id="in-msg" class="amsg"></div>
-        <button class="btn pr full" type="submit">Đăng nhập</button>
+    <button id="aclose" class="x" aria-label="Đóng">✕</button>
+    <div id="pa">
+      <div class="tabs"><button id="tlogin" class="on" type="button">Đăng nhập</button><button id="treg" type="button">Đăng ký</button></div>
+      <div id="gwrap"><div id="gbtn"><button type="button" class="gfb" id="gfb"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span id="gtxt">Đăng nhập bằng Google</span></button></div><div class="hr"></div></div>
+      <form id="aform" novalidate>
+        <div id="regf" hidden>
+          <div class="two">
+            <label>Họ<input id="fl" autocomplete="family-name" maxlength="30" placeholder="Họ của bạn"></label>
+            <label>Tên<input id="ff" autocomplete="given-name" maxlength="30" placeholder="Tên của bạn"></label>
+          </div>
+          <label>Biệt danh <small>(không bắt buộc)</small><input id="fn" maxlength="30" placeholder="Biệt danh của bạn"></label>
+          <label>Ngày/tháng/năm sinh<input id="fb" type="date"></label>
+        </div>
+        <label id="lu"><span id="lut">Tên đăng nhập</span><input id="au" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false"></label>
+        <div id="regg" hidden>
+          <div class="glab">Giới tính</div>
+          <div class="gen"><label class="rd"><input type="radio" name="gd" id="gnam" value="nam">Nam</label><label class="rd"><input type="radio" name="gd" id="gnu" value="nu">Nữ</label></div>
+        </div>
+        <label>Mật khẩu của bạn<input id="ap" type="password" autocomplete="current-password" placeholder="Mật khẩu của bạn"></label>
+        <label id="lp2" hidden>Nhập lại mật khẩu<input id="ap2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></label>
+        <button class="go" id="asubmit" type="submit">Đăng nhập</button>
+        <div id="amsg" class="amsg"></div>
       </form>
-      <p class="sw">Chưa có tài khoản? <a href="#" onclick="aView('v-up');return false">Đăng ký</a></p>
+      <div class="links"><button type="button" class="lnk u" id="forgot" hidden>Quên mật khẩu?</button><button type="button" class="lnk u" id="swmode">Chưa có tài khoản? Đăng ký</button></div>
+      <p class="anote" id="anote">Tài khoản được lưu ngay trên thiết bị này, chưa đồng bộ giữa các máy.</p>
     </div>
-
-    <div id="v-up" style="display:none">
-      <div class="sh-hd"><h3>Tạo tài khoản</h3><button onclick="aClose()">✕</button></div>
-      <form onsubmit="aUp(event)">
-        <div class="f"><label>Tên hiển thị</label><input id="up-n" required minlength="2" maxlength="32" placeholder="Tên của bạn"></div>
-        <div class="f"><label>Email</label><input id="up-e" type="email" required placeholder="ban@email.com"></div>
-        <div class="f"><label>Mật khẩu (tối thiểu 6 ký tự)</label><div class="pw"><input id="up-p" type="password" required minlength="6" placeholder="••••••••"><button type="button" onclick="togP('up-p',this)">Hiện</button></div></div>
-        <div id="up-msg" class="amsg"></div>
-        <button class="btn pr full" type="submit">Đăng ký</button>
+    <div id="pf" hidden>
+      <h3 class="ft">Quên mật khẩu</h3>
+      <form id="fform">
+        <label>Email đã đăng ký<input id="fe" type="email" autocomplete="email" maxlength="120" autocapitalize="none" spellcheck="false"></label>
+        <div id="fstep2" hidden>
+          <label>Mã 4 số trong email<input id="fc" class="code" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="••••"></label>
+          <label>Mật khẩu mới<input id="fp" type="password" autocomplete="new-password"></label>
+          <label>Nhập lại mật khẩu mới<input id="fp2" type="password" autocomplete="new-password"></label>
+        </div>
+        <button class="go" id="fgo" type="submit">Gửi mã</button>
+        <div id="fmsg" class="amsg"></div>
       </form>
-      <p class="sw">Đã có tài khoản? <a href="#" onclick="aView('v-in');return false">Đăng nhập</a></p>
+      <div class="frow" style="justify-content:space-between;margin:8px 0 0"><button type="button" class="lnk" id="fback">← Quay lại đăng nhập</button><button type="button" class="lnk" id="fresend" hidden>Gửi lại mã</button></div>
     </div>
-
-    <div id="v-fg" style="display:none">
-      <div class="sh-hd"><h3>Khôi phục mật khẩu</h3><button onclick="aClose()">✕</button></div>
-      <p class="muted" style="font-size:13px;margin-bottom:10px">Nhập email để nhận mã xác thực 6 số.</p>
-      <form onsubmit="aFg(event)">
-        <div class="f"><label>Email</label><input id="fg-e" type="email" required placeholder="ban@email.com"></div>
-        <div id="fg-msg" class="amsg"></div>
-        <button class="btn pr full" type="submit">Gửi mã xác thực</button>
-      </form>
-      <form id="fg2" onsubmit="aRs(event)" style="display:none;margin-top:12px">
-        <div class="f"><label>Mã 6 số</label><input id="fg-c" required maxlength="6" placeholder="123456"></div>
-        <div class="f"><label>Mật khẩu mới</label><div class="pw"><input id="fg-p" type="password" required minlength="6" placeholder="••••••••"><button type="button" onclick="togP('fg-p',this)">Hiện</button></div></div>
-        <button class="btn pr full" type="submit">Đặt lại mật khẩu</button>
-      </form>
-      <p class="sw"><a href="#" onclick="aView('v-in');return false">← Quay lại đăng nhập</a></p>
-    </div>
-
-    <div id="v-me" style="display:none">
-      <div class="sh-hd"><h3>Tài khoản</h3><button onclick="aClose()">✕</button></div>
-      <div class="me-box">
-        <div class="me-av" id="me-av">A</div>
-        <div><b id="me-n"></b><div class="muted" id="me-e" style="font-size:13px"></div><div id="me-badge" class="badge"></div></div>
-      </div>
-      <button class="btn full" style="margin-top:12px;color:var(--red)" onclick="aOut()">Đăng xuất</button>
+    <div id="pb" hidden>
+      <div class="av" id="bav">A</div>
+      <h3 id="bname"></h3>
+      <p class="anote" id="bmail">Bạn đang đăng nhập trên thiết bị này.</p>
+      <button class="go" id="bout" type="button">Đăng xuất</button>
     </div>
   </div>
 </div>
+<div class="app">
+<nav class="top"><button id="menu" class="burger" aria-label="Mở menu" aria-expanded="false"><span></span><span></span><span></span></button><a class="brand" href="#sanh">▶ Akam Hub</a><button id="who" class="who" aria-label="Đăng nhập">👤</button></nav>
 
-<nav class="top">
-  <div class="in">
-    <button class="ham" onclick="openD()" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <a class="logo" href="#sanh"><span class="dot"></span>Akam Hub</a>
-    <div class="tabs">
-      <a href="#sanh" class="act" data-p="sanh">Sảnh</a>
-      <a href="#nhac" data-p="nhac">Nhạc</a>
-      <a href="#game" data-p="game">Game</a>
-      <a href="#ai" data-p="ai">AI</a>
-    </div>
-    <button class="ubtn" id="ubtn" onclick="aOpen()"><span class="uav" id="uav">?</span><span id="unm">Đăng nhập</span></button>
+<section id="p-sanh">
+  <div class="card center"><h2>Sảnh Akam Hub</h2><p class="mut" style="margin:0">Chào mừng bạn đến với hệ thống giải trí tổng hợp.</p></div>
+  <div class="grid">
+    <a class="card tile" href="#nhac">🎵<b>Nghe nhạc</b><span>Dán link bất kỳ</span></a>
+    <a class="card tile" href="#ai">✨<b>Hỏi Nova AI</b><span>Trợ lý thông minh</span></a>
   </div>
-</nav>
+</section>
 
-<main>
-  <!-- SẢNH -->
-  <section id="p-sanh" class="pg act">
-    <div class="hero">
-      <span class="pill">● Sảnh</span>
-      <h1>Nghe nhạc, chơi game và hỏi <em>Nova AI</em> — gọn trong một trang.</h1>
-      <p>Góc giải trí nhẹ nhàng: phát nhạc từ YouTube, Spotify, SoundCloud, thư giãn với game nhỏ, trò chuyện cùng Nova AI.</p>
-      <div class="cta">
-        <a class="btn pr" href="#nhac">Mở trình phát nhạc →</a>
-        <a class="btn" href="#game">Chơi game</a>
-        <a class="btn" href="#ai">Hỏi Nova AI</a>
-      </div>
+<section id="p-nhac" hidden>
+  <div class="card np">
+    <p class="nowt" id="nowt">Chưa có bài nào đang phát</p>
+    <div class="stage" id="stage">Tìm bài hát hoặc dán link bên dưới để nghe nhạc 🎵</div>
+    <div class="ctl">
+      <button class="ib" id="shuf" aria-label="Ngẫu nhiên">🔀</button>
+      <button class="ib" id="prev" aria-label="Bài trước">⏮</button>
+      <button class="pp" id="pp" aria-label="Phát/Dừng">▶</button>
+      <button class="ib" id="next" aria-label="Bài sau">⏭</button>
+      <button class="ib" id="rep" aria-label="Lặp lại">🔁</button>
     </div>
-    <div class="grid">
-      <a class="tile" href="#nhac"><span class="ico">♫</span><h3>Nghe nhạc</h3><p>Dán link YouTube, Spotify, SoundCloud hoặc file MP3/WAV; có tự chuyển bài và chạy nền.</p><span class="go">Vào nghe →</span></a>
-      <a class="tile" href="#game"><span class="ico">◈</span><h3>Chơi game</h3><p>Kho mini-game chơi ngay trên trình duyệt, lưu điểm cao tự động.</p><span class="go">Vào chơi →</span></a>
-      <a class="tile" href="#ai"><span class="ico">✦</span><h3>Nova AI</h3><p>Trò chuyện, viết lời nhạc, giải thích, dịch đa ngôn ngữ và đọc to câu trả lời.</p><span class="go">Trò chuyện →</span></a>
-    </div>
-  </section>
+    <input type="range" id="seek" min="0" max="100" value="0" step="1">
+    <div class="tm"><span id="t1">0:00</span><span id="t2">0:00</span></div>
+    <div class="bgrow" id="bgrow" hidden><div id="bgnote"></div><a id="ytapp" class="bga" target="_blank" rel="noopener" hidden>↗ Mở trong ứng dụng YouTube</a></div>
+  </div>
+  <div class="card" id="ysrch">
+    <h2>🔎 Tìm nhạc trên YouTube</h2>
+    <form id="sf" class="sbar" role="search">
+      <input id="sq" type="search" enterkeyhint="search" placeholder="Tìm trên YouTube" autocomplete="off" aria-label="Tìm trên YouTube">
+      <button type="button" id="sclr" hidden aria-label="Xóa chữ">✕</button>
+      <button type="submit" id="sgo" aria-label="Tìm">🔍</button>
+    </form>
+    <div id="sh"></div>
+    <div id="smsg"></div>
+    <ul class="sr" id="sres"></ul>
+  </div>
+  <div class="card">
+    <h2>🌐 Phát nhạc từ link bất kỳ</h2>
+    <div class="row"><input id="url" type="url" placeholder="Dán link YouTube, Spotify, SoundCloud, mp3…"><button class="btn" id="go">▶ Phát</button></div>
+    <div id="msg"></div>
+    <ul class="q" id="queue"></ul>
+  </div>
+</section>
 
-  <!-- NHẠC -->
-  <section id="p-nhac" class="pg">
-    <div class="hd"><h2>Nghe nhạc</h2><span id="src" class="muted">Sẵn sàng</span></div>
-    <div class="card">
-      <div class="sbar">
-        <input id="sq" placeholder="Tìm bài hát, ca sĩ trên YouTube..." autocomplete="off">
-        <button class="btn pr" id="sbtn" type="button">Tìm</button>
-      </div>
-      <div id="sres"></div>
-      <form class="bar" id="f">
-        <input id="u" placeholder="Hoặc dán link YouTube, Spotify, SoundCloud, MP3..." autocomplete="off">
-        <button class="btn" type="submit">Phát</button>
-      </form>
-      <div class="stage" id="st">
-        <div class="ph" id="ph"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Tìm bài ở trên hoặc dán link để bắt đầu</div>
-        <div id="yt"></div><div id="em"></div><audio id="au" preload="metadata"></audio>
-      </div>
-      <div class="now"><b id="tt">Chưa chọn bài</b><span id="tm">0:00 / 0:00</span></div>
-      <div class="seek" id="sk"><div class="fill" id="fl"></div></div>
-      <div class="ctl">
-        <button id="rp" title="Lặp lại">↻</button>
-        <button id="pv" title="Bài trước">⏮</button>
-        <button class="pp" id="pp" title="Phát / Tạm dừng">▶</button>
-        <button id="nx" title="Bài tiếp">⏭</button>
-        <button id="mt" title="Tắt tiếng">🔊</button>
-        <input type="range" id="vl" min="0" max="100" value="85" aria-label="Âm lượng">
-      </div>
-      <div class="qhd"><span>Danh sách phát (<span id="qn">0</span>)</span><button class="link" id="cl">Xoá hết</button></div>
-      <div class="q" id="ql"></div>
-    </div>
-  </section>
+<section id="p-game" hidden>
+  <div class="card center"><h2>Kho Game</h2></div>
+  <div class="gg" id="ggrid"></div>
+</section>
 
-  <!-- GAME -->
-  <section id="p-game" class="pg">
-    <div class="hd"><h2>Game</h2><span class="muted" id="g-sub">Chọn game để chơi ngay</span></div>
-    <div class="gg" id="ggrid"></div>
-  </section>
+<section id="p-ai" hidden>
+  <div class="card chat">
+    <div class="ch"><b>✨ Nova AI</b><div class="r"><select id="lang" aria-label="Ngôn ngữ trả lời"></select><button class="ghost" id="new">+ Mới</button></div></div>
+    <div class="modes" id="modes"></div>
+    <div id="chat"></div>
+    <div id="note"></div>
+    <form id="form"><textarea id="inp" rows="1" placeholder="Hỏi Nova bất cứ điều gì…"></textarea><button type="submit" id="send" aria-label="Gửi">➤</button></form>
+  </div>
+</section>
 
-  <!-- AI -->
-  <section id="p-ai" class="pg">
-    <div class="hd"><h2>Nova AI</h2><span class="muted">Trợ lý đa ngôn ngữ</span></div>
-    <div class="card">
-      <div class="modes" id="modes"></div>
-      <div class="ai-bar">
-        <select id="lang" aria-label="Ngôn ngữ"></select>
-        <button class="btn sm" id="tts" title="Đọc to câu trả lời">🔇 Đọc</button>
-        <button class="btn sm" id="clr">Xoá chat</button>
-      </div>
-      <div class="chat" id="chat"></div>
-      <form class="bar" id="af" style="margin:10px 0 0">
-        <input id="ai-in" placeholder="Nhập câu hỏi cho Nova AI..." autocomplete="off">
-        <button class="btn pr" id="ai-go" type="submit">Gửi</button>
-      </form>
-    </div>
-  </section>
+<section id="p-caidat" hidden>
+  <div class="card"><h2>Cài đặt hệ thống</h2>
+    <div class="set"><span>Giao diện tối (Dark Mode)</span><button id="theme"></button></div>
+    <div class="set"><span>Phiên bản ứng dụng</span><span class="mut">v2.5 Pro</span></div>
+    <div class="set"><span>Xóa danh sách phát</span><button id="clr">Xóa</button></div>
+  </div>
+  <div class="card"><h2>👑 Cao cấp</h2>
+    <p class="mut" style="margin:0 0 12px">Khu vực dành riêng cho admin: liên kết Discord và khóa AI cho cả trang.</p>
+    <button class="btn" id="premgo">Vào mục Cao cấp</button>
+    <div id="premmsg" class="mut" style="margin-top:10px"></div>
+    <div id="admlock" hidden><div class="row" style="margin-top:8px"><input id="admcode" type="password" autocomplete="off" placeholder="Mã admin"><button class="btn" id="admok">Mở khóa</button></div></div>
+  </div>
+  <div id="prem" hidden>
+  <div class="card"><div class="set" style="border:0;padding:0"><span>👑 Bạn đang là admin</span><button class="ghost" id="admout">Thoát</button></div></div>
+  <div class="card"><h2>🤖 Kết nối Discord</h2>
+    <p class="mut" style="margin:0 0 4px">Dán Webhook của kênh Discord. Mỗi góp ý sẽ được bot “Akam Hub Bot” gửi về kênh đó.</p>
+    <div class="row"><input id="dh" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/…"><button class="btn" id="dsave">Lưu</button></div>
+    <div class="row"><button class="ghost" id="dtest">Gửi thử</button><button class="ghost" id="ddel">Ngắt kết nối</button></div>
+    <div id="dmsg" class="mut" style="margin-top:10px"></div>
+    <p class="mut" style="font-size:13px;margin:10px 0 0">Đừng chia sẻ link webhook này cho ai.</p>
+  </div>
+  <div class="card"><h2>🔑 Khóa AI (Nova)</h2>
+    <p class="mut" style="margin:0 0 4px">Dán API key Anthropic để Nova trả lời ngay trên trang này. Lấy key tại console.anthropic.com → API keys.</p>
+    <div class="row"><input id="ak" type="password" autocomplete="off" placeholder="sk-ant-…"><button class="btn" id="aksave">Lưu</button></div>
+    <div class="row"><button class="ghost" id="aktest">Thử</button><button class="ghost" id="akdel">Xóa key</button></div>
+    <div id="akmsg" class="mut" style="margin-top:10px"></div>
+    <p class="mut" style="font-size:13px;margin:10px 0 0">Hãy tạo key riêng và đặt hạn mức chi tiêu thấp. Đừng chia sẻ key.</p>
+  </div>
+  </div>
+</section>
 
-  <!-- CÀI ĐẶT -->
-  <section id="p-caidat" class="pg">
-    <div class="hd"><h2>Cài đặt</h2><span class="muted">Tuỳ chỉnh & quản trị</span></div>
-    <div class="card">
-      <div class="set-row">
-        <div><b>Giao diện tối</b><div class="muted" style="font-size:13px">Nền đêm xanh tím + hiệu ứng sao trắng bay liên tục</div></div>
-        <label class="tog"><input type="checkbox" id="dark-tog" onchange="setDark(this.checked)"><span></span></label>
-      </div>
-      <div class="set-row">
-        <div><b>Tài khoản</b><div class="muted" id="set-acc" style="font-size:13px">Chưa đăng nhập</div></div>
-        <button class="btn sm" onclick="aOpen()">Mở</button>
-      </div>
-      <div class="set-row">
-        <div><b>Cao cấp</b><div class="muted" id="prem-st" style="font-size:13px">Dành cho quản trị viên</div></div>
-        <button class="btn sm" onclick="togPrem()">Mở</button>
-      </div>
-      <div id="prem" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
-        <div id="adm-lock">
-          <div class="f"><label>Mật khẩu quản trị</label><input id="adm-p" type="password" placeholder="Nhập mật khẩu..."></div>
-          <div id="adm-msg" class="amsg"></div>
-          <button class="btn pr" onclick="admLogin()">Xác nhận</button>
-        </div>
-        <div id="adm-box" style="display:none">
-          <div class="f"><label>Discord Webhook (nhận góp ý từ web)</label><input id="adm-wh" placeholder="https://discord.com/api/webhooks/..."></div>
-          <div class="f"><label>Google Client ID (đăng nhập Google)</label><input id="adm-gid" placeholder="xxx.apps.googleusercontent.com"></div>
-          <div class="f"><label>YouTube API Key (tìm nhạc — tuỳ chọn)</label><input id="adm-yt" placeholder="AIza..."></div>
-          <div id="adm-save-msg" class="amsg"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn pr" onclick="admSave()">Lưu cấu hình toàn trang</button>
-            <button class="btn" onclick="admTest()">Gửi thử Discord</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+<section id="p-gopy" hidden>
+  <div class="card"><h2>Góp ý &amp; Báo lỗi</h2>
+    <textarea class="fb" id="fb" placeholder="Nhập ý kiến đóng góp của bạn…"></textarea>
+    <button class="btn" id="fsend" style="width:100%;padding:15px">Gửi đi</button>
+    <div id="fmsg" class="mut" style="margin-top:10px"></div>
+  </div>
+</section>
+</div>
 
-  <!-- GÓP Ý -->
-  <section id="p-gopy" class="pg">
-    <div class="hd"><h2>Góp ý</h2><span class="muted">Gửi thẳng về Discord</span></div>
-    <div class="card">
-      <form onsubmit="sendFb(event)">
-        <div class="f"><label>Chủ đề</label><select id="fb-t"><option>Đề xuất tính năng</option><option>Báo lỗi</option><option>Yêu cầu thêm nhạc / game</option><option>Khác</option></select></div>
-        <div class="f"><label>Tên của bạn (tuỳ chọn)</label><input id="fb-n" placeholder="Ẩn danh"></div>
-        <div class="f"><label>Nội dung</label><textarea id="fb-b" rows="4" required maxlength="1500" placeholder="Viết góp ý của bạn..."></textarea></div>
-        <div id="fb-msg" class="amsg"></div>
-        <button class="btn pr" id="fb-btn" type="submit">Gửi góp ý</button>
-      </form>
-    </div>
-  </section>
-</main>
-
-<footer>Akam Hub</footer>
-
-<script src="https://www.youtube.com/iframe_api" async></script>
 <script src="js/config.js"></script>
-<script src="js/effects.js"></script>
 <script src="js/router.js"></script>
 <script src="js/player.js"></script>
 <script src="js/youtube.js"></script>
-<script src="js/nova-ai.js"></script>
-<script src="js/auth.js"></script>
 <script src="js/settings.js"></script>
+<script src="js/nova-ai.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/anime-assets.js"></script>
 <script src="js/games-data.js"></script>
+<script src="js/anime-attack.js"></script>
 </body>
 </html>
