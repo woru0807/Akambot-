@@ -550,6 +550,25 @@ html.hwp #sky .fx{display:none}
 @media (prefers-reduced-motion:reduce){#sky *,#sky *::before,#sky *::after,#skyb *{animation:none!important}#moc{display:none}}
 </style>
 <style>html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}a,button,input,select,textarea,label,summary{touch-action:manipulation}img{image-rendering:auto}@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap">
+<style>
+/* Bảng đăng nhập: nút ✕ luôn nằm trên, không bị nút Google che */
+#auth .x{z-index:5}
+#auth #pa,#auth #pb{padding-top:26px}
+/* Trang sức: chữ đẹp hơn */
+#p-trang .tile>b{font-size:21px;letter-spacing:.3px;margin-bottom:2px}
+#p-trang .top3{margin-top:12px;padding-top:4px}
+#p-trang .top3 li{gap:14px;padding:16px 0;align-items:flex-start;border-bottom:1px solid var(--line)}
+#p-trang .top3 li:last-child{border-bottom:0;padding-bottom:2px}
+#p-trang .th{width:88px;height:88px;border-radius:14px;flex:none;box-shadow:0 0 0 1px rgba(236,208,143,.35),0 6px 18px rgba(0,0,0,.35)}
+#p-trang .tsn{display:block;font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-size:21px;font-weight:700;line-height:1.18;color:#ecd08f;margin:0 0 8px;overflow-wrap:anywhere;text-wrap:balance}
+#p-trang .spec{grid-template-columns:max-content 1fr;gap:5px 12px;font-size:13.5px;line-height:1.45}
+#p-trang .spec dt{opacity:1;color:var(--mut);font-size:12.5px;padding-top:1px}
+#p-trang .spec dd{margin:0;color:var(--text);font-weight:600;overflow-wrap:anywhere}
+#p-trang .a.rate{margin-top:9px}
+#p-trang .baonote{font-size:13.5px;line-height:1.5}
+@media (max-width:380px){#p-trang .th{width:72px;height:72px}#p-trang .tsn{font-size:19px}#p-trang .spec{grid-template-columns:1fr;gap:0}#p-trang .spec dd{margin-bottom:5px}}
+</style>
 </head>
 <body>
 <div id="skyb" aria-hidden="true"><i class="may" style="top:18%;animation-delay:-6s;scale:1"></i><i class="may" style="top:46%;animation-delay:-30s;scale:0.7"></i><i class="may" style="top:74%;animation-delay:-18s;scale:0.85"></i></div>
@@ -1553,7 +1572,7 @@ const KHO=(()=>{
 
   const open=()=>{if(!$('auth').hidden)return;document.querySelectorAll('.pop').forEach(p=>{p.hidden=true});view();$('pf').hidden=true;tab('login');$('auth').hidden=false;R.classList.add('modal');loadG()};
   const close=()=>{$('auth').hidden=true;R.classList.remove('modal')};
-  $('who').onclick=()=>{if(cur()){location.hash='#caidat';scrollTo({top:0,behavior:'smooth'})}else open()};$('aclose').onclick=close;$('accgo').onclick=open;
+  $('who').onclick=e=>{e.stopPropagation();open()};/* mỗi lần bấm 👤 đều hiện bảng: chưa đăng nhập thì hiện bảng đăng nhập, đã đăng nhập thì hiện bảng tài khoản */$('aclose').onclick=close;$('accgo').onclick=open;
   $('auth').addEventListener('click',e=>{if(e.target===$('auth'))close()});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('auth').hidden)close()});
   $('tlogin').onclick=()=>tab('login');$('treg').onclick=()=>tab('reg');$('swmode').onclick=()=>tab(mode==='reg'?'login':'reg');
@@ -2202,27 +2221,24 @@ if(r)new MutationObserver(function(){var x=r.textContent.trim();if(!x)return;t.t
 }catch(e){}})();
 </script>
 <script>
-/* Tải web thành app: PC + điện thoại */
+/* Tải app: bấm là cài luôn (Chrome/Edge trên Android và máy tính). iPhone không cho web tự cài nên chỉ hiện 1 dòng nhắc ngắn */
 (function(){try{
-var dp=null,a=document.getElementById('pwab'),ua=navigator.userAgent;
+var dp=null,a=document.getElementById('pwab'),ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
 var std=function(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone};
-var plat=/iphone|ipad|ipod/i.test(ua)?'ios':/android/i.test(ua)?'android':'pc';
-var m=document.createElement('div');m.className='pwam';m.hidden=true;
-m.innerHTML='<div class="pwab"><button class="x" aria-label="Đóng">✕</button><h2>📲 Tải web thành app</h2><button class="btn pwago" hidden>⬇ Cài đặt ngay</button>'
-+'<div class="pwr" data-k="pc"><b>💻 Máy tính (Windows / Mac / Linux)</b><p>Chrome hoặc Edge: bấm biểu tượng cài đặt ⊕ ở cuối thanh địa chỉ, hoặc menu ⋮ → “Cài đặt VibeSphere”. Safari trên Mac: Tệp → Thêm vào Dock.</p></div>'
-+'<div class="pwr" data-k="android"><b>📱 Điện thoại Android</b><p>Chrome: menu ⋮ → “Cài đặt ứng dụng” (hoặc “Thêm vào màn hình chính”).</p></div>'
-+'<div class="pwr" data-k="ios"><b>📱 iPhone / iPad</b><p>Safari: nút Chia sẻ → “Thêm vào Màn hình chính”.</p></div>'
-+'<p class="pwn">Cần mở trang qua https (ví dụ GitHub Pages) bằng Chrome, Edge hoặc Safari.</p></div>';
-document.body.appendChild(m);
-var go=m.querySelector('.pwago');m.querySelectorAll('.pwr').forEach(function(r){if(r.getAttribute('data-k')===plat)r.className+=' me'});
-function show(){go.hidden=!dp;m.hidden=false}
-m.onclick=function(e){if(e.target===m||e.target.className==='x')m.hidden=true};
-go.onclick=function(){if(dp){dp.prompt();dp=null;m.hidden=true}};
+var t=document.createElement('div');t.setAttribute('role','status');
+t.style.cssText='position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99999;max-width:90vw;box-sizing:border-box;background:#1f1f26;color:#fff;padding:11px 16px;border-radius:14px;font-size:14px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none';
+document.body.appendChild(t);var tt=0;
+function toast(x){t.textContent=x;t.style.display='block';clearTimeout(tt);tt=setTimeout(function(){t.style.display='none'},4000)}
+function install(){var e=dp;dp=null;try{e.prompt();(e.userChoice||Promise.resolve({})).then(function(c){if(c&&c.outcome==='accepted')toast('Đang cài VibeSphere…')}).catch(function(){})}catch(x){toast('Chưa cài được, bấm lại “Tải app” nhé')}}
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
-addEventListener('appinstalled',function(){dp=null;m.hidden=true;if(a)a.hidden=true});
+addEventListener('appinstalled',function(){dp=null;if(a)a.hidden=true;toast('Đã cài VibeSphere ✓')});
 if(std()&&a)a.hidden=true;
 try{if(/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
-if(a)a.onclick=function(e){e.preventDefault();show()};
+if(a)a.onclick=function(e){e.preventDefault();
+  if(dp)return install();
+  if(ios)return toast('iPhone: bấm nút Chia sẻ rồi chọn “Thêm vào Màn hình chính”');
+  var n=0,w=setInterval(function(){if(dp){clearInterval(w);install()}else if(++n>=15){clearInterval(w);toast(std()?'VibeSphere đã được cài':'Đang chuẩn bị cài, chờ vài giây rồi bấm lại “Tải app”')}},200);
+};
 }catch(e){}})();
 </script>
 <script>
@@ -3072,7 +3088,8 @@ function rateEl(v){
 function specLi(r,k,n){
   const li=mk("li");li.appendChild(tsImg(r,n?"":k));
   const w=mk("div",null,"tx"),dl=mk("dl",null,"spec");
-  ["Tên","Trọng lượng","Giá trị","NSX","Quốc tịch"].forEach((l,i)=>{dl.appendChild(mk("dt",l));dl.appendChild(mk("dd",r[i]))});
+  w.appendChild(mk("b",r[0],"tsn"));
+  ["Trọng lượng","Giá trị","NSX","Quốc tịch"].forEach((l,i)=>{dl.appendChild(mk("dt",l));dl.appendChild(mk("dd",r[i+1]))});
   w.appendChild(dl);if(r[5])w.appendChild(rateEl(r[5]));li.appendChild(w);return li;
 }
 /* Ảnh thật, nét: Wikipedia (ảnh gốc) -> ảnh tìm theo tên trên Bing -> ảnh có sẵn; hỏng hết thì ẩn. Ấn ảnh để phóng to */
@@ -3107,7 +3124,7 @@ function initTs(){
   if(s)s.textContent="Chỉ đồ làm bằng kim cương hoặc vàng · ấn vào ảnh để phóng to";
   TS.forEach(([k,t])=>{
     const c=mk("div",null,"card tile bb");c.id="ts-"+k;
-    c.appendChild(mk("b",t));c.appendChild(mk("span",t.replace(/^\S+\s/,"")));
+    c.appendChild(mk("b",t));
     const ol=mk("ol","","top3");(TSINFO[k]||[]).forEach((r,n)=>ol.appendChild(specLi(r,k,n)));c.appendChild(ol);
     grid.appendChild(c);
   });
