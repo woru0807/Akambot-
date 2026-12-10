@@ -863,9 +863,9 @@ html.hwp #sky .fx{display:none}
 const $=id=>document.getElementById(id);
 const HOOK="";
 const GOOGLE_ID="826001427231-ei4pr90umvkhgc87sq5m6l0rmte5jetg.apps.googleusercontent.com";/* Dán Client ID của Google (dạng ....apps.googleusercontent.com) để bật nút đăng nhập Google */
-const AUTH_API="https://quiet-tree-3606.nphi0807.workers.dev";/* Dán URL Worker tài khoản (worker.js) vào đây để tài khoản đồng bộ mọi thiết bị, ví dụ "https://akam-auth.ten-ban.workers.dev" (không có dấu / ở cuối) */
+const AUTH_API="https://late-voice-0d8f.nphi0807.workers.dev";/* Dán URL Worker tài khoản (worker.js) vào đây để tài khoản đồng bộ mọi thiết bị, ví dụ "https://akam-auth.ten-ban.workers.dev" (không có dấu / ở cuối) */
 const EMAILJS={service:"",template:"",key:""};/* Gửi mã quên mật khẩu bằng email thật khi chưa có máy chủ: dán Service ID, Template ID và Public Key của EmailJS (emailjs.com). Mẫu email cần có {{code}} và người nhận là {{to_email}}. Để trống = chế độ thử, mã hiện ngay trên màn hình. */
-const API="https://quiet-tree-3606.nphi0807.workers.dev";/* Dán URL Cloudflare Worker của bạn vào đây, ví dụ "https://akam.ten-ban.workers.dev" (không có dấu / ở cuối) */
+const API="https://late-voice-0d8f.nphi0807.workers.dev";/* Dán URL Cloudflare Worker của bạn vào đây, ví dụ "https://akam.ten-ban.workers.dev" (không có dấu / ở cuối) */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* Admin: không bị khóa tạm / chặn / giới hạn tốc độ trên thiết bị đã đăng nhập vai trò admin */
 window.isAdm=()=>{try{return !!LS.get('akam:adm','')}catch(e){return false}};
@@ -2663,7 +2663,7 @@ setTimeout(function(){scan(false)},1800);
 <script>
 /* ---------- Bảng xếp hạng Billboard (Sảnh) ---------- */
 (()=>{
-const CHARTS_API="https://quiet-tree-3606.nphi0807.workers.dev";/* Dán URL Cloudflare Worker bảng xếp hạng (worker.js), ví dụ "https://akam-charts.ten-ban.workers.dev" (không có dấu / ở cuối). Để trống = dùng dữ liệu dự phòng trong trang. */
+const CHARTS_API="https://late-voice-0d8f.nphi0807.workers.dev";/* Dán URL Cloudflare Worker bảng xếp hạng (worker.js), ví dụ "https://akam-charts.ten-ban.workers.dev" (không có dấu / ở cuối). Để trống = dùng dữ liệu dự phòng trong trang. */
 const FALLBACK_CHARTS = {
   pop: {
     title: "Billboard Hot 100",
