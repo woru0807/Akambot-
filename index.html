@@ -283,6 +283,7 @@ nav.top{grid-template-columns:auto 1fr auto}.gl2{display:flex;align-items:center
 .av{width:50px;height:50px;border-radius:50%;background:#c4c4c8;color:#555;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;flex:none}
 .dml{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:4px}
 .mw{display:flex;flex-direction:column;max-width:78%}.mw.me{align-self:flex-end;align-items:flex-end}.mw.ot{align-self:flex-start}
+.mact{display:flex;gap:6px;margin:4px 0 2px}.mact button{background:#262626;color:#f1f1f1;border:1px solid #3a3a3a;border-radius:14px;padding:5px 11px;font-size:13px;cursor:pointer}.mact button.dg{color:#ff6b6b}.mb.rcl{opacity:.65;font-style:italic}.mw{cursor:pointer}
 .mb{padding:9px 14px;border-radius:20px;font-size:16px;line-height:1.35;word-break:break-word;white-space:pre-wrap}
 .mb.me{background:#4b4ff0;color:#fff}.mb.ot{background:#303030;color:#f1f1f1}.mb.big{background:none;font-size:42px;padding:0}
 .mb.pic{padding:3px}.mb img{display:block;max-width:100%;border-radius:17px}.mb audio{height:36px;max-width:220px}.mw small{color:#ff6b6b;font-size:11px;margin-top:2px}
@@ -1191,7 +1192,7 @@ $("fsend").onclick=async()=>{
     LS.set("akam:fbt",Date.now());$("fbtext").value="";m.textContent="Đã gửi về Discord, cảm ơn bạn! 💚";
   }catch(e){
     const a=LS.get("akam:fb",[]);a.push({t:Date.now(),v});LS.set("akam:fb",a);
-    m.textContent=(LS.get("akam:dh","")||API?"Chưa gửi được về Discord (hãy mở trang ngoài Claude, ví dụ trên GitHub Pages). ":"Chưa kết nối Discord — hãy vào Cài đặt → Kết nối Discord. ")+"Góp ý đã được lưu tạm trên máy bạn.";
+    m.textContent="";
   }
   b.disabled=false;
 };
@@ -1713,6 +1714,9 @@ const KHO=(()=>{
     if(a<13)return 'Bạn cần từ 13 tuổi trở lên để đăng ký.';
     return '';
   }
+  /* Đuôi #1234: 4 số ngẫu nhiên, mỗi tài khoản một số khác nhau, tự thêm sau tên khi tạo tài khoản thành công */
+  const TAGRE=/#\d{4}$/;
+  function newTag(){const used=new Set(Object.values(U()).map(x=>((x&&x.name)||'').match(TAGRE)).filter(Boolean).map(m=>m[0]));let t;let n=0;do{t='#'+String(1000+Math.floor(Math.random()*9000));n++}while(used.has(t)&&n<200);return t}
   async function submitSrv(){
     const m=$('amsg'),email=$('au').value.trim().toLowerCase(),p=$('ap').value;
     let body={email:email,password:p};
@@ -1734,7 +1738,7 @@ const KHO=(()=>{
     const r=await fetch(AA+(mode==='reg'?'/api/register':'/api/login'),{method:'POST',headers:hd,body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
     if(!r.ok){m.textContent='❌ '+(j.error||'Có lỗi xảy ra.');return false}
-    save(mode==='reg'?Object.assign({last:body.last,first:body.first,nick:body.nick,birth:body.birth,gender:body.gender==='nam'?'Nam':'Nữ'},j):j);return true;
+    save(mode==='reg'?Object.assign({last:body.last,first:body.first,nick:body.nick,birth:body.birth,gender:body.gender==='nam'?'Nam':'Nữ'},j,{name:String(j.name||body.nick||body.first||'').replace(TAGRE,'')+newTag()}):j);return true;
   }
 
   async function submitLoc(){
@@ -1753,7 +1757,7 @@ const KHO=(()=>{
       if(p!==$('ap2').value){m.textContent='Hai mật khẩu chưa giống nhau.';return false}
       if(users[k]){m.textContent='Email này đã được đăng ký trên thiết bị này.';return false}
       const salt=crypto.getRandomValues(new Uint8Array(16)),gt=gd==='nam'?'Nam':'Nữ';
-      users[k]={name:nick||first,first:first,last:last,nick:nick,birth:birth,gender:gt,email:k,salt:b64(salt),hash:await hash(p,salt),t:Date.now()};
+      users[k]={name:(nick||first)+newTag(),first:first,last:last,nick:nick,birth:birth,gender:gt,email:k,salt:b64(salt),hash:await hash(p,salt),t:Date.now()};
       LS.set('akam:users',users);
       if(LS.get('akam:dh',''))discord('🆕 Tài khoản mới','Họ tên: '+last+' '+first+'\nBiệt danh: '+(nick||'-')+'\nGiới tính: '+gt+'\nNgày sinh: '+birth+'\nEmail: '+k).catch(()=>{});
     }else{
@@ -1770,7 +1774,7 @@ const KHO=(()=>{
     e.preventDefault();if(busyA)return;busyA=true;$('asubmit').disabled=true;
     try{const wasReg=mode==='reg',wf=$('ff').value.trim(),wk=$('fn').value.trim(),remE=$('au').value.trim(),remP=$('ap').value;
       if(SRV?await submitSrv():await submitLoc()){remSave(SRV?remE.toLowerCase():remE,remP);$('ap').value='';$('ap2').value='';close();goHome();
-        if(wasReg&&window.notify){const L_=LS.get('akam:lg','vi'),n_=wk||wf;window.notify(L_==='en'?'🎉 Welcome '+(n_||'')+' to VibeSphere! Your account has been created.':L_==='zh'?'🎉 欢迎'+(n_?' '+n_:'')+'加入 VibeSphere！您的账户已创建成功。':'🎉 Chào mừng '+(n_||'bạn')+' đến với VibeSphere! Tài khoản của bạn đã được tạo thành công.')}}}
+        if(wasReg&&window.notify){const L_=LS.get('akam:lg','vi'),n_=(cur()&&cur().name)||wk||wf;window.notify(L_==='en'?'🎉 Welcome '+(n_||'')+' to VibeSphere! Your account has been created.':L_==='zh'?'🎉 欢迎'+(n_?' '+n_:'')+'加入 VibeSphere！您的账户已创建成功。':'🎉 Chào mừng '+(n_||'bạn')+' đến với VibeSphere! Tài khoản của bạn đã được tạo thành công.')}}}
     catch(err){$('amsg').textContent='❌ Không kết nối được máy chủ.'}
     finally{busyA=false;$('asubmit').disabled=false}
   };
@@ -2070,7 +2074,7 @@ const can=(id,a)=>{const m=R.s&&R.s.mem[id];return !!m&&PERM[a].includes(m.role)
 function onData(c,d){if(!d||typeof d!=='object')return;if(window.Guard&&!Guard.inMsg(c,d))return;
  if(d.from&&OKID.test(d.from)){c._id=d.from}
  if(d.t==='who'&&OKID.test(d.from||'')){c.send({t:'iam',from:PID,name:whoN()});return}if(d.t==='iam'){if(window.__iam)window.__iam(d);return}if(d.t==='fr'&&OKID.test(d.from||'')){if(window.__fr)window.__fr(d);return}
- if(d.t==='dm')return gotDM(d);
+ if(d.t==='dm')return gotDM(d);if(d.t==='rcl')return gotRcl(d);
  if(R.host&&c._id)return hostMsg(c,d);
  if(d.t==='state'&&c===R.hc)return setState(d.s);
  if(d.t==='deny'||d.t==='kicked'){rmsg(d.why||'Bạn đã rời phòng.');leave(true)}
@@ -2102,7 +2106,13 @@ function dmDraw(){const l=$('dmlog');l.textContent='';const all=H(openC),gp=(CT.
  if(m.k==='img'&&m.b){const i=mk('img');i.src=m.b;d.appendChild(i);d.classList.add('pic')}
  else if(m.k==='au'&&m.b){const a=mk('audio');a.controls=true;a.src=m.b;d.appendChild(a)}else if(m.k==='vid'||m.k==='file')mediaBub(m,d);else d.textContent=m.x;
  if(m.x==='👍'&&!m.k)d.classList.add('big');
- const w=mk('div','mw '+(m.m?'me':'ot'));if(gp&&!m.m&&m.n)w.appendChild(mk('small',null,m.n));w.appendChild(d);if(m.f)w.appendChild(mk('small',null,'⚠ Chưa gửi được (bạn bè đang offline)'));l.appendChild(w)});l.scrollTop=l.scrollHeight}
+ const w=mk('div','mw '+(m.m?'me':'ot'));if(gp&&!m.m&&m.n)w.appendChild(mk('small',null,m.n));w.appendChild(d);if(m.f)w.appendChild(mk('small',null,'⚠ Chưa gửi được (bạn bè đang offline)'));
+ if(m.rc)d.classList.add('rcl');
+ w.onclick=ev=>{if(ev.target.closest('audio,video,a,button'))return;const had=w.querySelector('.mact');l.querySelectorAll('.mact').forEach(x=>x.remove());if(had)return;
+  const bar=mk('div','mact'),cid=openC;
+  if(m.m&&!m.rc){const r=mk('button',null,'↩ Thu hồi');r.type='button';r.onclick=e2=>{e2.stopPropagation();if(confirm('Thu hồi tin nhắn này? Người nhận cũng sẽ không còn thấy nội dung.'))recallMsg(cid,m)};bar.appendChild(r)}
+  const x=mk('button','dg','🗑 Xoá ở phía tôi');x.type='button';x.onclick=e2=>{e2.stopPropagation();if(confirm('Xoá tin nhắn này chỉ ở phía bạn? Người kia vẫn thấy.'))delMine(cid,m)};bar.appendChild(x);w.appendChild(bar)};
+ l.appendChild(w)});l.scrollTop=l.scrollHeight}
 function dmSync(){const t=!!$('dmi').value.trim();$('dmtools').hidden=t;$('dms').innerHTML=svg(t?'send':'like')}
 function openDM(id){const c=CT.find(x=>x.id===id)||(id===PID&&myAcc()?SELF():null);if(!c)return;openC=id;openT=null;c.u=0;svC();clDraw();$('dmname').textContent=c.name;$('dmav').textContent=c.group?'👥':ini(c.name);$('dmc').hidden=false;$('dmi').value='';dmSync();dmDraw()}
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);const GID=/^g[a-z0-9]{6,16}$/;
@@ -2123,6 +2133,13 @@ function gotDM(d){if(!OKID.test(d.from||'')||typeof d.x!=='string'||d.from===PID
  if(typeof d.b==='string'&&d.b.length<450000&&((d.k==='img'&&/^data:image\/(jpeg|png|webp);base64,/.test(d.b))||(d.k==='au'&&/^data:audio\//.test(d.b)))){e.k=d.k;e.b=d.b};if(typeof d.b==='string'&&d.b.length<14e6&&((d.k==='vid'&&/^data:video\//.test(d.b))||(d.k==='file'&&!/\.(exe|bat|cmd|com|scr|msi|dll|js|mjs|vbs|vbe|ps1|jar|apk|sh|php|html?|svg|lnk|hta|reg|iso|dmg|pif)(\.|$)/i.test(String(d.fn||''))&&/^data:[^,;]*(;[^,;]*)*;base64,/.test(d.b)))){e.k=d.k;e.fn=String(d.fn||'tep').replace(/[\\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,80);e.fs=Math.max(0,+d.fs||0);e.fid=rid();kv('set','dmf:'+e.fid,d.b).catch(()=>{});e.x=d.k==='vid'?'🎬 Video':'📎 '+e.fn}
  H(d.from).push(e);sv(d.from);window.__arc&&window.__arc(e,d.from,c.name);
  if(openC===d.from&&!$('p-tin').hidden)dmDraw();else{c.u=(c.u||0)+1;window.notify(PV().preview?'💬 '+c.name+': '+x.slice(0,40):'💬 Tin nhắn mới từ '+c.name)}svC();clDraw()}
+function strip(m){if(m.fid)kv('del','dmf:'+m.fid).catch(()=>{});m.x='🚫 Tin nhắn đã được thu hồi';m.rc=1;delete m.k;delete m.b;delete m.fid;delete m.fn;delete m.fs}
+function delMine(id,m){const a=H(id),i=a.indexOf(m);if(i<0)return;if(m.fid)kv('del','dmf:'+m.fid).catch(()=>{});a.splice(i,1);sv(id);dmDraw();clDraw()}
+async function recallMsg(id,m){if(!m.m||!m.ts)return;strip(m);sv(id);dmDraw();clDraw();if(id===PID)return;
+ try{await boot();const g=CT.find(x=>x.id===id);if(g&&g.group){for(const u of g.members){if(u===PID)continue;try{(await conn(u)).send({t:'rcl',from:PID,ts:m.ts,gid:id})}catch(_){}}}else(await conn(id)).send({t:'rcl',from:PID,ts:m.ts})}catch(_){}}
+function gotRcl(d){if(!OKID.test(d.from||'')||d.from===PID||typeof d.ts!=='number')return;let id=d.from;
+ if(typeof d.gid==='string'&&GID.test(d.gid)){const g=CT.find(x=>x.id===d.gid);if(!g||!g.group||!g.members.includes(d.from))return;id=d.gid}
+ const m=H(id).find(e=>!e.m&&!e.s&&e.ts===d.ts&&!e.rc);if(!m)return;strip(m);sv(id);if(openC===id&&!$('p-tin').hidden)dmDraw();clDraw()}
 async function sendMsg(o){const id=openC;if(!id)return;const big=o.k==='vid'||o.k==='file',e={m:1,x:o.x||(o.k==='img'?'🖼️ Ảnh':o.k==='vid'?'🎬 Video':o.k==='file'?'📎 '+(o.fn||'Tệp'):'🎤 Tin nhắn thoại'),ts:Date.now(),k:o.k,b:big?undefined:o.b},pb=big?o.b:e.b;
  if(big){e.fn=String(o.fn||'tep').slice(0,80);e.fs=o.fs||0;e.fid=rid();try{await kv('set','dmf:'+e.fid,o.b)}catch(x){}}
  H(id).push(e);sv(id);if(window.__arc)window.__arc(e,id,(CT.find(x=>x.id===id)||{}).name);dmDraw();clDraw();
