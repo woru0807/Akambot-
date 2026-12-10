@@ -4068,5 +4068,25 @@ const chay=()=>setTimeout(()=>{dung();new MutationObserver(dung).observe(documen
 if(document.readyState==="complete")chay();else addEventListener("load",chay);
 })();
 </script>
+<!-- Firebase -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+  import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBbHQEOXD-S0yuKWGdApwj2DGkxCnXGYHo",
+    authDomain: "vibesphere-6692e.firebaseapp.com",
+    projectId: "vibesphere-6692e",
+    storageBucket: "vibesphere-6692e.firebasestorage.app",
+    messagingSenderId: "1023965002518",
+    appId: "1:1023965002518:web:e1689ec4d483e34a3c2e37",
+    measurementId: "G-XY2QX43HTQ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  window.firebaseApp = app; // để các phần khác của trang dùng lại
+  // Analytics chỉ chạy khi trình duyệt hỗ trợ (tránh lỗi khi mở file trực tiếp trên máy)
+  isSupported().then(ok => { if (ok) window.firebaseAnalytics = getAnalytics(app); }).catch(() => {});
+</script>
 </body>
 </html>
