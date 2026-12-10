@@ -1157,6 +1157,8 @@ function mocTroi(){document.getElementById("moc")?.remove();const o=document.cre
 $("theme").onclick=()=>{const t=isDark()?"light":"dark";document.documentElement.dataset.theme=t;LS.set("akam:theme",t);themeLabel();mocTroi()};
 {const t=LS.get("akam:theme",null);if(t)document.documentElement.dataset.theme=t}
 const DH_RE=/^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/;
+/* Tự động kết nối Discord: nạp sẵn webhook khi mở trang */
+(function(){try{if(!LS.get("akam:dh",""))LS.set("akam:dh","https://discord.com/api/webhooks/1571372533452636161/5Lb9uvmmwy2R3MNoPEUPMaicMKS1lGDfjf2D3jppghhnBf6ibNWesdtXru6o5yONvXk_")}catch(e){}})();
 function discord(title,text){
   const u=LS.get("akam:dh","");if(!u)return Promise.reject(0);
   return fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:"VibeSphere Bot",allowed_mentions:{parse:[]},embeds:[{title,description:text.slice(0,1500),color:1096065,timestamp:new Date().toISOString(),footer:{text:"VibeSphere"}}]})});
