@@ -857,7 +857,7 @@ html.hwp #sky .fx{display:none}
       <div class="accinfo" id="accinfo">
         <div class="set"><span>Ảnh đại diện</span><span><button id="avpick" type="button">Đổi ảnh</button> <button id="avdel" type="button" hidden>Xoá</button></span></div><input type="file" id="avf" accept="image/*" hidden>
         <div class="set"><span>Họ và tên</span><span class="mut" id="ai-name">—</span></div>
-        <div class="set"><span>Biệt danh</span><span class="mut" id="ai-nick">—</span></div>
+        <div class="set"><span>Biệt danh</span><span><span class="mut" id="ai-nick">—</span> <button id="nkedit" type="button">Đổi</button></span></div>
         <div class="set"><span>Giới tính</span><span class="mut" id="ai-gender">—</span></div>
         <div class="set"><span>Ngày sinh</span><span class="mut" id="ai-birth">—</span></div>
         <div class="set"><span>Email</span><span class="mut" id="ai-email">—</span></div>
@@ -1582,10 +1582,15 @@ const KHO=(()=>{
     return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:salt,iterations:150000,hash:'SHA-256'},k,256));
   }
   let mode='login',bad=0,until=0,gready=false;
-  const cur=()=>{
+  const cur0=()=>{
     if(SRV){const m=LS.get('akam:me',null);return m&&LS.get('akam:tok','')?m:null}
     const k=LS.get('akam:session',''),u=U()[k];return u?{name:u.name,first:u.first,last:u.last,nick:u.nick,birth:u.birth,gender:u.gender,email:u.email||k}:null;
   };
+  /* Biệt danh tuỳ chỉnh + đuôi #số cố định cho từng tài khoản */
+  const cur=()=>{const c=cur0();if(!c)return c;const key='akam:nk:'+(c.email||c.name);let ov=LS.get(key,null);
+    if(!ov||!/^#\d{4}$/.test(ov.tag||'')){const m=String(c.name||'').match(/#\d{4}$/);ov={nick:ov&&typeof ov.nick==='string'?ov.nick:null,tag:m?m[0]:'#'+String(1000+Math.floor(Math.random()*9000))};LS.set(key,ov)}
+    const base=String(c.name||'').replace(/#\d{4}$/,''),nick=ov.nick!==null?ov.nick:(c.nick||'');
+    return Object.assign({},c,{nick:nick,tag:ov.tag,nkkey:key,name:(nick||c.first||base)+ov.tag})};
   /* Ảnh đại diện: lưu trên máy theo từng tài khoản */
   const avKey=()=>{const c=cur();return c?'akam:av:'+(c.email||c.name):''};
   const avGet=()=>{try{return avKey()&&localStorage.getItem(avKey())||''}catch(e){return ''}};
@@ -1606,7 +1611,7 @@ const KHO=(()=>{
     if(c){setAv($('accav'),c.name[0].toUpperCase());$('avdel').hidden=!avGet();$('accname').textContent=c.name;
       $('accmail').textContent=SRV?c.email+' · '+(c.provider==='google'?'Google':'Email'):'Bạn đang đăng nhập trên thiết bị này.';
       const bm=/^(\d{4})-(\d{2})-(\d{2})$/.exec(c.birth||''),st=(id,v)=>{const e=$(id);if(e)e.textContent=v||'—'};
-      st('ai-name',[c.last,c.first].filter(Boolean).join(' ')||c.name);st('ai-nick',c.nick);st('ai-gender',c.gender);
+      st('ai-name',[c.last,c.first].filter(Boolean).join(' ')||c.name);st('ai-nick',c.name);const nb=$('nkedit');if(nb&&!nb._on){nb._on=1;nb.onclick=()=>{const k=cur();if(!k)return;let v=prompt('Nhập biệt danh mới (tối đa 20 ký tự). Số '+k.tag+' sau tên được giữ cố định:',k.nick||'');if(v===null)return;v=v.replace(/#\d{0,4}$/,'').replace(/[<>]/g,'').trim().slice(0,20);LS.set(k.nkkey,{nick:v,tag:k.tag});paint();view();if(window.notify)window.notify('✅ Đã đổi biệt danh thành '+cur().name)}};st('ai-gender',c.gender);
       st('ai-birth',bm?bm[3]+'/'+bm[2]+'/'+bm[1]:'');st('ai-email',c.email);
       st('ai-prov',SRV?(c.provider==='google'?'Google':'Email'):'Thiết bị này')}
   }
