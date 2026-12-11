@@ -4744,12 +4744,20 @@ function userKey(){const me=jget('akam:me',null);if(me&&jget('akam:tok',''))retu
  if(!RTDB_URL||!window.firebaseApp){msg('Chưa cấu hình Firebase Realtime Database (RTDB_URL).');return}
  let F;try{F=await import("https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js")}catch(e){msg('❌ Không tải được Firebase Database (kiểm tra mạng).');return}
  const {getDatabase,ref,set,get,update,onValue,onDisconnect,serverTimestamp,increment}=F;
- let db;try{db=getDatabase(window.firebaseApp,RTDB_URL)}catch(e){msg('❌ RTDB_URL không hợp lệ.');return}
+ /* tự tìm đúng địa chỉ database (phòng khi khác khu vực) */
+ msg('Đang tìm Realtime Database…');
+ const pid=window.firebaseApp.options.projectId;
+ const cands=[...new Set([RTDB_URL,'https://'+pid+'-default-rtdb.asia-southeast1.firebasedatabase.app','https://'+pid+'-default-rtdb.firebaseio.com','https://'+pid+'-default-rtdb.europe-west1.firebasedatabase.app'])];
+ const probe=async u=>{try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);const r=await fetch(u+'/.json?shallow=true',{signal:c.signal});clearTimeout(t);return r.ok||r.status===401}catch(e){return false}};
+ let url='';for(const u of cands){if(await probe(u)){url=u;break}}
+ if(!url){msg('❌ Không tìm thấy Realtime Database. Vào Firebase console → Build → Realtime Database → Create Database (chọn Singapore), rồi tải lại trang. Nếu đã tạo rồi thì mạng/trình chặn quảng cáo đang chặn Firebase.');return}
+ msg('Đang kết nối…');
+ let db;try{db=getDatabase(window.firebaseApp,url)}catch(e){msg('❌ RTDB_URL không hợp lệ.');return}
 
  /* ---- ghi nhận người truy cập (chạy với mọi người) ---- */
  let did=jget('akam:did','');if(!did){did=rid();jset('akam:did',did)}
  const sid=rid(),me=ref(db,'online/'+sid);let uh='';
- const fail=e=>{if(e&&/permission/i.test(String(e.code||e.message)))msg('🔒 Firebase từ chối quyền: hãy dán Quy tắc (Rules) cho Realtime Database.');};
+ const fail=e=>{if(e&&/permission/i.test(String(e.code||e.message))){msg('🔒 Firebase từ chối quyền: hãy dán Quy tắc (Rules) cho Realtime Database.');return true}return false};
  async function beat(){
   const k=userKey();uh=k?await sha('vs:'+k):'';
   set(me,{t:serverTimestamp(),u:uh?1:0}).catch(fail);
@@ -4769,7 +4777,7 @@ function userKey(){const me=jget('akam:me',null);if(me&&jget('akam:tok',''))retu
  const paintOnline=()=>{const now=Date.now()+off;let n=0,u=0;for(const k in onl){const x=onl[k];if(x&&typeof x.t==='number'&&now-x.t<ONLINE_TTL){n++;if(x.u)u++}}
   $('st-on').textContent=fmt(n);$('st-ou').textContent=u+' đã đăng nhập · '+(n-u)+' khách'};
  async function refresh(){try{
-  const [v,d,s,u]=await Promise.all([get(ref(db,'visitors')),get(ref(db,'daily/'+today())),get(ref(db,'stats/visits')),get(ref(db,'users'))]);
+  const [v,d,s,u]=await Promise.race([new Promise((_,j)=>setTimeout(()=>j(new Error('hết thời gian chờ máy chủ')),12000)),Promise.all([get(ref(db,'visitors')),get(ref(db,'daily/'+today())),get(ref(db,'stats/visits')),get(ref(db,'users'))])]);
   $('st-vi').textContent=fmt(v.size);$('st-td').textContent=fmt(d.size);$('st-vs').textContent=fmt(s.val()||0);$('st-us').textContent=fmt(u.size);
   msg('Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · số online cập nhật trực tiếp');
  }catch(e){if(!fail(e))msg('❌ Không đọc được số liệu: '+String(e.message||e).slice(0,80))}}
