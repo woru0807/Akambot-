@@ -1195,8 +1195,9 @@ function mocTroi(){document.getElementById("moc")?.remove();const o=document.cre
 $("theme").onclick=()=>{const t=isDark()?"light":"dark";document.documentElement.dataset.theme=t;LS.set("akam:theme",t);themeLabel();mocTroi()};
 {const t=LS.get("akam:theme",null);if(t)document.documentElement.dataset.theme=t}
 const DH_RE=/^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/;
-/* Tự động kết nối Discord: nạp sẵn webhook khi mở trang */
-(function(){try{if(!LS.get("akam:dh",""))LS.set("akam:dh","https://discord.com/api/webhooks/1571372533452636161/5Lb9uvmmwy2R3MNoPEUPMaicMKS1lGDfjf2D3jppghhnBf6ibNWesdtXru6o5yONvXk_")}catch(e){}})();
+/* Webhook không còn nằm trong mã nguồn (ai xem mã cũng lấy được). Góp ý và cảnh báo đi qua Worker (API).
+   Xoá bản webhook cũ đã bị nạp sẵn vào trình duyệt của người dùng trước đây. */
+(function(){try{var u=LS.get("akam:dh","");if(u&&/\/webhooks\/1571372533452636161\//.test(u))LS.set("akam:dh","")}catch(e){}})();
 function discord(title,text){
   const u=LS.get("akam:dh","");if(!u)return Promise.reject(0);
   return fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:"VibeSphere Bot",allowed_mentions:{parse:[]},embeds:[{title,description:text.slice(0,1500),color:1096065,timestamp:new Date().toISOString(),footer:{text:"VibeSphere"}}]})});
@@ -2716,8 +2717,8 @@ async function checks(){var R=[];function add(l,vi,en,fix,auto,fvi,fen){var r={l
  add(badK.length?1:0,badK.length?badK.length+' mục dữ liệu bị hỏng trong trình duyệt':'Dữ liệu lưu trong trình duyệt đều hợp lệ',badK.length?badK.length+' corrupted data entries in the browser':'Browser data is valid',
   function(){badK.forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});return true},true,'Đã xoá '+badK.length+' mục dữ liệu hỏng ('+badK.join(', ')+')','Removed '+badK.length+' corrupted entries');
  var src='';try{src=document.documentElement.outerHTML}catch(e){}
- var pats=[[/sk-ant-[A-Za-z0-9_\-]{20,}/,2,'Khóa Anthropic nằm trong mã nguồn','Anthropic key found in the page source'],[/https:\/\/discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+/,2,'Webhook Discord nằm trong mã nguồn','Discord webhook found in the page source'],[/-----BEGIN (?:RSA |EC )?PRIVATE KEY-----/,2,'Khóa riêng tư nằm trong mã nguồn','Private key found in the page source'],[/ghp_[A-Za-z0-9]{36}/,2,'Token GitHub nằm trong mã nguồn','GitHub token found in the page source'],[/AIza[0-9A-Za-z_\-]{35}/,1,'Khóa API Google/YouTube nằm trong mã nguồn công khai: hãy giới hạn theo tên miền (HTTP referrer) trong Google Cloud','Google/YouTube API key is public in the source: restrict it by HTTP referrer in Google Cloud']];
- var found=0;pats.forEach(function(p){if(p[0].test(src)){found++;add(p[1],p[2]+' (phải sửa trong mã nguồn, bot không tự sửa được)',p[3]+' (must be fixed in the source code)')}});
+ var pats=[[/sk-ant-[A-Za-z0-9_\-]{20,}/,2,'Khóa Anthropic nằm trong mã nguồn','Anthropic key found in the page source'],[/https:\/\/discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+/,2,'Webhook Discord nằm trong mã nguồn','Discord webhook found in the page source'],[/-----BEGIN (?:RSA |EC )?PRIVATE KEY-----/,2,'Khóa riêng tư nằm trong mã nguồn','Private key found in the page source'],[/ghp_[A-Za-z0-9]{36}/,2,'Token GitHub nằm trong mã nguồn','GitHub token found in the page source'],[/AIza[0-9A-Za-z_\-]{35}/,0,'Khóa Google API (Firebase/YouTube) công khai là bình thường; nhớ giới hạn theo tên miền trong Google Cloud','Public Google API key (Firebase/YouTube) is expected; restrict it by domain in Google Cloud']];
+ var found=0;pats.forEach(function(p){if(p[0].test(src)){if(p[1])found++;add(p[1],p[1]?p[2]+' (phải sửa trong mã nguồn, bot không tự sửa được)':p[2],p[1]?p[3]+' (must be fixed in the source code)':p[3])}});
  if(!found)add(0,'Không thấy khóa bí mật trong mã nguồn','No secret keys found in the page source');
  var lsK=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v=localStorage.getItem(k)||'';if(/sk-ant-|discord(?:app)?\.com\/api\/webhooks|ghp_[A-Za-z0-9]{20}/.test(v))lsK.push(k)}}catch(e){}var ls=lsK.length;
  add(ls?1:0,ls?'Có khóa bí mật lưu trong trình duyệt ('+ls+'): nên xóa nếu dùng máy chung':'Trình duyệt không lưu khóa bí mật',ls?'Secret keys are stored in this browser ('+ls+'): remove them on shared devices':'No secret keys stored in this browser',
@@ -2751,7 +2752,9 @@ async function scan(ui,quiet){if(busy)return;busy=true;var out=g('secout'),bar=g
  if(ui&&window.notify)window.notify('🛡️ '+T('Bot quét xong: ','Bot finished scanning: ')+score+'/100 · '+lbl+(fixed?T(' · đã tự sửa '+fixed+' lỗi',' · auto-fixed '+fixed):''));
  else if(fixed&&window.notify)window.notify('🛡️ '+T('Bot đã tự sửa ','Bot auto-fixed ')+fixed+T(' lỗi',' issue(s)'));
  else if(fails&&window.notify)window.notify('🛡️ '+T('Bot phát hiện ','Bot found ')+fails+T(' mối nguy cần xử lý',' issue(s) to fix'));
- try{if(window.alertDc){var ic=score>=90?'🟢':score>=70?'🟡':'🔴',det=R.filter(function(r){return r.l>0}).map(function(r){return (r.l>=2?'❌ ':'⚠️ ')+r.vi}).join('\n');
+ var sig=R.filter(function(r){return r.l>0}).map(function(r){return r.l+r.vi}).join('|'),rep0=jget('akam:dcrep',{s:'',t:0}),sendDc=ui||(fails>0&&(sig!==rep0.s||Date.now()-rep0.t>864e5));
+ if(sendDc)jset('akam:dcrep',{s:sig,t:Date.now()});
+ try{if(sendDc&&window.alertDc){var ic=score>=90?'🟢':score>=70?'🟡':'🔴',det=R.filter(function(r){return r.l>0}).map(function(r){return (r.l>=2?'❌ ':'⚠️ ')+r.vi}).join('\n');
   window.alertDc('Bot quét xong: '+score+'/100',ic+' '+lbl+'\nMối nguy: '+fails+' · Cảnh báo: '+warns+(det?'\n'+det:'\nKhông phát hiện vấn đề.')+(fixed?'\nĐã tự sửa: '+fixed:'')+'\nKiểu quét: '+(ui?'Thủ công':'Tự động')).catch(function(){})}}catch(e){}
  busy=false;return score}
 function row(r){var d=document.createElement('div');d.className='secrow '+(r.fixed?'f':r.l>=2?'d':r.l===1?'w':'');var sp=document.createElement('span');
