@@ -1834,7 +1834,7 @@ nav.top .who.user-profile:active{transform:scale(.94)}
     <div class="hth-top"><span class="hth-ic" aria-hidden="true">🌀</span><div class="hth-tt"><h2>Di chuyển</h2><small>Gửi ảnh vào để ảnh chuyển động</small></div></div>
   </div>
   <div class="card" id="mv">
-    <div class="ed-row"><button type="button" id="mv-op">📂 Chọn ảnh</button><button type="button" id="mv-pp">⏸ Tạm dừng</button><button type="button" id="mv-sv">🖼️ Lưu khung hình</button><input type="file" id="mv-file" accept="image/*" hidden></div>
+    <div class="ed-row"><button type="button" id="mv-op">📂 Chọn ảnh</button><button type="button" id="mv-pp">⏸ Tạm dừng</button><button type="button" id="mv-sv">🖼️ Lưu khung hình</button><button type="button" id="mv-clr">🗑️ Xoá ảnh</button><input type="file" id="mv-file" accept="image/*" hidden></div>
     <canvas id="mv-c" width="720" height="720"></canvas>
     <p class="mut" id="mv-msg" style="margin:8px 0;font-size:13px;min-height:18px">Bấm “Chọn ảnh”, kéo-thả hoặc dán ảnh vào đây để ảnh bắt đầu chuyển động.</p>
     <div class="ed-sr" style="grid-template-columns:1fr"><span>Kiểu chuyển động (chọn nhiều kiểu cùng lúc)</span></div>
@@ -1855,7 +1855,7 @@ nav.top .who.user-profile:active{transform:scale(.94)}
     <div class="hth-top"><span class="hth-ic" aria-hidden="true">🧑‍🎨</span><div class="hth-tt"><h2>Thiết kế nhân vật</h2><small>Tự tạo nhân vật của riêng bạn</small></div></div>
   </div>
   <div class="card" id="ch">
-    <div class="ed-row"><button type="button" id="ch-un">↶ Hoàn tác</button><button type="button" id="ch-re">↷ Làm lại</button><button type="button" id="ch-rnd">🎲 Ngẫu nhiên</button><button type="button" id="ch-rs">♻️ Làm mới</button></div>
+    <div class="ed-row"><button type="button" id="ch-un">↶ Hoàn tác</button><button type="button" id="ch-re">↷ Làm lại</button><button type="button" id="ch-rnd">🎲 Ngẫu nhiên</button><button type="button" id="ch-rs">♻️ Làm mới</button><button type="button" id="ch-clr">🗑️ Xoá</button></div>
     <canvas id="ch-c" width="600" height="800"></canvas>
     <p class="mut" id="ch-msg" style="margin:8px 0;font-size:13px;min-height:18px">Chọn mẫu có sẵn hoặc tự chỉnh từng bộ phận bên dưới.</p>
     <div class="ed-row" id="ch-pre"></div>
@@ -1893,7 +1893,7 @@ nav.top .who.user-profile:active{transform:scale(.94)}
     <div class="hth-top"><span class="hth-ic" aria-hidden="true">🎬</span><div class="hth-tt"><h2>Video</h2><small>Tạo &amp; chỉnh sửa video</small></div><span class="hth-chip" id="vd-info">0 đoạn · 0:00</span></div>
   </div>
   <div class="card" id="vd">
-    <div class="ed-row"><button type="button" id="vd-un">↶ Hoàn tác</button><button type="button" id="vd-re">↷ Làm lại</button><button type="button" id="vd-add">➕ Thêm video</button><button type="button" id="vd-ex">💾 Xuất &amp; tải video</button><input type="file" id="vd-file" accept="video/*" multiple hidden></div>
+    <div class="ed-row"><button type="button" id="vd-un">↶ Hoàn tác</button><button type="button" id="vd-re">↷ Làm lại</button><button type="button" id="vd-add">➕ Thêm video</button><button type="button" id="vd-clr">🗑️ Xoá hết</button><button type="button" id="vd-ex">💾 Xuất &amp; tải video</button><input type="file" id="vd-file" accept="video/*" multiple hidden></div>
     <div class="vd-stage"><video id="vd-v" playsinline></video><div id="vd-tx"></div><div id="vd-empty">Bấm “Thêm video” để bắt đầu dựng</div></div>
     <div class="vd-ctl"><button type="button" id="vd-pp">▶</button><span id="vd-tm">0:00 / 0:00</span><input type="range" id="vd-sk" min="0" max="1000" value="0"></div>
     <div class="ed-row"><button type="button" id="vd-sp">✂️ Tách tại đầu phát</button><button type="button" id="vd-dl">🗑️ Xoá đoạn</button><button type="button" id="vd-zo">−</button><button type="button" id="vd-zi">＋</button></div>
@@ -1926,7 +1926,7 @@ nav.top .who.user-profile:active{transform:scale(.94)}
     <div class="hth-top"><span class="hth-ic" aria-hidden="true">🧊</span><div class="hth-tt"><h2>Đồ hoạ 3D</h2><small>Tạo vật thể &amp; ảnh hiệu ứng 3D</small></div><span class="hth-chip" id="d3-info">1 vật thể · 1080 × 1080 px</span></div>
   </div>
   <div class="card" id="d3">
-    <div class="ed-row"><button type="button" id="d3-un">↶ Hoàn tác</button><button type="button" id="d3-re">↷ Làm lại</button><button type="button" id="d3-sv">💾 Lưu ảnh</button><input type="file" id="d3-file" accept="image/*" hidden></div>
+    <div class="ed-row"><button type="button" id="d3-un">↶ Hoàn tác</button><button type="button" id="d3-re">↷ Làm lại</button><button type="button" id="d3-sv">💾 Lưu ảnh</button><button type="button" id="d3-clr">🗑️ Xoá hết</button><input type="file" id="d3-file" accept="image/*" hidden></div>
     <div class="ed-tl" id="d3-tl"><button type="button" data-t="cube"><b>🟦</b>Khối</button><button type="button" data-t="sphere"><b>🔵</b>Cầu</button><button type="button" data-t="torus"><b>🍩</b>Vòng</button><button type="button" data-t="cone"><b>🔺</b>Nón</button><button type="button" data-t="cylinder"><b>🥫</b>Trụ</button></div>
     <div class="ed-stage d3-stage"><canvas id="d3-c" width="1080" height="1080"></canvas></div>
     <p class="mut" id="d3-msg" style="margin:8px 0 0;font-size:13px;min-height:18px"></p>
@@ -1971,7 +1971,7 @@ nav.top .who.user-profile:active{transform:scale(.94)}
     <div class="hth-top"><span class="hth-ic" aria-hidden="true">🖼️</span><div class="hth-tt"><h2>Ảnh 2D</h2><small>Tạo ảnh &amp; chỉnh sửa ảnh</small></div><span class="hth-chip" id="ed-info">1080 × 1080 px</span></div>
   </div>
   <div class="card" id="ed" data-tool="brush">
-    <div class="ed-row"><button type="button" id="ed-un">↶ Hoàn tác</button><button type="button" id="ed-re">↷ Làm lại</button><button type="button" id="ed-op">📂 Mở ảnh</button><input type="file" id="ed-file" accept="image/*" hidden></div>
+    <div class="ed-row"><button type="button" id="ed-un">↶ Hoàn tác</button><button type="button" id="ed-re">↷ Làm lại</button><button type="button" id="ed-op">📂 Mở ảnh</button><button type="button" id="ed-clr">🗑️ Xoá hết</button><input type="file" id="ed-file" accept="image/*" hidden></div>
     <div class="ed-tl" id="ed-tl"></div>
     <div class="ed-opt">
       <label for="ed-col">Màu</label><input type="color" id="ed-col" value="#ff3da4">
@@ -9581,6 +9581,7 @@ $('ed-cr').onclick=()=>{if(!sel||sel.w<2||sel.h<2){note('Chọn công cụ ✂�
   c.width=d.width;c.height=d.height;x.putImageData(d,0,0);sel=null;showSel();push();sync();note('Đã cắt ảnh.')};
 /* ảnh mới + lưu */
 $('ed-ps').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.s.split('x');$('ed-w').value=s[0];$('ed-h').value=s[1]};
+$('ed-clr').onclick=()=>{if(!confirm('Xoá toàn bộ nội dung ảnh đang làm? Không thể hoàn tác.'))return;blank(c.width,c.height,$('ed-tr').checked?null:$('ed-bg').value);note('Đã xoá hết nội dung ảnh.')};
 $('ed-nw').onclick=()=>{blank(lim($('ed-w').value),lim($('ed-h').value),$('ed-tr').checked?null:$('ed-bg').value);note('Đã tạo ảnh mới, hãy chọn công cụ và bắt đầu vẽ.')};
 $('ed-sv').onclick=()=>{const f=$('ed-fmt').value;let src=c;
   if(f==='image/jpeg'){src=tmp(c.width,c.height);const q=src.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,c.width,c.height);q.drawImage(c,0,0)}
@@ -9835,6 +9836,7 @@ $('d3-bp').addEventListener('click',()=>{pick='bg';fi.click()});
 $('d3-tx').addEventListener('click',()=>{if(!cur())return;pick='tex';fi.click()});
 $('d3-tr').addEventListener('click',()=>{const o=cur();if(o){o.tex=-1;push();draw()}});
 $('d3-dup').addEventListener('click',()=>{const o=cur();if(!o)return;if(S.objs.length>=24){note('Tối đa 24 vật thể.');return}const c=JSON.parse(JSON.stringify(o));c.x=clamp(c.x+40,-300,300);c.y=clamp(c.y-30,-300,300);S.objs.push(c);S.sel=S.objs.length-1;push();ui();draw()});
+$('d3-clr').addEventListener('click',()=>{if(!S.objs.length){note('Chưa có vật thể nào để xoá.');return}if(!confirm('Xoá tất cả vật thể?'))return;S.objs=[];S.sel=-1;push();ui();draw();note('Đã xoá hết vật thể. Bấm Hoàn tác để lấy lại.')});
 $('d3-del').addEventListener('click',()=>{if(!cur())return;S.objs.splice(S.sel,1);S.sel=Math.min(S.sel,S.objs.length-1);push();ui();draw()});
 $('d3-au').addEventListener('change',e=>{S.auto=e.target.checked;push();loop()});
 $('d3-rd').addEventListener('click',()=>{const n=7,K=['cube','sphere','torus','cone','cylinder'];S.objs=[];
@@ -9929,6 +9931,7 @@ $('vd-zi').onclick=()=>{pps=Math.min(160,pps*1.5);render()};$('vd-zo').onclick=(
 $('vd-sp').onclick=()=>{const L=loc(T);if(!L){msg('Hãy thêm video trước.');return}const c=C[L.i];
  if(L.off<=c.in+.1||L.off>=c.out-.1){msg('Đưa đầu phát vào giữa một đoạn để tách.');return}
  C.splice(L.i,1,{...c,out:L.off},{...c,in:L.off});sel=L.i+1;push();render();msg('Đã tách đoạn.')};
+$('vd-clr').onclick=()=>{if(!C.length&&!X.length){msg('Chưa có gì để xoá.');return}if(!confirm('Xoá toàn bộ video và chữ trên timeline?'))return;pause();C=[];X=[];sel=-1;T=0;v.dataset.u='';push();render();seek(0);msg('Đã xoá hết. Bấm Hoàn tác để lấy lại.')};
 $('vd-dl').onclick=()=>{if(!C[sel]){msg('Chạm một đoạn trên timeline để chọn.');return}pause();C.splice(sel,1);sel=Math.min(sel,C.length-1);push();render();seek(Math.min(T,total()));msg('Đã xoá đoạn.')};
 $('vd-a').oninput=e=>{const c=C[sel];if(!c)return;c.in=Math.min(+e.target.value,c.out-.2);pause();render();seek(startOf(sel))};
 $('vd-b').oninput=e=>{const c=C[sel];if(!c)return;c.out=Math.max(+e.target.value,c.in+.2);pause();render();seek(startOf(sel)+len(c)-.05)};
@@ -10035,6 +10038,7 @@ $('mv-ef').addEventListener('click',e=>{const b=e.target.closest('button[data-k]
 $('mv-pp').onclick=()=>{playing=!playing;$('mv-pp').textContent=playing?'⏸ Tạm dừng':'▶ Tiếp tục'};
 $('mv-ps').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b||rec)return;const p=b.dataset.s.split('x');W=cv.width=+p[0];H=cv.height=+p[1];note('Khung '+W+' × '+H+' px.')});
 const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$('mv-clr').onclick=()=>{if(rec)return;if(!img){note('Chưa có ảnh nào để xoá.');return}img=null;if(url){URL.revokeObjectURL(url);url=''}T=0;note('Đã xoá ảnh. Bấm “Chọn ảnh” để chọn ảnh khác.')};
 $('mv-sv').onclick=()=>{if(!img){note('Hãy chọn ảnh trước.');return}frame();cv.toBlob(b=>{if(!b){note('Không lưu được ảnh.');return}save(b,'vibesphere-di-chuyen.png');note('Đã lưu khung hình PNG.')},'image/png')};
 /* ---- quay video ---- */
 $('mv-rec').onclick=()=>{
@@ -10063,7 +10067,8 @@ const ctx=cv.getContext('2d'),W=600,H=800,note=t=>{$('ch-msg').textContent=t};
 const KEY='vs:chars';
 const DEF={head:'round',headW:100,ears:'normal',skin:'#f1c9a5',hair:'short',hairC:'#4a2c17',eyes:'round',iris:'#3b82f6',eyeSz:100,brow:'normal',nose:'dot',mouth:'smile',blush:true,freck:false,
  body:'normal',top:'tee',topC:'#ef4444',top2C:'#ffffff',bot:'pants',botC:'#1f3a8a',shoe:'#222222',acc:[],accC:'#facc15',
- pose:'stand',bg:'grad',bg1:'#7a2bd6',bg2:'#00d4ff',name:'',flip:false,anim:true};
+ pose:'stand',bg:'grad',bg1:'#7a2bd6',bg2:'#00d4ff',name:'',flip:false,anim:true,useBg:false,useFace:false,faceZ:100,faceX:0,faceY:0};
+let BGIMG=null,FACEIMG=null;
 let S=JSON.parse(JSON.stringify(DEF));
 const OPT={
  head:[['round','Tròn'],['oval','Trái xoan'],['square','Vuông'],['heart','Trái tim']],
@@ -10106,6 +10111,7 @@ function ln(c,w,col,fn){c.beginPath();fn();c.strokeStyle=col;c.lineWidth=w;c.lin
 function star(c,x,y,r,col){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fillStyle=col;c.fill()}
 /* ---------- nền ---------- */
 function bg(c){
+ if(S.useBg&&BGIMG){const k=Math.max(W/BGIMG.width,H/BGIMG.height);c.drawImage(BGIMG,(W-BGIMG.width*k)/2,(H-BGIMG.height*k)/2,BGIMG.width*k,BGIMG.height*k);return}
  if(S.bg==='none')return;
  if(S.bg==='solid'){c.fillStyle=S.bg1;c.fillRect(0,0,W,H);return}
  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,S.bg1);g.addColorStop(1,S.bg2);c.fillStyle=g;c.fillRect(0,0,W,H);
@@ -10272,7 +10278,8 @@ function draw(c,t,transparent){
  earsBack(c,bob);
  /* đầu */
  headPath(c,bob);c.fillStyle=S.skin;c.fill();c.strokeStyle=OL;c.lineWidth=4.5;c.stroke();
- face(c,bob,blink);accFace(c,bob);
+ if(S.useFace&&FACEIMG){const h=HD();c.save();headPath(c,bob);c.clip();const k=Math.max(h.rx*2/FACEIMG.width,h.ry*2/FACEIMG.height)*S.faceZ/100;c.drawImage(FACEIMG,300+S.faceX-FACEIMG.width*k/2,h.cy+bob+S.faceY-FACEIMG.height*k/2,FACEIMG.width*k,FACEIMG.height*k);c.restore();headPath(c,bob);c.strokeStyle=OL;c.lineWidth=4.5;c.stroke()}else face(c,bob,blink);
+ accFace(c,bob);
  hairFront(c,bob);accHead(c,bob);
  c.restore();
  if(S.name){c.font='900 34px "Exo 2","Nunito",sans-serif';c.textAlign='center';const w=c.measureText(S.name).width+44;rr(c,W/2-w/2,H-72,w,50,25);c.fillStyle='rgba(0,0,0,.55)';c.fill();c.fillStyle='#fff';c.fillText(S.name,W/2,H-36)}
@@ -10283,12 +10290,12 @@ const sw=(k,label,pal)=>`<div class="ch-g"><b>${label}</b><div class="ch-sw">${p
 const rng=(k,label,a,b)=>`<div class="ch-g"><b>${label}</b><input type="range" data-r="${k}" min="${a}" max="${b}"></div>`;
 const tog=(k,label)=>`<button type="button" data-t="${k}">${label}</button>`;
 const PN={
- head:()=>chips('head','Hình dạng đầu')+rng('headW','Độ rộng đầu',80,125)+chips('ears','Tai')+sw('skin','Màu da',SKIN),
+ head:()=>chips('head','Hình dạng đầu')+rng('headW','Độ rộng đầu',80,125)+chips('ears','Tai')+sw('skin','Màu da',SKIN)+`<div class="ch-g"><b>📷 Ảnh làm khuôn mặt (thay mặt vẽ)</b><div class="ed-row" style="margin:0"><button type="button" data-up="face">📤 Tải ảnh lên</button><button type="button" data-rm="face">🗑️ Gỡ ảnh</button></div></div>`+rng('faceZ','Phóng to ảnh mặt',50,250)+rng('faceX','Dịch ảnh mặt trái / phải',-100,100)+rng('faceY','Dịch ảnh mặt lên / xuống',-100,100),
  hair:()=>chips('hair','Kiểu tóc')+sw('hairC','Màu tóc',HAIRC),
  face:()=>chips('eyes','Mắt')+sw('iris','Màu mắt',IRIS)+rng('eyeSz','Cỡ mắt',70,130)+chips('brow','Lông mày')+chips('nose','Mũi')+chips('mouth','Miệng')+`<div class="ch-g"><b>Chi tiết</b><div class="ed-row" style="margin:0">${tog('blush','😊 Má hồng')}${tog('freck','✨ Tàn nhang')}</div></div>`,
  cloth:()=>chips('body','Dáng người')+chips('top','Áo')+sw('topC','Màu áo',CLOTH)+sw('top2C','Màu phụ (viền, sọc…)',CLOTH)+chips('bot','Quần / váy')+sw('botC','Màu quần / váy',CLOTH)+sw('shoe','Màu giày',['#222222','#ffffff','#ef4444','#3b82f6','#4b3621','#facc15','#ec4899']),
  acc:()=>`<div class="ch-g"><b>Phụ kiện (chọn nhiều)</b><div class="ed-row" style="margin:0">${ACC.map(a=>`<button type="button" data-a="${a[0]}">${a[1]}</button>`).join('')}</div></div>`+sw('accC','Màu phụ kiện',CLOTH.concat(['#facc15'])),
- bg:()=>chips('pose','Dáng đứng')+chips('bg','Nền')+sw('bg1','Màu nền 1',CLOTH)+sw('bg2','Màu nền 2',CLOTH)+`<div class="ch-g"><b>Tên nhân vật</b><input type="text" data-n="name" maxlength="16" placeholder="Nhập tên (tuỳ chọn)"></div><div class="ch-g"><div class="ed-row" style="margin:0">${tog('flip','↔️ Lật ngang')}${tog('anim','🌬️ Cử động nhẹ')}</div></div>`
+ bg:()=>chips('pose','Dáng đứng')+chips('bg','Nền')+`<div class="ch-g"><b>🏞️ Ảnh nền của bạn</b><div class="ed-row" style="margin:0"><button type="button" data-up="bg">📤 Tải ảnh lên</button><button type="button" data-rm="bg">🗑️ Gỡ ảnh</button></div></div>`+sw('bg1','Màu nền 1',CLOTH)+sw('bg2','Màu nền 2',CLOTH)+`<div class="ch-g"><b>Tên nhân vật</b><input type="text" data-n="name" maxlength="16" placeholder="Nhập tên (tuỳ chọn)"></div><div class="ch-g"><div class="ed-row" style="margin:0">${tog('flip','↔️ Lật ngang')}${tog('anim','🌬️ Cử động nhẹ')}</div></div>`
 };
 let tab='head',hist=[],hi=-1;
 $('ch-tabs').innerHTML=TABS.map(t=>`<button type="button" data-p="${t[0]}">${t[1]}</button>`).join('');
@@ -10324,12 +10331,24 @@ pn.addEventListener('input',e=>{const t=e.target;
  else if(t.dataset.r){S[t.dataset.r]=+t.value;paint()}
  else if(t.dataset.n){S[t.dataset.n]=t.value;paint()}});
 pn.addEventListener('change',e=>{const t=e.target;if(t.dataset.ci||t.dataset.r||t.dataset.n)push()});
+let upK='';
+function setImg(k,f){if(!f||!/^image\//.test(f.type||'image/')){note('Hãy chọn một tệp ảnh.');return}
+ const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{if(k==='bg'){BGIMG=im;S.useBg=true}else{FACEIMG=im;S.useFace=true;S.faceZ=100;S.faceX=0;S.faceY=0}push();paint();sync();note(k==='bg'?'Đã đặt ảnh của bạn làm nền.':'Đã đặt ảnh làm khuôn mặt. Chỉnh phóng to / dịch để vừa khuôn mặt.')};
+ im.onerror=()=>{URL.revokeObjectURL(u);note('Không đọc được ảnh này.')};im.src=u}
+const upf=document.createElement('input');upf.type='file';upf.accept='image/*';upf.hidden=true;document.body.appendChild(upf);
+upf.onchange=()=>{const f=upf.files&&upf.files[0];upf.value='';if(f)setImg(upK,f)};
+pn.addEventListener('click',e=>{let b=e.target.closest('button[data-up]');if(b){upK=b.dataset.up;upf.click();return}
+ b=e.target.closest('button[data-rm]');if(b){if(b.dataset.rm==='bg'){BGIMG=null;S.useBg=false}else{FACEIMG=null;S.useFace=false}push();paint();sync();note('Đã gỡ ảnh.')}});
+cv.addEventListener('dragover',e=>e.preventDefault());
+cv.addEventListener('drop',e=>{e.preventDefault();const f=[...(e.dataTransfer&&e.dataTransfer.files||[])].find(x=>/^image\//.test(x.type));if(f)setImg(S.useFace||tab==='head'?'face':'bg',f)});
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 $('ch-rnd').onclick=()=>{const o=k=>pick(OPT[k])[0];
  S=Object.assign({},DEF,{head:o('head'),headW:90+Math.floor(Math.random()*30),ears:Math.random()<.2?pick(['elf','cat']):'normal',skin:pick(SKIN),hair:o('hair'),hairC:pick(HAIRC),eyes:o('eyes'),iris:pick(IRIS),eyeSz:85+Math.floor(Math.random()*35),brow:o('brow'),nose:o('nose'),mouth:o('mouth'),blush:Math.random()<.5,freck:Math.random()<.25,
   body:o('body'),top:o('top'),topC:pick(CLOTH),top2C:pick(CLOTH),bot:o('bot'),botC:pick(CLOTH),shoe:pick(['#222222','#ffffff','#ef4444','#3b82f6']),acc:ACC.filter(()=>Math.random()<.14).map(a=>a[0]),accC:pick(CLOTH),pose:o('pose'),bg:o('bg')==='none'?'grad':o('bg'),bg1:pick(CLOTH),bg2:pick(CLOTH),name:S.name,flip:false,anim:S.anim});
  const ex=[['gr','gs','gx'],['cap','beanie','crown','wiz'],['mus','beard']];ex.forEach(g=>{const f=S.acc.filter(x=>g.indexOf(x)>=0);f.slice(1).forEach(x=>S.acc.splice(S.acc.indexOf(x),1))});
  push();paint();sync();note('Đã tạo nhân vật ngẫu nhiên. Bấm lại để ra nhân vật khác.')};
+$('ch-clr').onclick=()=>{if(!confirm('Xoá nhân vật hiện tại cùng ảnh đã tải lên?'))return;BGIMG=null;FACEIMG=null;S=JSON.parse(JSON.stringify(DEF));S.name='';push();paint();panel();note('Đã xoá nhân vật và ảnh tải lên. Bấm Hoàn tác để lấy lại nhân vật (ảnh tải lên phải chọn lại).')};
 $('ch-rs').onclick=()=>{if(!confirm('Làm mới nhân vật về mặc định?'))return;S=JSON.parse(JSON.stringify(DEF));push();paint();panel();note('Đã làm mới.')};
 /* ---------- xuất / lưu ---------- */
 const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
