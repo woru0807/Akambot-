@@ -1888,14 +1888,14 @@ nav.top .who.user-profile:active{transform:scale(.94)}
     <div class="ed-row" style="margin-top:12px"><button type="button" id="ch-png">⬇️ Tải ảnh về máy</button><button type="button" id="ch-tr">🔲 PNG nền trong suốt</button><button type="button" id="ch-mv">🌀 Cho chuyển động</button></div>
     <div class="ed-sr" style="grid-template-columns:90px 1fr 1fr"><span>Tải ảnh</span><select id="ch-fmt" style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:inherit;font:inherit"><option value="png">PNG</option><option value="jpg">JPG</option><option value="webp">WebP</option></select><select id="ch-sz" style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:inherit;font:inherit"><option value="1">600 × 800</option><option value="2" selected>1200 × 1600</option><option value="3">1800 × 2400</option></select></div>
     <div class="ed-row"><button type="button" id="ch-sv">💾 Lưu vào bộ sưu tập</button><button type="button" id="ch-ex">📤 Xuất file</button><button type="button" id="ch-im">📥 Nhập file</button><input type="file" id="ch-file" accept=".json,application/json" hidden></div>
-    <h3 style="margin:14px 0 8px;font-size:15px">📚 Bộ sưu tập của bạn</h3>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px"><h3 style="margin:0;font-size:15px">📚 Bộ sưu tập của bạn</h3><button type="button" id="ch-clrall">🗑️ Xoá tất cả</button></div>
     <div id="ch-col"></div>
   </div>
   <style>
   #ch{padding:14px}
   #ch-c{width:100%;height:auto;max-height:72vh;object-fit:contain;display:block;border-radius:14px;border:1px solid var(--line);margin:0 0 6px;background:#16162a}
   #ch .ed-row button.on,#ch-tabs button.on{background:linear-gradient(137deg,#ff00b3,#7a2bd6 55%,#00d4ff);color:#fff;border-color:transparent}
-  #ch .ed-row button:disabled{opacity:.4;cursor:default}
+  #ch .ed-row button:disabled,#ch-clrall:disabled{opacity:.4;cursor:default}
   #ch-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}#ch-tabs button{flex:none}
   .ch-g{margin:0 0 12px}.ch-g>b{display:block;font:800 13px 'Nunito',sans-serif;margin:0 0 6px;opacity:.85}
   .ch-sw{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -4946,7 +4946,14 @@ const KHO=(()=>{
     document.head.appendChild(s);
   }
 
-  const open=()=>{if(!$('auth').hidden)return;document.querySelectorAll('.pop').forEach(p=>{p.hidden=true});view();$('pf').hidden=true;tab('login');$('auth').hidden=false;remFill();R.classList.add('modal');loadG()};
+  (()=>{const st=document.createElement('style');st.textContent='@keyframes avpop{from{transform:scale(.94);opacity:.35}to{transform:none;opacity:1}}#auth .sheet.avpop{animation:avpop .22s ease-out}#who{touch-action:manipulation}';document.head.appendChild(st)})();
+  /* bấm avatar bao nhiêu lần cũng hiện bảng: đang đóng thì mở, đang mở thì làm mới và nháy lại bảng */
+  const pop=()=>{const sh=$('auth').querySelector('.sheet');if(!sh)return;sh.classList.remove('avpop');void sh.offsetWidth;sh.classList.add('avpop')};
+  const open=()=>{
+    if($('auth').hidden){document.querySelectorAll('.pop').forEach(p=>{p.hidden=true});view();$('pf').hidden=true;tab('login');$('auth').hidden=false;remFill();R.classList.add('modal');loadG()}
+    else view();
+    pop();
+  };
   const close=()=>{$('auth').hidden=true;R.classList.remove('modal')};
   $('who').onclick=e=>{e.stopPropagation();open()};/* mỗi lần bấm 👤 đều hiện bảng: chưa đăng nhập thì hiện bảng đăng nhập, đã đăng nhập thì hiện bảng tài khoản */$('aclose').onclick=close;$('accgo').onclick=open;
   $('auth').addEventListener('click',e=>{if(e.target===$('auth'))close()});
@@ -12576,7 +12583,7 @@ $('ch-file').onchange=async()=>{const f=$('ch-file').files[0];$('ch-file').value
 /* ---------- bộ sưu tập ---------- */
 const rd=()=>{try{const a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a:[]}catch(_){return[]}};
 const wr=a=>{try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(_){return false}};
-function col(){const a=rd(),box=$('ch-col');
+function col(){const a=rd(),box=$('ch-col');$('ch-clrall').disabled=!a.length;
  if(!a.length){box.innerHTML='<p class="mut" style="margin:0;font-size:13px;grid-column:1/-1">Chưa có nhân vật nào. Bấm “Lưu vào bộ sưu tập”.</p>';return}
  box.innerHTML=a.map((x,i)=>`<div class="ch-it" data-i="${i}"><img alt="" src="${x.th}"><span></span><u data-d="${i}">✕</u></div>`).join('');
  box.querySelectorAll('.ch-it span').forEach((s,i)=>s.textContent=a[i].n||'Người que')}
@@ -12584,6 +12591,7 @@ $('ch-sv').onclick=()=>{const a=rd(),t=document.createElement('canvas');t.width=
  const s2=JSON.parse(JSON.stringify(S));s2.useBg=false;s2.useFace=false;
  a.unshift({n:S.name||'Người que '+(a.length+1),s:s2,th:t.toDataURL('image/jpeg',.8)});a.length=Math.min(a.length,24);
  note(wr(a)?'Đã lưu vào bộ sưu tập.':'Bộ nhớ trình duyệt đầy, không lưu được.');col()};
+$('ch-clrall').onclick=()=>{const a=rd();if(!a.length)return;if(!confirm('Xoá tất cả '+a.length+' nhân vật trong bộ sưu tập? Không thể hoàn tác.'))return;note(wr([])?'Đã xoá tất cả nhân vật trong bộ sưu tập.':'Không xoá được, hãy thử lại.');col()};
 $('ch-col').addEventListener('click',e=>{const a=rd(),d=e.target.closest('[data-d]');
  if(d){e.stopPropagation();a.splice(+d.dataset.d,1);wr(a);col();return}
  const it=e.target.closest('.ch-it');if(it&&a[+it.dataset.i]){S=Object.assign(JSON.parse(JSON.stringify(DEF)),a[+it.dataset.i].s);S.useBg=false;S.useFace=false;push();paint();panel();note('Đã mở “'+(a[+it.dataset.i].n||'')+'”.')}});
