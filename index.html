@@ -1827,6 +1827,13 @@ nav.top .who.user-profile:active{transform:scale(.94)}
     <p class="mut" style="margin:0 0 12px">Tự quét liên tục khi trang đang mở, sửa dữ liệu hỏng và liên kết thiếu bảo vệ. Lỗi trong mã nguồn chỉ được báo, không tự sửa.</p>
     <button class="btn" type="button" onclick="location.hash='#baomat'">Mở trình quét bảo mật</button>
   </div>
+  <div class="card" style="margin:12px 0 0"><h2>🛠️ Tự sửa lỗi (Worker)</h2>
+    <p class="mut" style="margin:0 0 12px">Worker tự thử lại khi nguồn lỗi, tự đổi model AI, tự xóa dữ liệu hỏng và cứ 30 phút nhờ AI chẩn đoán lỗi mới rồi gửi hướng sửa về Discord. Lỗi trong mã nguồn chỉ được báo kèm cách sửa, không tự ghi đè.</p>
+    <div class="row"><button class="btn" id="afrun" type="button">Chạy tự sửa lỗi ngay</button><button class="ghost" id="aflist" type="button">Xem nhật ký lỗi</button></div>
+    <div class="row"><button class="ghost" id="aftog" type="button">Bot tự động: …</button><button class="ghost" id="afclr" type="button">Xóa nhật ký</button></div>
+    <div id="afmsg" class="mut" style="margin-top:10px"></div>
+    <pre id="afout" class="mut" style="white-space:pre-wrap;word-break:break-word;font-size:13px;margin:8px 0 0;max-height:320px;overflow:auto" hidden></pre>
+  </div>
   </div>
   </details></div>
 </section>
@@ -4148,10 +4155,14 @@ if(!pg.hidden)setTimeout(fit,30);
 const $=id=>document.getElementById(id);
 const HOOK="";
 const GOOGLE_ID="826001427231-ei4pr90umvkhgc87sq5m6l0rmte5jetg.apps.googleusercontent.com";/* Dán Client ID của Google (dạng ....apps.googleusercontent.com) để bật nút đăng nhập Google */
-const AUTH_API="https://rough-mountain-359f.nphi0807.workers.dev";/* Dán URL Worker tài khoản (worker.js) vào đây để tài khoản đồng bộ mọi thiết bị, ví dụ "https://akam-auth.ten-ban.workers.dev" (không có dấu / ở cuối) */
+const AUTH_API="https://square-fire-bbc7.nphi0807.workers.dev";/* Dán URL Worker tài khoản (worker.js) vào đây để tài khoản đồng bộ mọi thiết bị, ví dụ "https://akam-auth.ten-ban.workers.dev" (không có dấu / ở cuối) */
 const EMAILJS={service:"",template:"",key:""};/* Gửi mã quên mật khẩu bằng email thật khi chưa có máy chủ: dán Service ID, Template ID và Public Key của EmailJS (emailjs.com). Mẫu email cần có {{code}} và người nhận là {{to_email}}. Để trống = chế độ thử, mã hiện ngay trên màn hình. */
-const API="https://rough-mountain-359f.nphi0807.workers.dev";/* Dán URL Cloudflare Worker của bạn vào đây, ví dụ "https://akam.ten-ban.workers.dev" (không có dấu / ở cuối) */
+const API="https://square-fire-bbc7.nphi0807.workers.dev";/* Dán URL Cloudflare Worker của bạn vào đây, ví dụ "https://akam.ten-ban.workers.dev" (không có dấu / ở cuối) */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* Tự báo lỗi JavaScript về Worker (/api/report) để bot tự sửa lỗi chẩn đoán; tối đa 5 lần mỗi lần mở trang */
+(()=>{let n=0;const rp=(m,src)=>{if(!API||n++>=5)return;try{fetch(API+"/api/report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({msg:String(m||"").slice(0,200),src:String(src||"").slice(0,60)}),keepalive:true}).catch(()=>{})}catch(e){}};
+addEventListener("error",e=>rp(e.message,(e.filename||"").split("/").pop()+":"+e.lineno));
+addEventListener("unhandledrejection",e=>rp((e.reason&&e.reason.message)||e.reason,"promise"))})();
 /* Admin: không bị khóa tạm / chặn / giới hạn tốc độ trên thiết bị đã đăng nhập vai trò admin */
 window.isAdm=()=>{try{return !!LS.get('akam:adm','')}catch(e){return false}};
 
@@ -5136,7 +5147,7 @@ const KHO=(()=>{
 
 /* Hệ thống: mục ẩn trong menu Cài đặt, chỉ hiện sau khi nhập đúng mã admin */
 (()=>{
-  let ADM=false;
+  let ADM=false,AF=true;
   const prem=$('prem');
   const call=(m,b)=>fetch(API+'/api/admin',{method:m,headers:{'Authorization':'Bearer '+LS.get('akam:adm',''),'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});
   const show=o=>{prem.hidden=!o};
@@ -5155,6 +5166,7 @@ const KHO=(()=>{
       const j=await r.json();
       $('dmsg').textContent=j.discord?'✅ Đã liên kết Discord cho mọi người.':'Chưa liên kết.';
       $('akmsg').textContent=j.ai?'✅ Đã liên kết AI cho mọi người.':'Chưa liên kết.';
+      AF=j.autofix!==false;$('aftog').textContent='Bot tự động: '+(AF?'BẬT':'TẮT');
       return true;
     }catch(e){return false}
   }
@@ -5211,6 +5223,42 @@ const KHO=(()=>{
     $('akmsg').textContent='Đang thử…';
     try{const r=await post('/api/chat',{messages:[{role:'user',content:'Say OK'}]});$('akmsg').textContent=r.ok?'✅ AI hoạt động cho mọi người.':'❌ Chưa chạy được (chưa liên kết, key sai hoặc hết hạn mức).'}
     catch(e){$('akmsg').textContent='❌ Không kết nối được Worker.'}
+  };
+  // Tự sửa lỗi
+  const af=async(path,method,el,busy)=>{
+    if(!ADM){el.textContent='Hãy nhập mã admin ở trên trước.';return null}
+    el.textContent=busy;
+    try{
+      const r=await fetch(API+path,{method,headers:{'Authorization':'Bearer '+LS.get('akam:adm','')}});
+      if(r.status===401){LS.set('akam:adm','');apply(false);$('premmsg').textContent='Phiên admin đã hết hạn, hãy nhập lại mã.';return null}
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.ok){el.textContent='❌ '+(j.error||'Thất bại.');return null}
+      return j;
+    }catch(e){el.textContent='❌ Không kết nối được Worker.';return null}
+  };
+  const afo=$('afout'),afm=$('afmsg');
+  $('afrun').onclick=async()=>{
+    afo.hidden=true;
+    const j=await af('/api/autofix','POST',afm,'Đang nhờ AI chẩn đoán lỗi… (có thể mất vài giây)');
+    if(j){afm.textContent='✅ Xong. Báo cáo cũng đã gửi về Discord nếu đã liên kết.';afo.textContent=j.report||'Không có gì để báo cáo.';afo.hidden=false}
+  };
+  $('aflist').onclick=async()=>{
+    afo.hidden=true;
+    const j=await af('/api/errors','GET',afm,'Đang tải nhật ký…');
+    if(!j)return;
+    const l=j.errors||[];
+    afm.textContent=l.length?'Có '+l.length+' nhóm lỗi gần đây:':'✅ Chưa có lỗi nào được ghi lại.';
+    afo.textContent=l.map((e,i)=>(i+1)+'. ['+e.where+'] x'+e.n+' · '+new Date(e.last).toLocaleString('vi-VN')+'\n   '+e.msg).join('\n');
+    afo.hidden=!l.length;
+  };
+  $('aftog').onclick=()=>{
+    if(!ADM){afm.textContent='Hãy nhập mã admin ở trên trước.';return}
+    afo.hidden=true;
+    put({autofix:!AF},afm,!AF?'✅ Đã bật bot tự sửa lỗi.':'Đã tắt bot tự sửa lỗi.').then(()=>sync());
+  };
+  $('afclr').onclick=()=>{
+    if(!ADM){afm.textContent='Hãy nhập mã admin ở trên trước.';return}
+    afo.hidden=true;put({clearErrors:true},afm,'Đã xóa nhật ký lỗi.');
   };
 })();
 
@@ -6005,7 +6053,7 @@ setTimeout(function(){scan(false)},1800);
 <script>
 /* ---------- Bảng xếp hạng Billboard (Sảnh) ---------- */
 (()=>{
-const CHARTS_API="https://rough-mountain-359f.nphi0807.workers.dev";/* Dán URL Cloudflare Worker bảng xếp hạng (worker.js), ví dụ "https://akam-charts.ten-ban.workers.dev" (không có dấu / ở cuối). Để trống = dùng dữ liệu dự phòng trong trang. */
+const CHARTS_API="https://square-fire-bbc7.nphi0807.workers.dev";/* Dán URL Cloudflare Worker bảng xếp hạng (worker.js), ví dụ "https://akam-charts.ten-ban.workers.dev" (không có dấu / ở cuối). Để trống = dùng dữ liệu dự phòng trong trang. */
 const FALLBACK_CHARTS = {
   pop: {
     title: "Billboard Hot 100",
