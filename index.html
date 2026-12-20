@@ -4704,14 +4704,14 @@ const KHO=(()=>{
   const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   const URLRE=/\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi,IMG=/^data:image\/(jpeg|png|webp);base64,/,AUD=/^data:audio\//;
   const fixU=s=>{s=s.replace(/[.,;:!?)\]}»”’]+$/,'');const u=/^www\./i.test(s)?'https://'+s:s;try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return ''}};
-  const LK='akam:arcl',IX='arc:idx',MAXM=200,MAXL=300;
+  const LK='akam:arcl',IX='arc:idx',MAXM=Infinity,MAXL=Infinity; /* ảnh/tệp/link: không giới hạn số lượng (chỉ phụ thuộc dung lượng máy) */
   const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const dt=ts=>{const d=new Date(ts||Date.now());return d.toLocaleDateString('vi-VN')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
   let idx=null,tab='img',seq=0,q=Promise.resolve(),selMode=false;const sel=new Set(),lkey=x=>'l|'+x.u+'|'+x.c+'|'+x.ts;
   const loadIdx=async()=>{if(idx)return idx;try{idx=(await kv('get',IX))||[]}catch(e){idx=[]}return idx};
   const saveIdx=()=>kv('set',IX,idx).catch(()=>{});
   const links=()=>LS.get(LK,[]);
-  /* thêm tệp (ảnh / tin thoại) — dữ liệu nằm trong IndexedDB, giữ tối đa 200 tệp gần nhất */
+  /* thêm tệp (ảnh / tin thoại) — dữ liệu nằm trong IndexedDB, không giới hạn số lượng */
   const addMedia=(e,cid,name)=>{q=q.then(async()=>{
     await loadIdx();const id=rid();
     await kv('set','arc:b:'+id,e.b);
@@ -4719,7 +4719,7 @@ const KHO=(()=>{
     while(idx.length>MAXM){const o=idx.pop();kv('del','arc:b:'+o.id).catch(()=>{})}
     await saveIdx();if(!box.hidden)draw();
   }).catch(()=>{})};
-  /* thêm link — lấy tự động từ tin nhắn chữ, giữ tối đa 300 link gần nhất */
+  /* thêm link — lấy tự động từ tin nhắn chữ, không giới hạn số lượng */
   const addLinks=(text,cid,name,m,ts)=>{
     const found=[...new Set((String(text||'').match(URLRE)||[]).map(fixU).filter(Boolean))];if(!found.length)return;
     const L=links();found.forEach(u=>{if(!L.some(x=>x.u===u&&x.c===cid&&x.ts===ts))L.push({u,c:cid,n:name||cid,m:m?1:0,ts:ts||Date.now()})});
@@ -4788,6 +4788,65 @@ const KHO=(()=>{
   function rowSel(r,k){r.dataset.k=k;if(!selMode)return;const ck=mk('span','ck',sel.has(k)?'✓':'');r.insertBefore(ck,r.firstChild);if(sel.has(k))r.classList.add('on');
     r.querySelectorAll('button.ac,a.ac').forEach(b=>b.hidden=true);r.querySelectorAll('audio').forEach(a=>a.style.pointerEvents='none');
     r.onclick=e=>{e.preventDefault();toggle(r,k)};r.querySelectorAll('a').forEach(a=>a.onclick=e=>e.preventDefault())}
+  /* ===== Khung tải ảnh lên: chọn nhiều ảnh cùng lúc hoặc kéo thả, không giới hạn số lượng ===== */
+  (()=>{const st=document.createElement('style');st.textContent='.arcup{border:2px dashed rgba(255,255,255,.28);border-radius:14px;padding:16px 12px;margin:0 0 12px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;cursor:pointer;background:rgba(255,255,255,.04)}.arcup.on{border-color:#2dd4bf;background:rgba(45,212,191,.12)}.arcup span{color:#a8a8ad;font-size:13px}.arcup button{margin-top:4px;padding:8px 18px;border:0;border-radius:999px;font-weight:700;font-size:14px;color:#fff;background:linear-gradient(137deg,#ff00b3,#7a2bd6 55%,#00d4ff)}.arcup small{color:#2dd4bf;min-height:16px}';document.head.appendChild(st)})();
+  const pick=mk('input');pick.type='file';pick.accept='image/*';pick.multiple=true;pick.hidden=true;box.appendChild(pick);
+  let upMsg='';
+  const upSay=t=>{upMsg=t;const e=box.querySelector('#arcupst');if(e)e.textContent=t};
+  /* ảnh nhỏ giữ nguyên; ảnh lớn / định dạng lạ thu về tối đa 2048px (JPEG) để lưu được hàng nghìn ảnh */
+  const toData=f=>new Promise(res=>{const fr=new FileReader();fr.onerror=()=>res('');
+    fr.onload=()=>{const d=String(fr.result);if(IMG.test(d)&&f.size<=2e6)return res(d);
+      const im=new Image();im.onerror=()=>res(IMG.test(d)?d:'');
+      im.onload=()=>{try{const M=2048,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+        const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.9))}catch(e){res('')}};
+      im.src=d};
+    fr.readAsDataURL(f)});
+  const upload=files=>{
+    files=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name));
+    if(!files.length){upSay('Không có ảnh hợp lệ để tải lên.');return}
+    q=q.then(async()=>{
+      await loadIdx();let ok=0,bad=0,full=false;
+      try{for(let i=0;i<files.length;i++){
+        upSay('Đang lưu '+(i+1)+'/'+files.length+'…');
+        const b=await toData(files[i]);if(!b){bad++;continue}
+        try{const id=rid();await kv('set','arc:b:'+id,b);idx.unshift({id,k:'img',c:'up',n:(files[i].name||'Ảnh').slice(0,40),m:1,ts:Date.now()});ok++;if(ok%10===0)await saveIdx()}
+        catch(e){bad+=files.length-i;full=true;break}}}
+      finally{await saveIdx()}
+      upSay('✅ Đã lưu '+ok+' ảnh'+(bad?' · '+bad+' ảnh lỗi'+(full?' (bộ nhớ máy đã đầy)':'' ):'')+'.');
+      if(!box.hidden)draw();
+    }).catch(()=>{upSay('Không lưu được ảnh, hãy thử lại.')});
+  };
+  pick.onchange=()=>{const f=[...pick.files];pick.value='';upload(f)};
+  function dropzone(){
+    const z=mk('div','arcup');z.append(mk('b',null,'📤 Tải ảnh lên'),mk('span',null,'Chọn nhiều ảnh cùng lúc hoặc kéo thả vào đây. Không giới hạn số lượng.'));
+    const bt=mk('button',null,'Chọn ảnh');bt.type='button';const st=mk('small',null,upMsg);st.id='arcupst';z.append(bt,st);
+    z.onclick=()=>pick.click();
+    z.ondragover=e=>{e.preventDefault();z.classList.add('on')};z.ondragleave=()=>z.classList.remove('on');
+    z.ondrop=e=>{e.preventDefault();z.classList.remove('on');if(e.dataTransfer&&e.dataTransfer.files)upload(e.dataTransfer.files)};
+    return z}
+  /* ===== Khung thêm link: dán nhiều link một lần (mỗi link một dòng), không giới hạn số lượng ===== */
+  (()=>{const st=document.createElement('style');st.textContent='.arcln{border:2px dashed rgba(255,255,255,.28);border-radius:14px;padding:14px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.04)}.arcln textarea{width:100%;box-sizing:border-box;min-height:74px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:inherit;resize:vertical}.arcln span{color:#a8a8ad;font-size:13px}.arcln button{align-self:flex-start;padding:8px 18px;border:0;border-radius:999px;font-weight:700;font-size:14px;color:#fff;background:linear-gradient(137deg,#ff00b3,#7a2bd6 55%,#00d4ff)}.arcln small{color:#2dd4bf;min-height:16px}';document.head.appendChild(st)})();
+  let lnTxt='',lnMsg='';
+  const parseLinks=t=>{const out=[];String(t).split(/\n/).forEach(line=>{line=line.trim();if(!line)return;
+    const m=(line.match(URLRE)||[]).map(fixU).filter(Boolean);
+    if(m.length)out.push(...m);
+    else if(/^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/\S*)?$/i.test(line)){const u=fixU('https://'+line);if(u)out.push(u)}});
+    return [...new Set(out)]};
+  function linkzone(){
+    const z=mk('div','arcln');z.append(mk('b',null,'🔗 Thêm link'),mk('span',null,'Dán một hoặc nhiều link, mỗi link một dòng. Không giới hạn số lượng.'));
+    const ta=mk('textarea');ta.placeholder='https://…\nhttps://…';ta.value=lnTxt;ta.oninput=()=>{lnTxt=ta.value};
+    const bt=mk('button',null,'Lưu link');bt.type='button';const st=mk('small',null,lnMsg);
+    bt.onclick=()=>{
+      const found=parseLinks(ta.value);
+      if(!found.length){lnMsg='Không tìm thấy link hợp lệ.';st.textContent=lnMsg;return}
+      const L=links(),have=new Set(L.filter(x=>x.c==='up').map(x=>x.u)),fresh=found.filter(u=>!have.has(u)),now=Date.now();
+      fresh.forEach((u,i)=>L.push({u,c:'up',n:'Thêm tay',m:1,ts:now+fresh.length-i}));
+      L.sort((a,b)=>b.ts-a.ts);LS.set(LK,L.slice(0,MAXL));
+      const saved=links().length>=L.length;
+      lnMsg=saved?'✅ Đã lưu '+fresh.length+' link'+(found.length>fresh.length?' · bỏ qua '+(found.length-fresh.length)+' link trùng':'')+'.':'Bộ nhớ trình duyệt đã đầy, không lưu được.';
+      if(saved){lnTxt='';ta.value=''}st.textContent=lnMsg;draw();
+    };
+    z.append(ta,bt,st);return z}
   async function draw(){
     const my=++seq,list=await loadIdx(),L=links();
     const imgs=list.filter(x=>x.k==='img'),aus=list.filter(x=>x.k==='au');
@@ -4796,13 +4855,15 @@ const KHO=(()=>{
     tabs.forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
     body.textContent='';find.hidden=tab!=='lk';upd();
     if(tab==='img'){
-      if(!imgs.length){body.appendChild(empty('Chưa có hình ảnh nào','Ảnh gửi và nhận trong tin nhắn sẽ được lưu ở đây.'));return}
+      if(!selMode)body.appendChild(dropzone());
+      if(!imgs.length){body.appendChild(empty('Chưa có hình ảnh nào','Ảnh gửi và nhận trong tin nhắn, hoặc tải lên ở khung trên, sẽ được lưu ở đây.'));return}
       const g=mk('div','arcg');body.appendChild(g);
       imgs.forEach(it=>{const c=mk('button','arcc'),im=mk('img');im.alt='Ảnh';c.appendChild(im);c.dataset.k=it.id;if(selMode){c.appendChild(mk('span','ck',sel.has(it.id)?'✓':''));if(sel.has(it.id))c.classList.add('on')}g.appendChild(c);
         kv('get','arc:b:'+it.id).then(b=>{if(b&&IMG.test(b)){im.src=b;c.onclick=()=>selMode?toggle(c,it.id):show(it,b)}}).catch(()=>{})});
       return;
     }
-    if(!L.length&&!aus.length){body.appendChild(empty('Chưa có file hay link nào','Link trong tin nhắn và tin nhắn thoại sẽ được lưu ở đây.'));return}
+    if(!selMode)body.appendChild(linkzone());
+    if(!L.length&&!aus.length){body.appendChild(empty('Chưa có file hay link nào','Link trong tin nhắn, tin nhắn thoại hoặc link bạn thêm ở khung trên sẽ được lưu ở đây.'));return}
     const LF=L.filter(x=>khop(x.u,x.m?'Bạn':x.n,dt(x.ts),'link')),AF=aus.filter(x=>khop(x.m?'Bạn':x.n,dt(x.ts),'file tin nhắn thoại ghi âm'));
     if(!LF.length&&!AF.length){body.appendChild(empty('Không tìm thấy','Thử từ khoá khác: tên web, tên người gửi hoặc ngày.'));return}
     if(LF.length){
