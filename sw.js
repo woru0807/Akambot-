@@ -1,51 +1,46 @@
-/* VibeSphere - service worker
- * - Cho phép mở app khi mất mạng (trang chính được lưu lại).
- * - Trang luôn lấy bản mới trước nếu có mạng, nên cập nhật web là thấy ngay.
- * - Không đụng tới các lệnh gọi sang máy chủ khác (đăng nhập, AI, tin tức, nhạc...). */
-const VER = "vibesphere-v2";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+/* VibeSphere service worker: mở được khi mất mạng, luôn ưu tiên bản mới nhất khi có mạng.
+   Chỉ đụng vào file cùng nguồn bằng GET; API, đăng nhập, tin nhắn... không bao giờ bị lưu lại. */
+const VER = 'vibesphere-v1';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png'];
 
-self.addEventListener("install", (e) => {
+self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(VER).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting())
+    caches.open(VER)
+      .then((c) => Promise.allSettled(SHELL.map((u) => c.add(new Request(u, { cache: 'reload' })))))
+      .then(() => self.skipWaiting())
   );
 });
 
-self.addEventListener("activate", (e) => {
+self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VER).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+    caches.keys()
+      .then((ks) => Promise.all(ks.filter((k) => k !== VER).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener("fetch", (e) => {
+self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== "GET") return;
+  if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return; // API, Google, YouTube... đi thẳng ra mạng
-  if (req.headers.has("range")) return; // video/nhạc dạng tải từng đoạn
+  if (url.origin !== self.location.origin) return;       // không đụng vào API/CDN bên ngoài
+  if (/\/(api|auth)\//i.test(url.pathname)) return;
 
-  // Mở trang: ưu tiên bản mới từ mạng, mất mạng thì dùng bản đã lưu
-  if (req.mode === "navigate") {
+  if (req.mode === 'navigate') {                          // trang chính: mạng trước, lỗi mạng thì dùng bản đã lưu
     e.respondWith(
-      fetch(req, { cache: "no-store" })
-        .then((res) => {
-          if (res.ok) caches.open(VER).then((c) => c.put("./index.html", res.clone()));
-          return res;
-        })
-        .catch(() => caches.match("./index.html").then((r) => r || caches.match("./")))
+      fetch(req).then((r) => {
+        if (r.ok) { const copy = r.clone(); caches.open(VER).then((c) => c.put('index.html', copy)); }
+        return r;
+      }).catch(() => caches.match('index.html').then((m) => m || caches.match('./')))
     );
     return;
   }
-
-  // Tệp tĩnh cùng nguồn (biểu tượng, manifest...): dùng bản đã lưu, đồng thời cập nhật ngầm
-  e.respondWith(
+  e.respondWith(                                          // file tĩnh: dùng bản lưu, đồng thời cập nhật ngầm
     caches.match(req).then((hit) => {
-      const net = fetch(req)
-        .then((res) => {
-          if (res.ok) caches.open(VER).then((c) => c.put(req, res.clone()));
-          return res;
-        })
-        .catch(() => hit);
+      const net = fetch(req).then((r) => {
+        if (r.ok) { const copy = r.clone(); caches.open(VER).then((c) => c.put(req, copy)); }
+        return r;
+      }).catch(() => hit);
       return hit || net;
     })
   );
