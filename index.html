@@ -6154,6 +6154,16 @@ $("fsend").onclick=async()=>{
     const use=async(tool,input)=>{let o,er=false;try{o=await IMPL[tool](input)}catch(e){o="Lỗi: "+e.message;er=true}steps.push({tool:tool,input:input,output:String(o),error:er});return{o:String(o),er:er}};
     let m;
     if(image)return{reply:"Nhìn bằng camera cần khóa Anthropic. Hãy dán khóa trong Cài đặt Jarvis.",steps:steps};
+    /* trò chuyện cơ bản, không cần khóa */
+    const say1=r=>({reply:r,steps:steps}),any=a=>a[Math.floor(Math.random()*a.length)];
+    if(/^(tạm biệt|bye|ngủ đi|dừng lại|thôi nhé)/.test(L)){setAuto(false);return say1("Tạm biệt bạn. Chạm vào hình tròn khi cần mình nhé.")}
+    if(/(bạn|cậu) (tên là gì|tên gì|là ai)/.test(L))return say1("Mình là Jarvis, trợ lý giọng nói của bạn.");
+    if(/(khỏe không|khoẻ không|thế nào rồi)/.test(L))return say1("Mình ổn, cảm ơn bạn. Bạn hôm nay thế nào?");
+    if(/(cảm ơn|cám ơn|thank)/.test(L))return say1(any(["Không có gì đâu.","Rất vui được giúp bạn."]));
+    if(/(làm được (những )?gì|giúp được gì)/.test(L))return say1("Bạn có thể bảo mình mở camera, quét, chiếu 3D trái tim, hỏi giờ, tính toán, chỉ đường, hẹn nhắc, hoặc hỏi một người hay một thứ là gì.");
+    if(/(chuyện cười|chuyện vui|đùa)/.test(L))return say1(any(["Vì sao máy tính đi khám bác sĩ? Vì nó bị nhiễm vi rút.","Thầy hỏi: một cộng một bằng mấy? Trò đáp: thưa thầy, em đang tải ạ."]));
+    if(/^(buồn quá|mình buồn|tôi buồn|chán quá)/.test(L))return say1("Nghe bạn nói vậy mình cũng muốn hỏi thăm. Có chuyện gì thế? Bạn cũng có thể gọi cho một người bạn thân để tâm sự nhé.");
+    if(m=L.match(/(?:kể (?:cho (?:tôi|mình) )?(?:nghe )?về|bạn biết gì về)\s+(.+)/)){const x=await use("web_lookup",{query:m[1]});return say1(x.er?"Mình chưa tra được, bạn kiểm tra mạng nhé.":x.o.slice(0,300))}
     if(/^(xin chào|chào|hello|hi)\b/.test(L))return{reply:"Chào bạn, mình là Jarvis. Mình tính toán, xem giờ, chỉ đường, ghi file và hẹn giờ được.",steps:steps};
     if(m=L.match(/(?:ghi|tạo|lưu)\s+file\s+(\S+)\s*(?:với nội dung|nội dung|là|:)?\s*(.*)/)){const f=m[1],c=T.slice(T.toLowerCase().indexOf(m[2]));const x=await use("write_file",{path:f,content:m[2]?c:""});return{reply:x.er?"Không ghi được file.":"Đã ghi file "+f+".",steps:steps}}
     if(m=L.match(/(?:đọc|mở|xem)\s+file\s+(\S+)/)){const x=await use("read_file",{path:m[1]});return{reply:x.er?"Mình không thấy file "+m[1]+".":"File "+m[1]+" ghi: "+x.o.slice(0,200),steps:steps}}
@@ -6172,7 +6182,7 @@ $("fsend").onclick=async()=>{
     let ex=L.replace(/cộng/g,"+").replace(/trừ/g,"-").replace(/nhân/g,"*").replace(/chia/g,"/").replace(/\bx\b/g,"*").replace(/bằng bao nhiêu|bằng mấy/g,"");
     if((m=ex.match(/[\d.,()+\-*\/% ]{3,}/))&&/\d/.test(m[0])&&/[+\-*\/%]/.test(m[0])){const x=await use("calc",{expr:m[0].trim()});return{reply:x.er?"Mình chưa tính được biểu thức đó.":m[0].trim()+" bằng "+x.o+".",steps:steps}}
     if(/(là ai|là gì|ở đâu|là sao)[\s?.!]*$/.test(L)){const x=await use("web_lookup",{query:L.replace(/(là ai|là gì|ở đâu|là sao)[\s?.!]*$/,"").trim()});return{reply:x.er?"Mình chưa tra được, bạn kiểm tra mạng nhé.":x.o.slice(0,300),steps:steps}}
-    return{reply:"Chế độ không cần khóa chỉ hiểu lệnh cơ bản: tính toán, xem giờ, chỉ đường đến một nơi, ghi hoặc đọc file, hẹn giờ nhắc. Dán khóa Anthropic trong Cài đặt Jarvis để hỏi tự do.",steps:steps}}
+    return{reply:"Câu này mình chưa hiểu. Bạn thử hỏi \"bạn làm được gì\" nhé.",steps:steps}}
   async function agent(text,image,quiet){
     if(!LS.get("akam:ak",""))return localAgent(text,image);
     const c=[];if(image)c.push({type:"image",source:{type:"base64",media_type:"image/jpeg",data:image}});c.push({type:"text",text:text});
@@ -6219,7 +6229,7 @@ $("fsend").onclick=async()=>{
     try{r.start()}catch(e){rec=null;$("jvmic").classList.remove("live");$("jvmic").textContent="🎤 Nói"}}
   /* tự động: bấm Nói một lần là nghe liên tục, bấm lại để tắt; rời trang Jarvis thì tạm ngưng */
   setInterval(()=>{if(rec&&!onJv()){try{rec.abort()}catch(e){}}else if(auto&&onJv()&&!busy&&!speaking&&!rec&&!(window.speechSynthesis&&speechSynthesis.speaking))listen()},1000);
-  $("jvorb").onclick=()=>{if(auto){setAuto(false);if(rec)try{rec.abort()}catch(e){}if(window.speechSynthesis)speechSynthesis.cancel();if(!busy)jorb("","Chờ lệnh")}else{setAuto(true);listen(true)}};
+  $("jvorb").onclick=()=>{if(auto){setAuto(false);if(rec)try{rec.abort()}catch(e){}if(window.speechSynthesis)speechSynthesis.cancel();if(!busy)jorb("","Chờ lệnh")}else{setAuto(true);try{speechSynthesis.speak(new SpeechSynthesisUtterance(""))}catch(e){}listen(true)}};
   $("jvorb").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("jvorb").click()}};
   $("jvgo").onclick=()=>ask($("jvcmd").value);
   $("jvcmd").onkeydown=e=>{if(e.key==="Enter")$("jvgo").click()};
