@@ -6354,15 +6354,8 @@ function yt(func,args){if(el&&el.contentWindow)el.contentWindow.postMessage(JSON
 const PL=()=>{try{return JSON.parse(localStorage.getItem("akam:plays")||"{}")||{}}catch(e){return {}}};
 /* ===== PHÁT NHẠC BẰNG PURE TUBER (Android) ===== */
 const PT_GOI="free.tube.premium.advanced.tuber";
-const ptBat=()=>{try{return localStorage.getItem("akam:ptnen")==="1"}catch(e){return false}};
-/* công tắc chế độ nghe nền (chỉ hiện trên Android) */
-if(/android/i.test(navigator.userAgent)){
-  const l=document.createElement("label"),c=document.createElement("input");
-  l.style.cssText="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px";
-  c.type="checkbox";c.style.width="auto";c.checked=ptBat();
-  c.onchange=()=>{try{localStorage.setItem("akam:ptnen",c.checked?"1":"0")}catch(e){}if(cur>=0)play(cur)};
-  l.append(c,"🎧 Nghe nền: mở bài bằng Pure Tuber");$("bgrow").before(l);
-}
+/* Bản app (cài ra màn hình chính hoặc APK WebView) phát bằng Pure Tuber, trình duyệt phát bằng YouTube */
+const ptBat=()=>matchMedia("(display-mode: standalone), (display-mode: minimal-ui)").matches||/; wv\)/.test(navigator.userAgent)||document.referrer.startsWith("android-app://");
 const ptLink=u=>"intent://"+u.replace(/^https?:\/\//,"")+"#Intent;action=android.intent.action.VIEW;scheme=https;package="+PT_GOI+";S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id="+PT_GOI)+";end";
 /* nút đóng trên thanh tìm kiếm YouTube */
 (()=>{const b=document.createElement("button");b.type="button";b.id="sdong";b.textContent="Đóng";
@@ -6374,7 +6367,7 @@ play=function(i){
  const t=Q[i];
  if(!t||t.k!=="yt"||!ptBat()||!/android/i.test(navigator.userAgent))return ptGoc(i);
  if(el&&el.pause){el.pause();el.src=""}
- cur=i;el=null;icon(false);setProg(0,0);st.textContent="";st.style.fontSize="";$("msg").textContent="";
+ cur=i;el=null;try{const P=PL(),k=t.open||t.src;P[k]=(P[k]||0)+1;localStorage.setItem("akam:plays",JSON.stringify(P))}catch(e){}icon(false);setProg(0,0);st.textContent="";st.style.fontSize="";$("msg").textContent="";
  $("nowt").textContent="Pure Tuber: "+t.label;title(t);
  const url=t.open||t.src,hop=document.createElement("div"),a=document.createElement("a"),s=document.createElement("button");
  hop.style.cssText="display:grid;gap:8px;justify-items:center";
@@ -6387,11 +6380,11 @@ function drawQ(){
   const ul=$("queue");ul.textContent="";const P=PL();
   Q.forEach((t,i)=>{
     const li=document.createElement("li");if(i===cur)li.className="cur";
-    const s=document.createElement("span");s.textContent=(i===cur?"▶ ":"")+t.label;s.onclick=()=>play(i);
+    const s=document.createElement("span");s.textContent=(i===cur?"▶ ":"")+(P[t.open||t.src]||0)+" lần · "+t.label;s.onclick=()=>play(i);
     const x=document.createElement("button");x.textContent="✕";x.setAttribute("aria-label","Xóa");
     x.onclick=()=>{Q.splice(i,1);if(i<cur)cur--;else if(i===cur){cur=-1;stop()}saveQ();drawQ()};
     const n=P[t.open||t.src]||0,c=document.createElement("span");c.className="qc";c.textContent=n?n+" lần":"";
-    li.append(s,c,x);ul.appendChild(li);
+    li.append(s,x);ul.appendChild(li);
   });
 }
 function stop(){$("bgrow").hidden=true;if(el&&el.pause){el.pause();el.src=""}el=null;st.textContent="Tìm bài hát hoặc dán link bên dưới để nghe nhạc 🎵";st.style.fontSize="";$("nowt").textContent="Chưa có bài nào đang phát";icon(false);setProg(0,0)}
@@ -6786,10 +6779,10 @@ $("fsend").onclick=async()=>{
     if(rec||starting)return;starting=true;
     if(manual&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){const ok=await micOK();if(ok!==true){setAuto(false);starting=false;$("jvsaid").textContent=micMsg(ok);return}}
     starting=false;if(!auto)return;
-    const r=new SRc();rec=r;r.lang="vi-VN";r.interimResults=true;$("jvmic").classList.add("live");$("jvmic").textContent="⏹ Đang nghe";jorb(awake()?"listen":"",awake()?"Đang nghe":idleText());let fin="";
-    r.onresult=e=>{let t="";for(const x of e.results){t+=x[0].transcript;if(x.isFinal)fin=t}if(awake()||WAKE.test(t))$("jvsaid").textContent="“"+t+"”"};
+    const r=new SRc();rec=r;r.lang="vi-VN";r.interimResults=true;r.continuous=true;let cho=0,giu="",xong=false;/* im lặng 5 giây sau câu nói thì thực hiện */$("jvmic").classList.add("live");$("jvmic").textContent="⏹ Đang nghe";jorb(awake()?"listen":"",awake()?"Đang nghe":idleText());let fin="";
+    r.onresult=e=>{let t="";for(const x of e.results){const c=x[0].transcript;t=t&&c.startsWith(t.trim())?c:t+c;if(x.isFinal)fin=(giu+" "+t).trim()}t=(giu+" "+t).trim();clearTimeout(cho);cho=setTimeout(()=>{xong=true;r.stop()},5000);if(awake()||WAKE.test(t))$("jvsaid").textContent="“"+t+"”"};
     r.onerror=e=>{if(e.error==="no-speech"||e.error==="aborted")return;setAuto(false);$("jvsaid").textContent=micMsg(e.error)};
-    r.onend=()=>{rec=null;$("jvmic").classList.remove("live");$("jvmic").textContent="🎤 Nói";if(!busy)jorb("",idleText());if(fin&&!speaking&&auto)heard(fin)};
+    r.onend=()=>{if(fin&&!xong&&auto&&!speaking&&!busy&&onJv()){giu=fin;try{r.start();return}catch(e){}}/* máy tự tắt micro sớm thì bật lại */clearTimeout(cho);rec=null;$("jvmic").classList.remove("live");$("jvmic").textContent="🎤 Nói";if(!busy)jorb("",idleText());if(fin&&!speaking&&auto)heard(fin)};
     try{r.start()}catch(e){rec=null;$("jvmic").classList.remove("live");$("jvmic").textContent="🎤 Nói"}}
   /* tự động: bấm Nói một lần là nghe liên tục, bấm lại để tắt; rời trang Young man thì tạm ngưng */
   setInterval(()=>{if((busy||speaking)&&awake())wakeUp();if(rec&&!onJv()){try{rec.abort()}catch(e){}}else if(auto&&!playing&&onJv()&&!busy&&!speaking&&!rec&&!(window.speechSynthesis&&speechSynthesis.speaking))listen()},1000);
