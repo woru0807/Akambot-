@@ -2007,35 +2007,11 @@ nav.top .who.user-profile:active{transform:scale(.94)}
     (nguon||[]).forEach(([ten,url])=>{const l=document.createElement("a");l.href=url;l.target="_blank";l.rel="noopener";l.textContent=ten;l.style.cssText="display:block;margin-top:10px;font-size:12px;color:#aaa";b.append(l)});
     khung.replaceChildren(a,b);
   }
-  const hoi=async(host,them)=>{
-    const r=await(await fetch("https://"+host+"/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&"+them)).json();
-    return Object.values((r.query||{}).pages||{})[0];
-  };
-  const wiki=(nn,tim)=>hoi(nn+".wikipedia.org","prop=pageimages%7Cextracts%7Cinfo&piprop=thumbnail&pithumbsize=640&exintro=1&explaintext=1&exsentences=3&inprop=url&gsrsearch="+encodeURIComponent(tim));
-  /* Đúng một khung: ảnh và chữ đổi theo công nghệ đang tìm */
-  async function hien(d,tim){
-    const id=++luot;
-    if(d.anh){m.textContent="";the(d,d.anh);return}
-    the(d);m.textContent="Đang tìm…";
-    try{
-      const vi=await wiki("vi",tim),en=vi&&vi.thumbnail?null:await wiki("en",tim);
-      const bai=vi||en,hinh=[vi,en].find(x=>x&&x.thumbnail);
-      let anh=hinh&&hinh.thumbnail.source;
-      const nguon=bai?[["Chữ: Wikipedia",bai.fullurl]]:[];
-      if(hinh&&hinh!==bai)nguon.push(["Ảnh: Wikipedia",hinh.fullurl]);
-      if(!anh){
-        const c=await hoi("commons.wikimedia.org","gsrnamespace=6&prop=imageinfo&iiprop=url&iiurlwidth=640&gsrsearch="+encodeURIComponent("filetype:bitmap "+tim));
-        if(c&&c.imageinfo){anh=c.imageinfo[0].thumburl;nguon.push(["Ảnh: Wikimedia Commons",c.imageinfo[0].descriptionurl])}
-      }
-      if(id!==luot)return;
-      the(d.sao?d:{ten:bai?bai.title:d.ten},anh,nguon,bai&&bai.extract);
-      m.textContent=bai||anh?"":"Không tìm thấy công nghệ này, bạn thử tên khác.";
-    }catch(e){if(id===luot)m.textContent="Không tải được, bạn kiểm tra mạng rồi thử lại."}
-  }
+  /* Chỉ hiện dự án của Blueprint đã chép sẵn, không lấy từ nguồn khác */
+  const hien=d=>{if(d){m.textContent="";the(d,d.anh)}else{khung.innerHTML=trong;m.textContent="Chưa có dự án Blueprint này trong danh sách."}};
   function tra(t){
     const tu=gon(t).split(/\s+/).filter(Boolean);
-    const d=DA.find(d=>{const x=gon(d.ten);return tu.every(w=>x.includes(w))});
-    hien(d||{ten:t},d?d.ten:t);
+    hien(DA.find(d=>{const x=gon(d.ten+" "+(d.tu||""));return tu.every(w=>x.includes(w))}));
   }
   let hen;
   q.addEventListener("input",()=>{clearTimeout(hen);const t=q.value.trim();++luot;if(t.length>1)hen=setTimeout(()=>tra(t),700)});
