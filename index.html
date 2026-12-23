@@ -6354,7 +6354,15 @@ function yt(func,args){if(el&&el.contentWindow)el.contentWindow.postMessage(JSON
 const PL=()=>{try{return JSON.parse(localStorage.getItem("akam:plays")||"{}")||{}}catch(e){return {}}};
 /* ===== PHÁT NHẠC BẰNG PURE TUBER (Android) ===== */
 const PT_GOI="free.tube.premium.advanced.tuber";
-const ptBat=()=>true;
+const ptBat=()=>{try{return localStorage.getItem("akam:ptnen")==="1"}catch(e){return false}};
+/* công tắc chế độ nghe nền (chỉ hiện trên Android) */
+if(/android/i.test(navigator.userAgent)){
+  const l=document.createElement("label"),c=document.createElement("input");
+  l.style.cssText="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px";
+  c.type="checkbox";c.style.width="auto";c.checked=ptBat();
+  c.onchange=()=>{try{localStorage.setItem("akam:ptnen",c.checked?"1":"0")}catch(e){}if(cur>=0)play(cur)};
+  l.append(c,"🎧 Nghe nền: mở bài bằng Pure Tuber");$("bgrow").before(l);
+}
 const ptLink=u=>"intent://"+u.replace(/^https?:\/\//,"")+"#Intent;action=android.intent.action.VIEW;scheme=https;package="+PT_GOI+";S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id="+PT_GOI)+";end";
 /* nút đóng trên thanh tìm kiếm YouTube */
 (()=>{const b=document.createElement("button");b.type="button";b.id="sdong";b.textContent="Đóng";
@@ -6467,9 +6475,11 @@ function mediaMeta(t){
   }catch(e){}
 }
 function bgInfo(t){
-  const n=$("bgnote"),a=$("ytapp");$("bgrow").hidden=false;a.hidden=true;
+  const n=$("bgnote"),a=$("ytapp");$("bgrow").hidden=false;a.hidden=true;if($("ptnen"))$("ptnen").hidden=true;
   if(t.k==="audio")n.textContent="🎧 File nhạc này phát nền được: bạn có thể thoát trang hoặc tắt màn hình, điều khiển ngay trên thông báo hoặc màn hình khóa.";
-  else if(t.k==="yt"){n.textContent="YouTube không cho trang web phát nền: trình duyệt sẽ dừng nhạc khi bạn thoát trang. Muốn nghe nền, hãy mở bằng ứng dụng YouTube (cần YouTube Premium).";a.href=t.open;a.hidden=false}
+  else if(t.k==="yt"){n.textContent="YouTube không cho trang web phát nền: trình duyệt sẽ dừng nhạc khi bạn thoát trang. Muốn nghe nền, hãy mở bằng ứng dụng YouTube (cần YouTube Premium).";a.href=t.open;a.hidden=false;
+    let pt=$("ptnen");if(!pt){pt=document.createElement("a");pt.id="ptnen";pt.className="bga";a.after(pt)}
+    pt.textContent="🎧 Nghe nền bằng Pure Tuber";pt.href=ptLink(t.open||t.src);pt.hidden=!/android/i.test(navigator.userAgent);pt.onclick=()=>yt("pauseVideo")}
   else n.textContent="Nguồn này có thể bị dừng khi bạn thoát trang, tùy trình duyệt.";
 }
 function seekTo(v){if(el&&el.pause)el.currentTime=v;else if(el)yt("seekTo",[v,true])}
@@ -6680,6 +6690,14 @@ $("fsend").onclick=async()=>{
       after=()=>{location.hash="#nhac";addYT(items[0],true)};return "Mở "+items[0].title+" cho bạn đây."},
     stop_music:async()=>{if(!playing)return "Đang không phát nhạc.";$("pp").onclick();return "Đã dừng nhạc."},
     list_memory:async()=>mem().map(m=>(m.kind==="face"?"Người: ":"Vật: ")+m.name).join("\n")||"(chưa ghi nhớ gì)"};
+  /* Công cụ quản lý web: chỉ chạy khi đã mở khóa admin */
+  const adm=()=>{if(!window.__admOn)throw new Error("Cần nhập mã admin ở Cài đặt, mục Quản lý.")},txt=id=>(document.getElementById(id)||{}).textContent||"";
+  const AT={
+    web_open_page:["Admin: mở một trang của web.",async i=>{adm();if(!PAGES.includes(i.page))throw new Error("Không có trang này");after=()=>{location.hash="#"+i.page};return "Sẽ mở trang "+i.page},{page:{type:"string",enum:PAGES}}],
+    web_stats:["Admin: xem thống kê người truy cập. Dấu – nghĩa là chưa tải, cần mở trang caocap trước.",async()=>{adm();return "Online: "+txt("st-on")+"; hôm nay: "+txt("st-td")+"; tổng người: "+txt("st-vi")+"; lượt: "+txt("st-vs")+"; đã đăng ký: "+txt("st-us")}],
+    web_fix:["Admin: chạy tự sửa lỗi và đọc kết quả.",async()=>{adm();document.getElementById("afrun").click();await new Promise(r=>setTimeout(r,4000));return txt("afout")||txt("afmsg")||"Đã bấm chạy, chưa có kết quả."}]
+  };
+  for(const [name,[description,fn,props]] of Object.entries(AT)){TOOLS.push({name,description,input_schema:{type:"object",properties:props||{},required:props?Object.keys(props):[]}});IMPL[name]=fn}
   const SYS="Bạn là Young man, trợ lý giọng nói chạy trong trình duyệt của người dùng. Trả lời bằng tiếng Việt, ngắn gọn (1-3 câu), tự nhiên để đọc thành tiếng, không dùng markdown. Bạn có công cụ thật: kho file lưu trên thiết bị, tính toán, tìm kiếm web (khi chủ cho phép), tải trang https, quét camera để nhận diện khuôn mặt và đồ vật đã ghi nhớ, xem giờ, tạo liên kết bản đồ và hẹn việc mỗi ngày. Khi được nhờ làm việc, hãy gọi công cụ rồi báo kết quả thật, không bịa kết quả. Thiếu thông tin quan trọng thì hỏi lại một câu ngắn.";
   async function claude(messages){
     const k=LS.get("akam:ak","");if(!k)throw new Error("Chưa có khóa Anthropic. Vào Cài đặt, mục Quản lý, thẻ Cài đặt Young man để dán khóa.");
@@ -8762,7 +8780,7 @@ async function fillTiles(){
   if(!v||v.pending||!(v.tracks||[]).length)all={...all,vpop:FALLBACK_CHARTS.vpop};
   await Promise.all(["pop","vpop"].map(async g=>{
     const c=all[g];
-    if(!c||c===FALLBACK_CHARTS[g]||c.pending||!(c.tracks||[]).length||chartAge(c.updated)>14){
+    if(!c||c===FALLBACK_CHARTS[g]||c.pending||!(c.tracks||[]).length||chartAge(c.updated)>3){
       try{const n=await itunes(g);all={...all,[g]:n}}catch(e){}
     }
   }));
@@ -8992,6 +9010,24 @@ const ANHTHAT={
 "fs-nam":["https://lscoglobal.scene7.com/is/image/lscoglobal/MB_00501-0115_GLO_CM_DA?fmt=jpeg&qlt=70&resMode=sharp2&fit=crop,1&op_usm=0.6,0.6,8&wid=500&hei=625","https://www.levi.com/US/en_US/clothing/men/jeans/501-original-fit-jeans/p/005010115","Levi's"],
 "fs-giay":["https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/b7d9211c-26e7-431a-ac24-b0540fb3c00f/AIR+FORCE+1+%2707.png","https://www.nike.com/au/t/air-force-1-07-mens-shoes-cvS6DOBf/CW2288-111","Nike"]
 };
+/* Ảnh mục tự đổi mỗi 30 phút, lấy từ Wikimedia Commons; lỗi thì giữ ảnh cũ */
+const doiAnh=()=>Object.entries({"ts-kc":"diamond jewelry","ts-vang":"gold jewelry","ts-hang":"Cartier jewelry","ts-vc":"necklace jewelry","ts-vt":"bracelet jewelry","ts-dq":"cut gemstone","ts-nhan":"finger ring jewelry","ts-dh":"wristwatch","fs-mu":"baseball cap","fs-ao":"polo shirt","fs-nam":"blue jeans","fs-giay":"sneakers shoes","fs-kinh":"sunglasses"}).forEach(async([k,q])=>{
+  try{
+    const r=await fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=500&gsrsearch="+encodeURIComponent(q+" filetype:bitmap"));
+    const l=Object.values((await r.json()).query.pages).map(p=>p.imageinfo&&p.imageinfo[0]).filter(x=>x&&x.thumburl);
+    const x=l[Math.floor(Date.now()/18e5)%l.length];
+    if(x)ANHTHAT[k]=[x.thumburl,x.descriptionurl,"Wikimedia Commons"];
+  }catch(e){}
+});
+doiAnh();
+/* Tự cập nhật khi trang đang mở: ảnh mỗi 30 phút (BXH và tin tức đã có lịch riêng), và khi quay lại trang */
+let lanCapNhat=Date.now();
+function tuCapNhat(){
+  if(document.visibilityState!=="visible"||Date.now()-lanCapNhat<18e5)return;
+  lanCapNhat=Date.now();doiAnh();
+}
+setInterval(tuCapNhat,6e4);
+document.addEventListener("visibilitychange",tuCapNhat);
 function theAnh(k,ten){
   const r=ANHTHAT[k];if(!r)return"";
   const box=mk("div"),a=mk("a"),i=mk("img",null,"anhthat"),n=mk("span","Ảnh: "+r[2]+" ↗");
