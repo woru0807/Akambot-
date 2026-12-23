@@ -6728,9 +6728,13 @@ $("fsend").onclick=async()=>{
     if(/(^mấy giờ|giờ rồi|bây giờ( là)? mấy giờ|^hôm nay ngày bao nhiêu|hôm nay là (ngày|thứ)|hôm nay (ngày|thứ) mấy)/.test(L)&&!/tính/.test(L)){const x=await use("now",{});return{reply:"Bây giờ là "+x.o+".",steps:steps}}
     let ex=L.replace(/cộng/g,"+").replace(/trừ/g,"-").replace(/nhân/g,"*").replace(/chia/g,"/").replace(/\bx\b/g,"*").replace(/bằng bao nhiêu|bằng mấy/g,"");
     if((m=ex.match(/[\d.,()+\-*\/% ]{3,}/))&&/\d/.test(m[0])&&/\d[\s)]*[+\-*\/%][\s(]*\d/.test(m[0])){const x=await use("calc",{expr:m[0].trim()});return{reply:x.er?"Mình chưa tính được biểu thức đó.":m[0].trim()+" bằng "+x.o+".",steps:steps}}
+    /* còn lại: câu bắt đầu bằng mở/bật/phát, hoặc có ý muốn nghe, đều coi là yêu cầu nghe nhạc */
+    if(/^(?:(?:young ?man|music|bạn|hãy|ơi) )*(?:mở|bật|phát)(?= )|muốn nghe|nghe (?:bài|nhạc)/.test(M)&&!/(file|camera|bản đồ|trang|mục|đèn|tin tức|không nghe)/.test(M)){
+      const q=M.replace(/^.*?(?:muốn nghe|mở|bật|phát|nghe)(?= |$)/,"").replace(/^(?: (?:giúp|cho|tôi|mình|anh|em|nghe|bài hát|bài|nhạc))+(?= |$)/,"").replace(/ cho (?:tôi|mình|anh|em)( nghe)?$/,"").trim();
+      const x=await use("play_music",{query:q});return{reply:x.o.replace("Lỗi: ",""),steps:steps}}
     return{unknown:true,reply:"",steps:steps}}
   async function freeAI(text){
-    const messages=[{role:"system",content:"Bạn là Young man, một người bạn đang trò chuyện bằng giọng nói. Nói tiếng Việt tự nhiên như người thật: thân mật, ấm áp, câu ngắn, dùng từ đời thường (ừ, nè, nhé) vừa phải. Xưng mình, gọi bạn. Thường trả lời 1-3 câu, khi được hỏi kỹ thì nói thêm. Nhớ mạch câu chuyện, thỉnh thoảng hỏi lại một câu cho tự nhiên. Không dùng markdown, biểu tượng hay danh sách. Nếu được hỏi thì nói thật mình là trợ lý AI, không phải người. Không chắc thì nói không chắc. Nếu người dùng buồn, hãy lắng nghe và khuyên chia sẻ với người họ tin cậy; nếu họ đang gặp nguy hiểm, bảo họ gọi 115 ngay. Bạn KHÔNG tự bấm hay điều khiển được gì trên web trong chế độ này, đừng giả vờ đang làm; muốn nghe nhạc thì bảo người dùng nói: mở bài, rồi tên bài. Trên web này người dùng có thể nói: mở camera, quét, chiếu 3D trái tim, mấy giờ rồi, hẹn nhắc. Bây giờ là "+new Date().toLocaleString("vi-VN")+"."}].concat(hist.slice(-16),[{role:"user",content:text}]);
+    const messages=[{role:"system",content:"Bạn là Young man, một người bạn đang trò chuyện bằng giọng nói. Nói tiếng Việt tự nhiên như người thật: thân mật, ấm áp, câu ngắn, dùng từ đời thường (ừ, nè, nhé) vừa phải. Xưng mình, gọi bạn. Thường trả lời 1-3 câu, khi được hỏi kỹ thì nói thêm. Nhớ mạch câu chuyện, thỉnh thoảng hỏi lại một câu cho tự nhiên. Không dùng markdown, biểu tượng hay danh sách. Nếu được hỏi thì nói thật mình là trợ lý AI, không phải người. Không chắc thì nói không chắc. Nếu người dùng buồn, hãy lắng nghe và khuyên chia sẻ với người họ tin cậy; nếu họ đang gặp nguy hiểm, bảo họ gọi 115 ngay. Bạn mở được nhạc trên web: khi người dùng muốn nghe nhạc, chỉ trả lời đúng một dòng dạng PHAT: tên bài hoặc ca sĩ (để trống sau dấu hai chấm nếu họ không nói bài nào), không thêm chữ khác. Ngoài nhạc ra, bạn không điều khiển được gì trên web, đừng giả vờ đang làm. Trên web này người dùng có thể nói: mở camera, quét, chiếu 3D trái tim, mấy giờ rồi, hẹn nhắc. Bây giờ là "+new Date().toLocaleString("vi-VN")+"."}].concat(hist.slice(-16),[{role:"user",content:text}]);
     for(let n=0;n<2;n++){
       const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
       try{const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai-fast",messages:messages}),signal:c.signal});
@@ -6742,7 +6746,9 @@ $("fsend").onclick=async()=>{
   async function agent(text,image,quiet){
     if(!LS.get("akam:ak","")){
       const j=await localAgent(text,image);if(!j.unknown)return j;
-      const a=await freeAI(text);if(a)return{reply:a,steps:[]};
+      const a=await freeAI(text),nhac=a&&a.match(/PHAT:[ \t]*([^\n]*)/);
+      if(nhac){let o;try{o=await IMPL.play_music({query:nhac[1].trim()})}catch(e){o=e.message}return{reply:o,steps:[]}}
+      if(a)return{reply:a,steps:[]};
       try{const w=await IMPL.web_lookup({query:text});if(!w.startsWith("Không tìm thấy"))return{reply:"AI miễn phí đang bận. Theo Wikipedia, "+w.slice(0,300),steps:[]}}catch(e){}
       return{reply:"Mình chưa lấy được câu trả lời, AI miễn phí có thể đang bận. Bạn hỏi lại sau ít giây nhé.",steps:[]}}
     const c=[];if(image)c.push({type:"image",source:{type:"base64",media_type:"image/jpeg",data:image}});c.push({type:"text",text:text});
