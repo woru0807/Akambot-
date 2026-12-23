@@ -1895,6 +1895,14 @@ nav.top .who.user-profile:active{transform:scale(.94)}
     <div class="set"><span>Xoá toàn bộ tin nhắn trên máy này</span><button id="pv-clr" type="button">Xoá</button></div>
     
   </div>
+    <div class="card" id="qlc"><details id="qld"><summary style="cursor:pointer;list-style:none"><h2 style="display:inline-block;margin:0">🗂️ Quản lý</h2> <span class="mut" style="float:right">▾</span></summary>
+    <div id="admc" style="margin-top:12px">
+      <p class="mut" id="admhint" style="margin:0 0 12px">🔒 Nhập mã admin để mở khung Quản lý (Hệ thống, khóa AI, bảo mật).</p>
+      <div id="admlock"><div class="row"><input id="admcode" type="password" autocomplete="off" placeholder="Mã admin"><button class="btn" id="admok" type="button">Mở khóa</button></div></div>
+      <div id="admin-yes" hidden><button class="btn" id="premgo" type="button">Vào mục Hệ thống</button></div>
+      <div id="premmsg" class="mut" style="margin-top:10px"></div>
+    </div>
+    <div id="qlbody" hidden>
     <div id="hthbox" hidden>
   <div class="card hth">
     <div class="hth-top"><span class="hth-ic" aria-hidden="true">⚙️</span><div class="hth-tt"><h2>Hệ thống</h2><small>Bảng điều khiển quản trị</small></div><span class="hth-chip">👑 Admin</span></div>
@@ -1918,14 +1926,6 @@ nav.top .who.user-profile:active{transform:scale(.94)}
   </div>
     </div>
   </div>
-  <div class="card" id="qlc"><details id="qld"><summary style="cursor:pointer;list-style:none"><h2 style="display:inline-block;margin:0">🗂️ Quản lý</h2> <span class="mut" style="float:right">▾</span></summary>
-    <div id="admc" style="margin-top:12px">
-      <p class="mut" id="admhint" style="margin:0 0 12px">🔒 Nhập mã admin để mở khung Quản lý (Hệ thống, khóa AI, bảo mật).</p>
-      <div id="admlock"><div class="row"><input id="admcode" type="password" autocomplete="off" placeholder="Mã admin"><button class="btn" id="admok" type="button">Mở khóa</button></div></div>
-      <div id="admin-yes" hidden><button class="btn" id="premgo" type="button">Vào mục Hệ thống</button></div>
-      <div id="premmsg" class="mut" style="margin-top:10px"></div>
-    </div>
-    <div id="qlbody" hidden>
     <div class="card" id="stc" style="margin:12px 0 0"><h2>📊 Thống kê <button class="ghost" id="st-rf" type="button" style="float:right;font-size:13px;padding:4px 10px">↻ Làm mới</button></h2>
     <div class="stg">
       <div class="stb on"><b id="st-on">–</b><span>🟢 Đang online</span><small id="st-ou"></small></div>
@@ -2052,8 +2052,21 @@ nav.top .who.user-profile:active{transform:scale(.94)}
   <div id="tn-phantich" style="margin-top:10px">
     <div style="display:flex;justify-content:space-between;align-items:center"><button type="button" id="tn-bpt" aria-pressed="true" style="width:auto;margin:0;padding:10px 18px;font-weight:700;border-radius:14px;border:2px solid #f26a21;background:#fffdf9;color:#1c2b45">PHÂN TÍCH</button><button type="button" id="tn-bth" aria-pressed="false" style="width:auto;margin:0;padding:10px 18px;font-weight:700;border-radius:14px;border:2px solid #e6d8c3;background:#fffdf9;color:#1c2b45">THỰC HÀNH</button></div>
   <div id="tn-pt">
+  <div id="tn-tao" style="box-sizing:border-box;border:2px solid #e6d8c3;border-radius:18px;background:#fffdf9;color:#1c2b45;margin-top:10px;padding:10px">
+    <b style="display:block;padding-left:6px;margin-bottom:8px">TẠO LINH KIỆN VÀ MÁY MÓC</b>
+    <form id="tn-tao-f" style="display:flex;flex-wrap:wrap;gap:8px;margin:0">
+      <select id="tn-loai" aria-label="Loại" style="box-sizing:border-box;margin:0;padding:10px;border:2px solid #e6d8c3;border-radius:12px;background:#fffdf9;color:#1c2b45;font-size:15px;flex:1 1 140px"></select>
+      <input id="tn-ten" maxlength="20" placeholder="Tên (không bắt buộc)" aria-label="Tên" style="box-sizing:border-box;margin:0;padding:10px;border:2px solid #e6d8c3;border-radius:12px;background:#fffdf9;color:#1c2b45;font-size:15px;flex:1 1 140px;min-width:0">
+      <input id="tn-mau" type="color" value="#2e7d4f" aria-label="Màu" style="width:48px;height:44px;padding:2px;margin:0;border:2px solid #e6d8c3;border-radius:12px;background:#fffdf9">
+      <button type="submit" style="width:auto;margin:0;padding:0 18px;min-height:44px;border:0;border-radius:12px;background:#f26a21;color:#fff;font-weight:700">Tạo</button>
+      <button type="button" id="tn-bot" style="box-sizing:border-box;margin:0;padding:10px;border:2px solid #e6d8c3;border-radius:12px;background:#fffdf9;color:#1c2b45;font-size:15px;width:auto;font-weight:700">Xoá cái cuối</button>
+      <button type="button" id="tn-het" style="box-sizing:border-box;margin:0;padding:10px;border:2px solid #e6d8c3;border-radius:12px;background:#fffdf9;color:#1c2b45;font-size:15px;width:auto;font-weight:700">Xoá hết</button>
+    </form>
+    <small id="tn-dem" role="status" style="display:block;margin-top:6px;color:#9a8f7d"></small>
+  </div>
   <div id="tn-khung" style="position:relative;overflow:hidden;margin-top:10px;width:100%;box-sizing:border-box;height:68vh;min-height:360px;max-height:640px;border:2px solid #e6d8c3;border-radius:18px;box-shadow:0 4px 16px #0000000f;background:#faf5ec;perspective:2000px;touch-action:none;user-select:none;cursor:grab">
     <div id="tn-san" style="position:absolute;left:50%;top:50%;width:1200px;height:1200px;margin:-600px 0 0 -600px;pointer-events:none;background-image:repeating-linear-gradient(0deg,#e3d5c0 0 2.5px,transparent 2.5px 44px),repeating-linear-gradient(90deg,#e3d5c0 0 2.5px,transparent 2.5px 44px);-webkit-mask-image:radial-gradient(closest-side,#000 65%,transparent);mask-image:radial-gradient(closest-side,#000 65%,transparent)"></div>
+    <div id="tn-vat" style="position:absolute;left:50%;top:50%;width:1200px;height:1200px;margin:-600px 0 0 -600px;pointer-events:none;transform-style:preserve-3d"></div>
     <div id="tn-nut" style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;background:#fffdf9;border:2px solid #e6d8c3;border-radius:16px;cursor:default">
       <button type="button" data-a="trai" aria-label="Xoay trái" style="border:0;background:none;color:#1c2b45;width:46px;height:44px;font-size:22px;padding:0;margin:0">↺</button>
       <button type="button" data-a="phai" aria-label="Xoay phải" style="border:0;background:none;color:#1c2b45;width:46px;height:44px;font-size:22px;padding:0;margin:0">↻</button>
@@ -2143,6 +2156,78 @@ nav.top .who.user-profile:active{transform:scale(.94)}
   </div>
 </section>
 <script>
+/* Tạo linh kiện / máy móc, dựng bằng các khối hộp 3D trong khung Phân tích */
+(()=>{
+  const g=id=>document.getElementById(id),vat=g("tn-vat");
+  /* mỗi khối: [x, y, z, rộng, sâu, cao, màu]; màu null = màu người dùng chọn */
+  const banh=(x,y)=>[x,y,0,36,20,36,"#2b2b2b"];
+  /* bo ESP32: nền mạch, hai hàng chân, USB-C, hai nút, chip và mô-đun */
+  const ESP=[[0,0,0,260,132,9,"#23262e"],
+    [42,4,9,196,12,11,"#15171c"],[42,116,9,196,12,11,"#15171c"],
+    ...Array.from({length:30},(_,i)=>[47+(i%15)*13,i<15?8:120,20,4,4,28,"#8d7a45"]),
+    [-14,46,9,46,40,17,"#c9ced6"],
+    [10,16,9,22,20,8,"#b9bec5"],[10,96,9,22,20,8,"#b9bec5"],[16,21,17,10,10,4,"#111"],[16,101,17,10,10,4,"#111"],
+    [52,48,9,32,32,7,"#0d0e11"],[94,36,9,16,26,6,"#0d0e11"],[96,84,9,9,7,5,"#2f8bff"],
+    [122,30,9,90,72,13,"#d9dde3"]];
+  const M={
+    "Mạch ESP32":ESP,
+    "Cảm biến siêu âm":[[0,0,0,110,40,10,null],[10,6,10,36,30,30,"#c9cdd2"],[64,6,10,36,30,30,"#c9cdd2"]],
+    "Động cơ":[[0,0,0,80,54,48,null],[80,19,16,34,16,16,"#c9cdd2"]],
+    "Pin":[[0,0,0,100,60,30,null],[100,20,8,10,20,14,"#c9a227"]],
+    "Đèn LED":[[0,0,0,40,40,10,"#555"],[8,8,10,24,24,34,null]],
+    "Màn hình":[[0,0,0,130,30,12,"#555"],[0,6,12,130,12,80,null],[10,18,22,110,2,60,"#14324a"]],
+    "Xe robot":[banh(8,-20),banh(116,-20),banh(8,90),banh(116,90),[0,0,18,160,90,24,null],[30,20,42,70,50,8,"#2e7d4f"],[120,30,42,26,30,28,"#c9cdd2"]],
+    "Cánh tay robot":[[0,0,0,90,90,20,"#444"],[30,30,20,30,30,90,null],[30,30,110,110,30,24,null],[120,30,80,20,30,30,"#c9cdd2"]],
+    "Drone":[[0,70,20,170,20,8,"#444"],[75,0,20,20,160,8,"#444"],[55,50,14,60,60,26,null],[-10,60,30,40,40,4,"#999"],[140,60,30,40,40,4,"#999"],[65,-10,30,40,40,4,"#999"],[65,130,30,40,40,4,"#999"]]
+  };
+  const CHO=[[0,0],[1,1],[-1,-1],[1,0],[0,-1],[0,1],[-1,0],[1,-1],[-1,1],[2,0],[-2,0],[0,2]];
+  let ds=[];try{const v=JSON.parse(localStorage.getItem("tn:vat"));if(Array.isArray(v))ds=v.filter(x=>M[x.loai]).slice(0,CHO.length)}catch(e){}
+  const div=css=>{const e=document.createElement("div");e.style.cssText="position:absolute;"+css;return e};
+  function khoi([x,y,z,w,d,h,c],mau){
+    const k=div(`left:${x}px;top:${y}px;width:${w}px;height:${d}px;transform-style:preserve-3d;transform:translateZ(${z}px)`);
+    const mat=(l,t,W,H,goc,xoay,sang)=>k.append(div(`left:${l}px;top:${t}px;width:${W}px;height:${H}px;transform-origin:${goc};transform:${xoay};background:${c||mau};filter:brightness(${sang});box-shadow:inset 0 0 0 1px #0004`));
+    mat(0,0,w,d,"center",`translateZ(${h}px)`,1.15);
+    mat(0,d-h,w,h,"bottom","rotateX(-90deg)",.85);
+    mat(0,-h,w,h,"bottom","rotateX(-90deg)",.7);
+    mat(-h,0,h,d,"right","rotateY(90deg)",.75);
+    mat(w-h,0,h,d,"right","rotateY(90deg)",.9);
+    return k;
+  }
+  function ve(){
+    vat.replaceChildren(...ds.map((v,i)=>{
+      const p=M[v.loai],W=Math.max(...p.map(b=>b[0]+b[3])),D=Math.max(...p.map(b=>b[1]+b[4]));
+      const m=div(`left:${600+CHO[i][0]*210-W/2}px;top:${600+CHO[i][1]*210-D/2}px;width:${W}px;height:${D}px;transform-style:preserve-3d`);
+      p.forEach(b=>m.append(khoi(b,v.mau)));
+      if(v.loai==="Mạch ESP32"){
+        const chu=div("left:122px;top:30px;width:90px;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 17px sans-serif;color:#555;transform:translateZ(23px)");
+        chu.innerHTML="ESP32<small style='font-size:9px'>WROOM-32</small>";m.append(chu);
+        [0,1,2,3].forEach(k=>m.append(div(`left:222px;top:${28+k*20}px;width:28px;height:14px;box-sizing:border-box;border:4px solid #c9a24a;border-left:0;transform:translateZ(10px)`)));
+        if(ds.length===1)[["USB-C",5,66,30,"#2f78c4"],["3V3 · GND",50,122,52,"#d9463b"],["Chân GPIO",150,6,66,"#f26a21"],["LED xanh dương",100,88,44,"#1f9d80"],["Mô-đun ESP32",170,70,34,"#e8ac2a"],["Ăng-ten",222,92,18,"#8e44b8"]].forEach(([t,x,y,z,c])=>{
+          const n=div(`left:${x}px;top:${y}px;width:0;height:0;transform-style:preserve-3d;transform:translateZ(${z}px) rotateZ(calc(-1 * var(--rz,42deg))) rotateX(calc(-1 * var(--rx,52deg)))`);
+          const the=div("left:-9px;top:-11px;display:flex;align-items:center;gap:5px;white-space:nowrap;padding:3px 8px 3px 4px;border:1px solid #e6d8c3;border-radius:12px;background:#fffdf9;color:#1c2b45;font:800 9px sans-serif;text-transform:uppercase");
+          const cham=document.createElement("i");cham.style.cssText="width:10px;height:10px;border-radius:50%;background:"+c;the.append(cham,t);n.append(the);m.append(n);
+        });
+      }
+      if(ds.length===1)m.style.transform="scale3d(1.12,1.12,1.12)";
+      const ten=div(`left:-30px;right:-30px;top:${D+24}px;text-align:center;font:700 15px sans-serif;color:#1c2b45;transform:translateZ(2px)`);
+      ten.textContent=v.ten;if(ds.length>1||v.ten!==v.loai)m.append(ten);return m;
+    }));
+    g("tn-dem").textContent=ds.length?"Đang có "+ds.length+" vật trong khung: "+ds.map(v=>v.ten).join(", "):"Chưa có vật nào. Chọn loại rồi bấm Tạo.";
+  }
+  const luu=()=>{try{localStorage.setItem("tn:vat",JSON.stringify(ds))}catch(e){}ve()};
+  g("tn-loai").append(...Object.keys(M).map(t=>new Option(t)));
+  g("tn-tao-f").addEventListener("submit",e=>{
+    e.preventDefault();
+    if(ds.length>=CHO.length){g("tn-dem").textContent="Khung đã đầy, bạn xoá bớt rồi tạo tiếp.";return}
+    const loai=g("tn-loai").value;
+    ds.push({loai,ten:g("tn-ten").value.trim()||loai,mau:g("tn-mau").value});g("tn-ten").value="";luu();
+  });
+  g("tn-bot").onclick=()=>{ds.pop();luu()};
+  g("tn-het").onclick=()=>{ds=[];luu()};
+  ve();
+})();
+</script>
+<script>
 (()=>{
   const g=id=>document.getElementById(id),o=g("tn-th-o"),log=g("tn-th-log");
   const gon=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").trim().replace(/\s+/g," ");
@@ -2182,7 +2267,7 @@ nav.top .who.user-profile:active{transform:scale(.94)}
   ["tn-","tn-th-"].forEach(tt=>{
   const k=document.getElementById(tt+"khung"),san=document.getElementById(tt+"san"),nut=document.getElementById(tt+"nut");
   let rx=52,rz=42,z=1;const P=new Map();
-  const ve=()=>{rx=Math.max(0,Math.min(75,rx));z=Math.max(.6,Math.min(1.6,z));san.style.transform="rotateX("+rx+"deg) rotateZ("+rz+"deg) scale("+z+")"};
+  const ve=()=>{rx=Math.max(0,Math.min(75,rx));z=Math.max(.6,Math.min(1.6,z));san.style.transform="rotateX("+rx+"deg) rotateZ("+rz+"deg) scale("+z+")";const vat=document.getElementById(tt+"vat");if(vat){vat.style.transform=san.style.transform.replace(/scale\((.*)\)/,"scale3d($1,$1,$1)");vat.style.setProperty("--rx",rx+"deg");vat.style.setProperty("--rz",rz+"deg")}};
   const kc=()=>{const [m,n]=[...P.values()];return Math.hypot(m.x-n.x,m.y-n.y)};
   k.addEventListener("pointerdown",e=>{if(P.size>=2||e.target.closest("#"+nut.id))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});k.setPointerCapture(e.pointerId)});
   k.addEventListener("pointermove",e=>{const p=P.get(e.pointerId);if(!p)return;
@@ -2205,20 +2290,59 @@ nav.top .who.user-profile:active{transform:scale(.94)}
   let them=[];try{them=JSON.parse(localStorage.getItem("tn:bai"))||[]}catch(e){}
   const luu=()=>{try{localStorage.setItem("tn:bai",JSON.stringify(them))}catch(e){}};
   let chon=0,the=0;
+  /* Bài có sẵn: tên, tổng quan, đấu dây, code, linh kiện */
+  const CB=[
+    ["Nút nhấn bật đèn","Giữ nút thì đèn sáng, thả ra thì tắt. INPUT_PULLUP giữ chân ở mức HIGH, khi nhấn chân nối GND và đọc ra LOW.",
+     "Nút: một đầu vào GPIO 4, đầu kia vào GND.\nLED: GPIO 2 → điện trở 220–330 Ω → chân dài của LED; chân ngắn vào GND.",
+`void setup() {
+  pinMode(4, INPUT_PULLUP);
+  pinMode(2, OUTPUT);
+}
+void loop() {
+  digitalWrite(2, digitalRead(4) == LOW);
+}`,"ESP32, 1 nút nhấn, 1 LED, 1 điện trở, dây cắm, breadboard."],
+    ["Còi kêu bíp","Còi thụ động phát ra nốt nhạc khi chân điều khiển đổi mức hàng trăm lần mỗi giây. Hàm tone() làm việc đó.",
+     "Còi thụ động: chân + vào GPIO 5, chân − vào GND.",
+`void setup() {}
+void loop() {
+  tone(5, 1000);
+  delay(200);
+  noTone(5);
+  delay(800);
+}`,"ESP32, 1 còi thụ động, dây cắm, breadboard."],
+    ["Đo khoảng cách","Cảm biến siêu âm phát sóng rồi đo thời gian sóng dội về. Âm thanh đi khoảng 0,0343 cm mỗi micro giây, chia đôi vì sóng đi và về.",
+     "Dùng HC-SR04P cấp 3V3: VCC → 3V3, GND → GND, TRIG → GPIO 18, ECHO → GPIO 19.\nNếu dùng HC-SR04 loại 5 V, phải hạ áp chân ECHO bằng cầu phân áp.",
+`void setup() {
+  pinMode(18, OUTPUT);
+  pinMode(19, INPUT);
+  Serial.begin(115200);
+}
+void loop() {
+  digitalWrite(18, LOW);
+  delayMicroseconds(2);
+  digitalWrite(18, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(18, LOW);
+  long t = pulseIn(19, HIGH, 30000);
+  if (t > 0) Serial.println(t * 0.0343 / 2);
+  delay(500);
+}`,"ESP32, 1 cảm biến HC-SR04P, dây cắm, breadboard."]
+  ];
+  const K=CB.length+1;
   function veBai(){
-    g("tn-day").replaceChildren(...["Làm quen ESP32",...them].map((ten,i)=>{
+    g("tn-day").replaceChildren(...["Làm quen ESP32",...CB.map(b=>b[0]),...them].map((ten,i)=>{
       const d=el("div"),on=i===chon;
       d.style.cssText="position:relative;flex:0 0 82%;height:92px;box-sizing:border-box;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;padding:0 14px;text-align:center;font-weight:700;color:#1c2b45;background:#fffdf9;border-radius:18px;cursor:pointer;border:2px solid "+(on?"#f26a21":"#e6d8c3");
       d.setAttribute("aria-label","Bài "+(i+1));
       if(on){const v=el("span","✓");v.style.cssText="position:absolute;top:-10px;right:6px;width:28px;height:28px;border-radius:50%;background:#f26a21;color:#fff;display:flex;align-items:center;justify-content:center";d.append(v)}
-      if(i){const x=el("button","✕");x.type="button";x.setAttribute("aria-label","Xoá bài");x.style.cssText="position:absolute;bottom:4px;right:6px;width:28px;height:28px;margin:0;padding:0;border:0;background:none;color:#9a8f7d";
-        x.onclick=e=>{e.stopPropagation();if(!confirm("Xoá khung này?"))return;them.splice(i-1,1);if(chon>=i)chon--;luu();veBai();veNoi()};d.append(x)}
+      if(i>=K){const x=el("button","✕");x.type="button";x.setAttribute("aria-label","Xoá bài");x.style.cssText="position:absolute;bottom:4px;right:6px;width:28px;height:28px;margin:0;padding:0;border:0;background:none;color:#9a8f7d";
+        x.onclick=e=>{e.stopPropagation();if(!confirm("Xoá khung này?"))return;them.splice(i-K,1);if(chon>=i)chon--;luu();veBai();veNoi()};d.append(x)}
       d.onclick=()=>{chon=i;veBai();veNoi()};
       return d;
     }));
   }
   g("tn-cong").onclick=()=>{
-    them.push("");chon=them.length;luu();veBai();veNoi();
+    them.push("");chon=K+them.length-1;luu();veBai();veNoi();
     g("tn-day").lastChild.scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"});
   };
   /* ----- Bốn thẻ nội dung ----- */
@@ -2227,9 +2351,40 @@ nav.top .who.user-profile:active{transform:scale(.94)}
     const n=g("tn-noidung");
     document.querySelectorAll("#tn-tab .tn-t button").forEach((b,i)=>b.classList.toggle("on",i===the));
     n.replaceChildren();
-    if(chon)return;
-    if(the===1)MAU.forEach(m=>{const h=el("div",null,"tn-hang"),i=el("i");i.style.background=m;h.append(i);n.append(h)});
-    else if(the===3){const l=el("div",null,"tn-ts");for(let k=0;k<8;k++){const d=el("div");d.style.height="52px";l.append(d)}n.append(l)}
+    if(chon>=K)return;
+    if(chon){
+      const b=CB[chon-1],p=el(the===2?"pre":"p",b[[1,2,3,4][the]]);
+      p.style.cssText=the===2?"margin:0;overflow:auto;font:13px/20px monospace":"white-space:pre-line";
+      n.append(el("h3",b[0]),p);
+    }else if(the===0){
+      n.append(el("h3","Làm quen ESP32"),
+        el("p","ESP32 là một vi điều khiển nhỏ có sẵn Wi-Fi và Bluetooth. Bạn viết chương trình trên máy tính, nạp qua cổng USB, rồi mạch tự chạy để đọc cảm biến và điều khiển đèn, động cơ."),
+        el("p","Mỗi chương trình Arduino có hai phần: setup() chạy một lần khi bật nguồn, loop() lặp lại liên tục."));
+    }else if(the===1){
+      [["3V3 / VIN","Cấp nguồn: 3V3 là 3,3 V; VIN nhận 5 V."],["GND","Mass chung của mạch."],["GPIO","Chân vào/ra số. Ví dụ GPIO 2, 4, 5, 18, 19."],["ADC","Đọc điện áp 0–4095. Nên dùng GPIO 32–39 khi bật Wi-Fi."],["Cảm ứng","Nhận chạm ngón tay, ví dụ GPIO 4, 13, 14, 27."],["UART","TX0 (GPIO 1), RX0 (GPIO 3) dùng để nạp và in Serial."],["Lưu ý","GPIO 34–39 chỉ đọc vào. GPIO 6–11 nối bộ nhớ flash, không dùng."]].forEach(([t,m],k)=>{
+        const h=el("div",null,"tn-hang"),c=el("b"),i=el("i");i.style.background=MAU[[3,5,0,1,2,4,6][k]];c.append(i,t);h.append(c,el("span",m));n.append(h)});
+    }else if(the===2){
+      const pre=el("pre",`// Nháy đèn LED trên GPIO 2
+void setup() {
+  pinMode(2, OUTPUT);
+  Serial.begin(115200);
+}
+
+void loop() {
+  digitalWrite(2, HIGH);
+  Serial.println("Den bat");
+  delay(500);
+  digitalWrite(2, LOW);
+  Serial.println("Den tat");
+  delay(500);
+}`);
+      pre.style.cssText="margin:0;overflow:auto;font:13px/20px monospace";
+      n.append(el("h3","Nháy đèn LED"),pre);
+    }else{
+      const l=el("div",null,"tn-ts");
+      [["Vi xử lý","2 lõi, tối đa 240 MHz"],["SRAM","520 KB"],["Flash","Thường 4 MB"],["Wi-Fi","2,4 GHz b/g/n"],["Bluetooth","4.2 và BLE"],["Mức logic","3,3 V (không chịu 5 V)"],["ADC","12 bit"],["GPIO","Tối đa 34 chân"]].forEach(([t,v])=>{const d=el("div");d.append(el("small",t),el("b",v));l.append(d)});
+      n.append(l);
+    }
   }
   document.querySelectorAll("#tn-tab .tn-t button").forEach(b=>b.onclick=()=>{the=+b.dataset.t;veNoi()});
   /* ----- Tự thử: sửa code, chạy mô phỏng ----- */
