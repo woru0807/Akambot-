@@ -1964,6 +1964,294 @@ nav.top .who.user-profile:active{transform:scale(.94)}
   </details></div>
 </section>
 
+<section id="p-congnghe" hidden>
+  <div class="card">
+    <form id="cnform" class="sbar" role="search">
+      <input id="cnq" type="search" enterkeyhint="search" placeholder="Tìm trên Blueprint Community" autocomplete="off" aria-label="Tìm trên Blueprint Community">
+      <button type="button" id="cnclr" hidden aria-label="Xóa chữ">✕</button>
+      <button type="submit" aria-label="Tìm">🔍</button>
+      <button type="button" id="cndong" style="flex:none;width:auto;white-space:nowrap;padding:0 10px;font-size:13px">Đóng</button>
+    </form>
+    <div id="cnh" style="display:flex;flex-direction:column"></div>
+    <p id="cnmsg" class="mut" role="status"></p>
+  </div>
+  <div id="cn-bp" aria-label="Khung dự án trống" style="box-sizing:border-box;max-width:480px;margin:12px auto 0;border:2px solid #2b2b2b;border-radius:18px;overflow:hidden;background:#141414">
+    <div style="position:relative;aspect-ratio:4/3;background:#dcdad7"><span aria-hidden="true" style="position:absolute;top:14px;right:18px;font-size:32px;line-height:1;color:#8d8b88">☆</span></div>
+    <div style="padding:22px 24px">
+      <div style="width:55%;height:24px;margin-top:0px;border-radius:6px;background:#2b2b2b"></div>
+      <div style="display:flex;gap:16px;margin-top:20px"><div style="width:70px;height:16px;margin-top:0px;border-radius:6px;background:#2b2b2b"></div><div style="width:70px;height:16px;margin-top:0px;border-radius:6px;background:#2b2b2b"></div><div style="margin-left:auto"><div style="width:60px;height:16px;margin-top:0px;border-radius:6px;background:#2b2b2b"></div></div></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:20px"><div style="width:24px;height:24px;margin-top:0px;border-radius:6px;background:#2b2b2b"></div><div style="width:130px;height:16px;margin-top:0px;border-radius:6px;background:#2b2b2b"></div></div>
+    </div>
+  </div>
+</section>
+<script>
+(()=>{
+  const g=id=>document.getElementById(id),q=g("cnq"),clr=g("cnclr"),m=g("cnmsg"),box=g("cnh");
+  const get=()=>{try{return JSON.parse(localStorage.getItem("cn:hist"))||[]}catch(e){return[]}};
+  const set=v=>{try{localStorage.setItem("cn:hist",JSON.stringify(v))}catch(e){}};
+  const sync=()=>{clr.hidden=!q.value};
+  function go(t){
+    let copy;try{copy=navigator.clipboard.writeText(t)}catch(x){copy=Promise.reject(x)}
+    copy.then(()=>{m.textContent="Đã chép. Dán vào ô tìm kiếm bên Community."},()=>{m.textContent="Không chép được, bạn gõ lại bên Community."});
+    window.open("https://www.blueprint.io/community","_blank","noopener");
+    set([t,...get().filter(x=>x!==t)].slice(0,6));draw();
+  }
+  function draw(){
+    box.replaceChildren(...get().map(t=>{
+      const b=document.createElement("button");b.type="button";b.textContent="🕘 "+t;
+      b.style.cssText="text-align:left;background:none;border:0;color:inherit;padding:10px 4px;font-size:15px";
+      b.onclick=()=>{q.value=t;sync();go(t)};return b;
+    }));
+  }
+  g("cnform").addEventListener("submit",e=>{e.preventDefault();const t=q.value.trim();if(t)go(t);else q.focus()});
+  q.addEventListener("input",sync);
+  clr.onclick=()=>{q.value="";sync();m.textContent="";q.focus()};
+  g("cndong").onclick=()=>{q.value="";sync();m.textContent="";location.hash="#caidat"};
+  draw();
+})();
+</script>
+
+<section id="p-thinghiem" hidden>
+  <div id="tn-phantich" style="margin-top:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><button type="button" id="tn-bpt" aria-pressed="true" style="width:auto;margin:0;padding:10px 18px;font-weight:700;border-radius:14px;border:2px solid #f26a21;background:#fffdf9;color:#1c2b45">PHÂN TÍCH</button><button type="button" id="tn-bth" aria-pressed="false" style="width:auto;margin:0;padding:10px 18px;font-weight:700;border-radius:14px;border:2px solid #e6d8c3;background:#fffdf9;color:#1c2b45">THỰC HÀNH</button></div>
+  <div id="tn-pt">
+  <div id="tn-khung" style="position:relative;overflow:hidden;margin-top:10px;width:100%;box-sizing:border-box;height:68vh;min-height:360px;max-height:640px;border:2px solid #e6d8c3;border-radius:18px;box-shadow:0 4px 16px #0000000f;background:#faf5ec;perspective:2000px;touch-action:none;user-select:none;cursor:grab">
+    <div id="tn-san" style="position:absolute;left:50%;top:50%;width:1200px;height:1200px;margin:-600px 0 0 -600px;pointer-events:none;background-image:repeating-linear-gradient(0deg,#e3d5c0 0 2.5px,transparent 2.5px 44px),repeating-linear-gradient(90deg,#e3d5c0 0 2.5px,transparent 2.5px 44px);-webkit-mask-image:radial-gradient(closest-side,#000 65%,transparent);mask-image:radial-gradient(closest-side,#000 65%,transparent)"></div>
+    <div id="tn-nut" style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;background:#fffdf9;border:2px solid #e6d8c3;border-radius:16px;cursor:default">
+      <button type="button" data-a="trai" aria-label="Xoay trái" style="border:0;background:none;color:#1c2b45;width:46px;height:44px;font-size:22px;padding:0;margin:0">↺</button>
+      <button type="button" data-a="phai" aria-label="Xoay phải" style="border:0;background:none;color:#1c2b45;width:46px;height:44px;font-size:22px;padding:0;margin:0">↻</button>
+      <button type="button" data-a="nho" aria-label="Thu nhỏ" style="border:0;background:none;color:#1c2b45;width:46px;height:44px;font-size:22px;padding:0;margin:0">−</button>
+      <button type="button" data-a="to" aria-label="Phóng to" style="border:0;background:none;color:#1c2b45;width:46px;height:44px;font-size:22px;padding:0;margin:0">+</button>
+      <button type="button" data-a="ve" aria-label="Về góc ban đầu" style="border:0;background:none;color:#1c2b45;width:46px;height:44px;font-size:22px;padding:0;margin:0">🧭</button>
+    </div>
+  </div>
+  <style>
+  #tn-tab .tn-t{display:flex;gap:4px;overflow-x:auto}
+  #tn-tab .tn-t button{flex:none;width:auto;margin:0;padding:12px 8px 10px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#8a8a8a;font-weight:700;font-size:14px}
+  #tn-tab .tn-t button.on{color:#1c2b45;border-bottom-color:#f26a21}
+  #tn-noidung{padding:14px;font-size:14px;line-height:1.45;color:#1c2b45}
+  #tn-noidung h3{margin:0 0 8px;font-size:20px;color:#1c2b45}
+  .tn-hang{display:grid;grid-template-columns:88px 1fr;gap:8px;padding:10px 0;border-top:1px solid #e9dece}
+  .tn-hang i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+  .tn-ts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tn-ts div{border:1px solid #e9dece;border-radius:12px;padding:8px 10px}
+  .tn-ts small{display:block;color:#9a8f7d;font-weight:700}
+  </style>
+  <div id="tn-bai" style="margin-top:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between"><b>BÀI HỌC</b>
+      <button type="button" id="tn-cong" aria-label="Thêm bài học" style="width:36px;height:36px;margin:0;padding:0;border-radius:50%;border:0;background:#f26a21;color:#fff;font-size:22px;line-height:1">+</button></div>
+    <div style="display:flex;gap:6px">
+      <button type="button" aria-label="Trước" onclick="document.getElementById('tn-day').scrollBy({left:-240,behavior:'smooth'})" style="flex:none;align-self:center;width:34px;height:34px;padding:0;margin:0;border-radius:50%;border:2px solid #e6d8c3;background:#fffdf9;color:#1c2b45;font-size:22px;line-height:1">‹</button>
+      <div id="tn-day" style="flex:1;min-width:0;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 2px 4px;scrollbar-width:none"></div>
+      <button type="button" aria-label="Sau" onclick="document.getElementById('tn-day').scrollBy({left:240,behavior:'smooth'})" style="flex:none;align-self:center;width:34px;height:34px;padding:0;margin:0;border-radius:50%;border:2px solid #e6d8c3;background:#fffdf9;color:#1c2b45;font-size:22px;line-height:1">›</button>
+    </div>
+  </div>
+  <div id="tn-tab" style="box-sizing:border-box;border:2px solid #e6d8c3;border-radius:18px;background:#fffdf9;color:#1c2b45;margin-top:14px;padding:4px 6px 6px">
+    <div class="tn-t"><button type="button" data-t="0">TỔNG QUAN</button><button type="button" data-t="1">CHÂN</button><button type="button" data-t="2">VÍ DỤ</button><button type="button" data-t="3">THÔNG SỐ</button></div>
+    <div id="tn-noidung" style="box-sizing:border-box;border:2px solid #e6d8c3;border-radius:14px;background:#fffdf9;min-height:200px"></div>
+  </div>
+  <div id="tn-thu" style="box-sizing:border-box;border:2px solid #e6d8c3;border-radius:18px;background:#fffdf9;color:#1c2b45;margin-top:14px;padding:10px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <b style="flex:1;padding-left:6px">TỰ THỬ NHÉ</b>
+      <button type="button" id="tn-chep" aria-label="Sao chép" style="width:44px;height:44px;margin:0;padding:0;border-radius:12px;font-size:18px;border:2px solid #e6d8c3;background:#fffdf9;color:#1c2b45">⧉</button>
+      <button type="button" id="tn-chay" aria-label="Chạy" style="width:44px;height:44px;margin:0;padding:0;border-radius:12px;font-size:18px;border:0;background:#f26a21;color:#fff">▶</button>
+    </div>
+    <div style="box-sizing:border-box;border:2px solid #e6d8c3;border-radius:14px;background:#fffdf9;display:flex;overflow:hidden;height:304px">
+      <pre id="tn-sodong" style="margin:0;padding:10px 0;width:36px;overflow:hidden;text-align:center;color:#a39a8a;border-right:2px solid #e6d8c3;font:13px/20px monospace"></pre>
+      <textarea id="tn-code" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="Mã chương trình" style="flex:1;min-width:0;height:100%;margin:0;padding:10px;border:0;border-radius:0;outline:0;resize:none;background-color:transparent;color:#1c2b45;font:13px/20px monospace"></textarea>
+    </div>
+    <div id="tn-serial" hidden style="box-sizing:border-box;border:2px solid #e6d8c3;border-radius:14px;background:#fffdf9;margin-top:8px">
+      <div style="display:flex;align-items:center;gap:8px;padding:4px 10px;border-bottom:1px solid #e9dece;font-size:13px"><b style="flex:1">MÀN HÌNH SERIAL <span id="tn-tt" style="color:#8a8a8a"></span></b>
+        <span id="tn-led" style="font-size:12px"></span>
+        <button type="button" id="tn-dong" aria-label="Đóng" style="width:32px;height:32px;margin:0;padding:0;border:0;background:none;color:#1c2b45">✕</button></div>
+      <pre id="tn-ra" style="margin:0;padding:8px 10px;height:110px;overflow:auto;white-space:pre-wrap;font:12px/18px monospace;color:#1c2b45"></pre>
+    </div>
+    <small style="display:block;margin-top:6px;color:#9a8f7d">Chạy mô phỏng, không nạp vào mạch thật.</small>
+  </div>
+  <div id="tn-sodo" style="box-sizing:border-box;border:2px solid #e6d8c3;border-radius:18px;background:#fffdf9;color:#1c2b45;margin-top:14px;padding:12px">
+    <b>SƠ ĐỒ</b>
+    <div id="tn-mach" style="height:300px"></div>
+  </div>
+    </div>
+  <div id="tn-th" hidden>
+  <div id="tn-th-khung" style="position:relative;overflow:hidden;margin-top:10px;width:100%;box-sizing:border-box;height:68vh;min-height:360px;max-height:640px;border:2px solid #e6d8c3;border-radius:18px;box-shadow:0 4px 16px #0000000f;background:#faf5ec;perspective:2000px;touch-action:none;user-select:none;cursor:grab">
+    <div id="tn-th-san" style="position:absolute;left:50%;top:50%;width:1200px;height:1200px;margin:-600px 0 0 -600px;pointer-events:none;background-image:repeating-linear-gradient(0deg,#e3d5c0 0 2.5px,transparent 2.5px 44px),repeating-linear-gradient(90deg,#e3d5c0 0 2.5px,transparent 2.5px 44px);-webkit-mask-image:radial-gradient(closest-side,#000 65%,transparent);mask-image:radial-gradient(closest-side,#000 65%,transparent)"></div>
+    <div id="tn-th-nut" style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;background:#fffdf9;border:2px solid #e6d8c3;border-radius:16px;cursor:default">
+      <button type="button" data-a="trai" aria-label="Xoay trái" style="border:0;background:none;color:#1c2b45;width:46px;height:44px;font-size:22px;padding:0;margin:0">↺</button>
+      <button type="button" data-a="phai" aria-label="Xoay phải" style="border:0;background:none;color:#1c2b45;width:46px;height:44px;font-size:22px;padding:0;margin:0">↻</button>
+      <button type="button" data-a="nho" aria-label="Thu nhỏ" style="border:0;background:none;color:#1c2b45;width:46px;height:44px;font-size:22px;padding:0;margin:0">−</button>
+      <button type="button" data-a="to" aria-label="Phóng to" style="border:0;background:none;color:#1c2b45;width:46px;height:44px;font-size:22px;padding:0;margin:0">+</button>
+      <button type="button" data-a="ve" aria-label="Về góc ban đầu" style="border:0;background:none;color:#1c2b45;width:46px;height:44px;font-size:22px;padding:0;margin:0">🧭</button>
+    </div>
+  </div>
+    <div id="tn-th-lenh" style="box-sizing:border-box;border:2px solid #e6d8c3;border-radius:18px;background:#fffdf9;color:#1c2b45;margin-top:14px;padding:10px">
+    <b style="display:block;padding-left:6px;margin-bottom:8px">KHUNG LỆNH</b>
+    <form id="tn-th-form" style="display:flex;gap:8px;margin:0">
+      <input id="tn-th-o" autocomplete="off" enterkeyhint="send" aria-label="Nhập lệnh" placeholder="Ví dụ: xoay trái" style="flex:1;min-width:0;margin:0;padding:10px 12px;border:2px solid #e6d8c3;border-radius:12px;background:#fffdf9;color:#1c2b45;font-size:16px">
+      <button type="submit" style="width:auto;margin:0;padding:0 16px;border:0;border-radius:12px;background:#f26a21;color:#fff;font-weight:700">Ra lệnh</button>
+    </form>
+    <div id="tn-th-log" role="status" style="margin-top:8px;max-height:150px;overflow:auto;font-size:14px;line-height:1.5"></div>
+    <small style="display:block;margin-top:6px;color:#9a8f7d">Lệnh: xoay trái, xoay phải, phóng to, thu nhỏ, về góc đầu, tiến, lùi, đi trái, đi phải, dừng.</small>
+  </div>
+  <div id="tn-th-nho" style="box-sizing:border-box;border:2px solid #e6d8c3;border-radius:18px;background:#fffdf9;color:#1c2b45;margin-top:14px;padding:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="padding-left:6px">GHI NHỚ HƯỚNG ĐI</b><button type="button" id="tn-th-xoa" style="width:auto;margin:0;padding:8px 14px;border:2px solid #e6d8c3;border-radius:12px;background:#fffdf9;color:#1c2b45;font-weight:700">Xoá</button></div>
+    <div id="tn-th-huong" style="margin:8px 6px;font-weight:700"></div>
+    <ol id="tn-th-ds" style="margin:0;padding-left:28px;max-height:180px;overflow:auto;font-size:14px;line-height:1.6"></ol>
+  </div>
+  <div id="tn-th-loi" style="box-sizing:border-box;border:2px solid #e6d8c3;border-radius:18px;background:#fffdf9;color:#1c2b45;margin-top:14px;padding:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="padding-left:6px">KIỂM TRA LỖI</b><button type="button" id="tn-th-kt" style="width:auto;margin:0;padding:8px 14px;border:2px solid #e6d8c3;border-radius:12px;background:#fffdf9;color:#1c2b45;font-weight:700">Kiểm tra</button></div>
+    <div id="tn-th-kq" role="status" style="margin:8px 6px 0;font-size:14px;line-height:1.6;white-space:pre-line">Bấm “Kiểm tra” để xem lỗi.</div>
+  </div>
+  </div>
+  </div>
+</section>
+<script>
+(()=>{
+  const g=id=>document.getElementById(id),o=g("tn-th-o"),log=g("tn-th-log");
+  const gon=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").trim().replace(/\s+/g," ");
+  const L={"xoay trai":"trai","xoay phai":"phai","phong to":"to","thu nho":"nho","ve goc dau":"ve"};
+  const D={"tien":"⬆️ Tiến","lui":"⬇️ Lùi","di trai":"⬅️ Đi trái","di phai":"➡️ Đi phải","dung":"⏹ Dừng"};
+  let nho=[],sai=[],loi=[],hong=false;
+  try{const v=JSON.parse(localStorage.getItem("tn:huong"));if(Array.isArray(v))nho=v}catch(e){hong=true}
+  const veNho=()=>{
+    g("tn-th-huong").textContent="Hướng hiện tại: "+(nho.length?nho[nho.length-1].h:"chưa có");
+    g("tn-th-ds").replaceChildren(...nho.map(x=>{const li=document.createElement("li");li.textContent=x.h+" lúc "+x.g;return li}));
+  };
+  const luu=()=>{try{localStorage.setItem("tn:huong",JSON.stringify(nho));hong=false}catch(e){hong=true}veNho()};
+  g("tn-th-xoa").onclick=()=>{nho=[];luu()};
+  addEventListener("error",e=>{loi.push(e.message)});
+  g("tn-th-kt").onclick=()=>{
+    const r=[];
+    if(sai.length)r.push("Lệnh chưa hiểu: "+sai.join(", "));
+    if(hong)r.push("Không đọc hoặc lưu được bộ nhớ hướng đi.");
+    if(loi.length)r.push("Lỗi trang: "+loi.slice(-5).join("; "));
+    g("tn-th-kq").textContent=r.length?"⚠️ "+r.join("\n⚠️ "):"✅ Chưa phát hiện lỗi.";
+    sai=[];loi=[];
+  };
+  veNho();
+  g("tn-th-form").addEventListener("submit",e=>{
+    e.preventDefault();const t=o.value.trim();if(!t)return;
+    const k=gon(t),a=L[k],h=D[k];
+    if(h){nho=[...nho,{h,g:new Date().toLocaleTimeString("vi-VN")}].slice(-50);luu()}
+    else if(!a)sai.push(t);
+    if(a)g("tn-th-nut").querySelector('[data-a="'+a+'"]').click();
+    const d=document.createElement("div");d.textContent=(a||h?"✓ ":"Chưa hiểu lệnh: ")+t;
+    log.prepend(d);o.value="";
+  });
+})();
+</script>
+<script>
+(()=>{
+  ["tn-","tn-th-"].forEach(tt=>{
+  const k=document.getElementById(tt+"khung"),san=document.getElementById(tt+"san"),nut=document.getElementById(tt+"nut");
+  let rx=52,rz=42,z=1;const P=new Map();
+  const ve=()=>{rx=Math.max(0,Math.min(75,rx));z=Math.max(.6,Math.min(1.6,z));san.style.transform="rotateX("+rx+"deg) rotateZ("+rz+"deg) scale("+z+")"};
+  const kc=()=>{const [m,n]=[...P.values()];return Math.hypot(m.x-n.x,m.y-n.y)};
+  k.addEventListener("pointerdown",e=>{if(P.size>=2||e.target.closest("#"+nut.id))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});k.setPointerCapture(e.pointerId)});
+  k.addEventListener("pointermove",e=>{const p=P.get(e.pointerId);if(!p)return;
+    if(P.size===2){/* hai ngón: phóng to / thu nhỏ */
+      const d0=kc();p.x=e.clientX;p.y=e.clientY;if(d0>0)z*=kc()/d0}
+    else{rz-=(e.clientX-p.x)*.4;rx-=(e.clientY-p.y)*.3;p.x=e.clientX;p.y=e.clientY}
+    ve()});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(n=>k.addEventListener(n,e=>P.delete(e.pointerId)));
+  nut.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;
+    if(a==="trai")rz+=30;else if(a==="phai")rz-=30;else if(a==="nho")z-=.2;else if(a==="to")z+=.2;else{rx=52;rz=42;z=1}ve()});
+  ve();
+  });
+})();
+</script>
+<script>
+(()=>{
+  const g=id=>document.getElementById(id);
+  const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+  /* ----- Bài học: thêm / chọn / xoá ----- */
+  let them=[];try{them=JSON.parse(localStorage.getItem("tn:bai"))||[]}catch(e){}
+  const luu=()=>{try{localStorage.setItem("tn:bai",JSON.stringify(them))}catch(e){}};
+  let chon=0,the=0;
+  function veBai(){
+    g("tn-day").replaceChildren(...["Làm quen ESP32",...them].map((ten,i)=>{
+      const d=el("div"),on=i===chon;
+      d.style.cssText="position:relative;flex:0 0 82%;height:92px;box-sizing:border-box;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;padding:0 14px;text-align:center;font-weight:700;color:#1c2b45;background:#fffdf9;border-radius:18px;cursor:pointer;border:2px solid "+(on?"#f26a21":"#e6d8c3");
+      d.setAttribute("aria-label","Bài "+(i+1));
+      if(on){const v=el("span","✓");v.style.cssText="position:absolute;top:-10px;right:6px;width:28px;height:28px;border-radius:50%;background:#f26a21;color:#fff;display:flex;align-items:center;justify-content:center";d.append(v)}
+      if(i){const x=el("button","✕");x.type="button";x.setAttribute("aria-label","Xoá bài");x.style.cssText="position:absolute;bottom:4px;right:6px;width:28px;height:28px;margin:0;padding:0;border:0;background:none;color:#9a8f7d";
+        x.onclick=e=>{e.stopPropagation();if(!confirm("Xoá khung này?"))return;them.splice(i-1,1);if(chon>=i)chon--;luu();veBai();veNoi()};d.append(x)}
+      d.onclick=()=>{chon=i;veBai();veNoi()};
+      return d;
+    }));
+  }
+  g("tn-cong").onclick=()=>{
+    them.push("");chon=them.length;luu();veBai();veNoi();
+    g("tn-day").lastChild.scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"});
+  };
+  /* ----- Bốn thẻ nội dung ----- */
+  const MAU=["#2a5fa5","#22a184","#8e44ad","#d64534","#f0a32f","#2b3040","#8d9097"];
+  function veNoi(){
+    const n=g("tn-noidung");
+    document.querySelectorAll("#tn-tab .tn-t button").forEach((b,i)=>b.classList.toggle("on",i===the));
+    n.replaceChildren();
+    if(chon)return;
+    if(the===1)MAU.forEach(m=>{const h=el("div",null,"tn-hang"),i=el("i");i.style.background=m;h.append(i);n.append(h)});
+    else if(the===3){const l=el("div",null,"tn-ts");for(let k=0;k<8;k++){const d=el("div");d.style.height="52px";l.append(d)}n.append(l)}
+  }
+  document.querySelectorAll("#tn-tab .tn-t button").forEach(b=>b.onclick=()=>{the=+b.dataset.t;veNoi()});
+  /* ----- Tự thử: sửa code, chạy mô phỏng ----- */
+  function mayChay(p){
+  const g=id=>document.getElementById(id.replace("tn-",p));
+  const code=g("tn-code"),so=g("tn-sodong"),ra=g("tn-ra"),nut=g("tn-chay");
+  code.value="";
+  let dong=-1,lan=0;
+  const veSo=()=>{so.replaceChildren(...code.value.split("\n").map((_,i)=>{const d=el("div",i+1);if(i===dong)d.style.cssText="background:#ffe3d4;color:#f26a21;font-weight:700";return d}));so.scrollTop=code.scrollTop};
+  code.addEventListener("input",()=>{dung();veSo()});
+  code.addEventListener("scroll",()=>{so.scrollTop=code.scrollTop});
+  const in_=t=>{ra.textContent=(ra.textContent+t+"\n").split("\n").slice(-60).join("\n");ra.scrollTop=ra.scrollHeight};
+  const nghi=ms=>new Promise(r=>setTimeout(r,ms));
+  function nutChay(on){nut.textContent=on?"■":"▶";nut.style.background=on?"#d64534":"#f26a21";nut.setAttribute("aria-label",on?"Dừng":"Chạy")}
+  function dung(){lan++;dong=-1;nutChay(false);g("tn-tt").textContent="ĐÃ DỪNG";g("tn-led").textContent="";veSo()}
+  /* lấy các dòng lệnh nằm trong một hàm */
+  function than(L,ten){
+    const kq=[];let sau=0,trong=false;
+    L.forEach((d,i)=>{const c=d.replace(/\/\/(?=(?:[^"]*"[^"]*")*[^"]*$).*/,"");
+      if(!trong&&new RegExp("void\\s+"+ten+"\\s*\\(").test(c))trong=true;
+      if(!trong)return;
+      const truoc=sau;sau+=(c.match(/{/g)||[]).length-(c.match(/}/g)||[]).length;
+      if(truoc>0&&sau>0&&c.trim())kq.push([i,c]);
+      if(truoc>0&&sau<=0)trong=false});
+    return kq;
+  }
+  async function chay(){
+    const id=++lan,L=code.value.split("\n"),S=than(L,"setup"),V=than(L,"loop");
+    g("tn-serial").hidden=false;ra.textContent="";nutChay(true);g("tn-tt").textContent="ĐANG CHẠY";
+    if(!S.length&&!V.length){if(code.value.trim())in_("Không tìm thấy setup() hoặc loop().");dung();return}
+    const lenh=async([i,c])=>{
+      dong=i;veSo();let m,ms=250;
+      if(m=c.match(/Serial\.print(?:ln)?\s*\(\s*"(.*)"\s*\)/))in_(m[1]);
+      else if(m=c.match(/digitalWrite\s*\([^,]+,\s*(HIGH|LOW)/)){const on=m[1]==="HIGH";g("tn-led").textContent=on?"🔵 LED bật":"⚪ LED tắt";in_(on?"[LED bật]":"[LED tắt]")}
+      else if(m=c.match(/delay\s*\(\s*(\d+)/))ms=Math.min(+m[1],10000);
+      await nghi(ms);
+    };
+    for(const x of S){if(id!==lan)return;await lenh(x)}
+    while(id===lan&&V.length)for(const x of V){if(id!==lan)return;await lenh(x)}
+    if(id===lan)dung();
+  }
+  nut.onclick=()=>{if(nut.textContent==="■")dung();else chay()};
+  g("tn-dong").onclick=()=>{dung();g("tn-serial").hidden=true};
+  g("tn-chep").onclick=()=>{const b=g("tn-chep"),xong=t=>{b.textContent=t;setTimeout(()=>b.textContent="⧉",1500)};
+    try{navigator.clipboard.writeText(code.value).then(()=>xong("✓"),()=>xong("!"))}catch(e){xong("!")}};
+  addEventListener("hashchange",()=>{if(location.hash!=="#thinghiem"&&nut.textContent==="■")dung()});
+  veSo();
+  return ()=>{if(nut.textContent==="■")dung()};
+  }
+  const dungPT=mayChay("tn-");
+  /* Chuyển giữa hai giao diện Phân tích / Thực hành */
+  const doi=th=>{g("tn-pt").hidden=th;g("tn-th").hidden=!th;
+    [["tn-bpt",!th],["tn-bth",th]].forEach(([i,on])=>{g(i).style.borderColor=on?"#f26a21":"#e6d8c3";g(i).setAttribute("aria-pressed",on)});
+    if(th)dungPT()};
+  g("tn-bpt").onclick=()=>doi(false);g("tn-bth").onclick=()=>doi(true);
+  veBai();veNoi();
+})();
+</script>
+
 <section id="p-caocap" hidden>
   <div class="card hth">
     <a href="#caidat" class="hth-back">← Cài đặt</a>
@@ -5827,7 +6115,7 @@ window.isAdm=()=>{try{return !!LS.get('akam:adm','')}catch(e){return false}};
 
 /* ---------- Điều hướng ---------- */
 const PREMP=["caocap","anh2d","pixel","do3d","video","dichuyen","nhanvat"];
-const PAGES=["sanh","bao","trang","thoitrang","nhac","game","ai","caidat","gopy","baomat","caocap","anh2d","pixel","do3d","video","dichuyen","nhanvat","beat","sotay","sach"];
+const PAGES=["sanh","bao","trang","thoitrang","nhac","game","ai","caidat","gopy","baomat","caocap","anh2d","pixel","do3d","video","dichuyen","nhanvat","beat","sotay","sach","congnghe","thinghiem"];
 function route(){
   const h=location.hash.slice(1);let p=PAGES.includes(h)?h:"sanh";if(false)p="caidat";
   /* Cao cấp chỉ mở được sau khi nhập đúng mã trong Quản lý */
@@ -6622,7 +6910,7 @@ const KHO=(()=>{
     nhac:()=>[['❤️ Yêu thích',()=>KHO.draw(),'kho']],
     game:()=>[],
     ai:()=>[],
-    caidat:()=>(window.__admOn?[['💎 Cao cấp',()=>{},'caocap']]:[]).concat([['🎛️ Gia sư FL Studio',()=>{},'beat'],['📓 Sổ tay viết nhạc',()=>{},'sotay'],['📖 Sách',()=>{},'sach']])
+    caidat:()=>(window.__admOn?[['💎 Cao cấp',()=>{},'caocap']]:[]).concat([['🔬 Công nghệ',()=>{},'congnghe'],['🧪 Thí nghiệm',()=>{},'thinghiem'],['🎛️ Gia sư FL Studio',()=>{},'beat'],['📓 Sổ tay viết nhạc',()=>{},'sotay'],['📖 Sách',()=>{},'sach']])
   };
   document.querySelectorAll('#drawer .ms').forEach(g=>{
     const k=g.dataset.m,btn=g.querySelector('.dar'),body=g.querySelector('.msb'),box=g.querySelector('.msi');if(!btn)return;
@@ -8164,10 +8452,10 @@ const tiles=[...document.querySelectorAll(".bbg>.bb[data-genre]")];
 let cache=null,cacheAt=0;
 const mk=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
 async function getAll(){
-  if(cache&&Date.now()-cacheAt<18e5)return cache;
-  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);
+  if(cache&&Date.now()-cacheAt<6e5)return cache;
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
   try{
-    const r=await fetch(CHARTS_API+"?genre=all",{signal:ctl.signal});
+    const r=await fetch(CHARTS_API+"?genre=all&t="+Date.now(),{signal:ctl.signal,cache:"no-store"});
     if(!r.ok)throw new Error("HTTP "+r.status);
     const d=await r.json();
     if(!d.ok||!d.charts)throw new Error(d.error||"Dữ liệu không hợp lệ");
@@ -8256,13 +8544,40 @@ function newsExtra(box,a){
   });
 }
 const clip=h=>{const t=(new DOMParser().parseFromString(String(h||""),"text/html").body.textContent||"").trim();return t.length>220?t.slice(0,220).replace(/\s+\S*$/,"")+"…":t};
+/* ----- Pop/V-pop: Worker lỗi hoặc dữ liệu quá cũ thì lấy thẳng BXH iTunes (tự đổi theo Apple) ----- */
+function chartAge(u){
+  const m=String(u||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  const d=m?new Date(+m[3],m[2]-1,+m[1]):new Date(String(u||"").replace(/^Week of /i,""));
+  return (Date.now()-d.getTime())/864e5;/* không đọc được ngày -> NaN, coi như còn mới */
+}
+const VI=/[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;
+async function itunes(g){
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),10000);
+  try{
+    const r=await fetch("https://itunes.apple.com/"+CC[g]+"/rss/topsongs/limit="+(g==="vpop"?100:10)+"/json",{signal:ctl.signal,cache:"no-store"});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    let list=((await r.json()).feed.entry||[]).map(e=>({title:e["im:name"].label,artist:e["im:artist"].label,image:(e["im:image"]||[]).slice(-1)[0]?.label}));
+    if(g==="vpop")list=list.filter(k=>VI.test(k.title+" "+k.artist));
+    if(!list.length)throw new Error("rỗng");
+    return{title:g==="vpop"?"iTunes Việt Nam (bài Việt)":"iTunes Mỹ",updated:"lấy lúc "+new Date().toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}),tracks:list.slice(0,3).map((k,i)=>({...k,rank:i+1}))};
+  }finally{clearTimeout(tm)}
+}
 async function fillTiles(){
-  let all=FALLBACK_CHARTS;
-  if(CHARTS_API){try{all=await getAll()}catch(e){}}
+  let all=FALLBACK_CHARTS,err="";
+  if(CHARTS_API){try{all=await getAll()}catch(e){err=e.name==="AbortError"?"quá thời gian":e.message}}
   const v=all.vpop;
   if(!v||v.pending||!(v.tracks||[]).length)all={...all,vpop:FALLBACK_CHARTS.vpop};
+  await Promise.all(["pop","vpop"].map(async g=>{
+    const c=all[g];
+    if(!c||c===FALLBACK_CHARTS[g]||c.pending||!(c.tracks||[]).length||chartAge(c.updated)>14){
+      try{const n=await itunes(g);all={...all,[g]:n}}catch(e){}
+    }
+  }));
   tiles.forEach(t=>{
     const g=t.dataset.genre,c=all[g]||FALLBACK_CHARTS[g];
+    /* dòng ghi chú: nguồn + ngày thật, báo rõ khi đang dùng dữ liệu dự phòng */
+    const sub=t.querySelector(":scope>span");
+    if(sub)sub.textContent=(c===FALLBACK_CHARTS[g]?"⚠ Dữ liệu cũ"+(err?" (lỗi: "+err+")":" (Worker không trả bảng này)")+" · ":"")+(c.title||"")+(c.updated?" · "+c.updated:"");
     let ol=t.querySelector(".top3");if(!ol){ol=mk("ol","","top3");t.appendChild(ol)}
     ol.replaceChildren();
     if(c.pending){const li=mk("li");li.appendChild(mk("span","Đang cập nhật","a"));ol.appendChild(li)}
@@ -8275,8 +8590,8 @@ async function fillTiles(){
 }
 fillTiles();
 /* tự cập nhật bảng xếp hạng mỗi 30 phút khi đang mở trang */
-setInterval(()=>{if(document.visibilityState==='visible')fillTiles()},18e5+5e3);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&typeof cacheAt!=='undefined'&&Date.now()-cacheAt>18e5)fillTiles()});
+setInterval(()=>{if(document.visibilityState==='visible')fillTiles()},6e5+5e3);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&typeof cacheAt!=='undefined'&&Date.now()-cacheAt>6e5)fillTiles()});
 
 /* ----- Sảnh: bấm khung → chuyển sang giao diện tương ứng ----- */
 (()=>{
