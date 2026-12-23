@@ -6306,7 +6306,8 @@ addEventListener("unhandledrejection",e=>rp((e.reason&&e.reason.message)||e.reas
 window.isAdm=()=>{try{return !!LS.get('akam:adm','')}catch(e){return false}};
 
 /* ---------- Điều hướng ---------- */
-const PREMP=["caocap","anh2d","pixel","do3d","video","dichuyen","nhanvat"];
+const PREMP=["caocap","anh2d","pixel","do3d","video","dichuyen","nhanvat","beat","sotay","sach","congnghe","thinghiem"];
+
 const PAGES=["sanh","bao","trang","thoitrang","nhac","game","ai","caidat","gopy","baomat","caocap","anh2d","pixel","do3d","video","dichuyen","nhanvat","beat","sotay","sach","congnghe","thinghiem"];
 function route(){
   const h=location.hash.slice(1);let p=PAGES.includes(h)?h:"sanh";if(false)p="caidat";
@@ -7102,7 +7103,7 @@ const KHO=(()=>{
     nhac:()=>[['❤️ Yêu thích',()=>KHO.draw(),'kho']],
     game:()=>[],
     ai:()=>[],
-    caidat:()=>(window.__admOn?[['💎 Cao cấp',()=>{},'caocap']]:[]).concat([['🔬 Công nghệ',()=>{},'congnghe'],['🧪 Thí nghiệm',()=>{},'thinghiem'],['🎛️ Gia sư FL Studio',()=>{},'beat'],['📓 Sổ tay viết nhạc',()=>{},'sotay'],['📖 Sách',()=>{},'sach']])
+    caidat:()=>window.__admOn?[['💎 Cao cấp',()=>{},'caocap'],['🔬 Công nghệ',()=>{},'congnghe'],['🧪 Thí nghiệm',()=>{},'thinghiem'],['🎛️ Gia sư FL Studio',()=>{},'beat'],['📓 Sổ tay viết nhạc',()=>{},'sotay'],['📖 Sách',()=>{},'sach']]:[]
   };
   document.querySelectorAll('#drawer .ms').forEach(g=>{
     const k=g.dataset.m,btn=g.querySelector('.dar'),body=g.querySelector('.msb'),box=g.querySelector('.msi');if(!btn)return;
@@ -7682,7 +7683,7 @@ const KHO=(()=>{
     $('admlock').hidden=ADM;$('admin-yes').hidden=!ADM;$('hthbox').hidden=!ADM;$('qlbody').hidden=!ADM;$('admhint').hidden=ADM;
     const g=document.querySelector('#drawer .ms[data-m="caidat"].open .dar');if(g)g.click();
     chk();
-    if(!ADM&&/^#(caocap|anh2d|pixel|do3d|video|dichuyen|nhanvat)$/.test(location.hash))location.hash='#caidat';
+    if(!ADM&&/^#(caocap|anh2d|pixel|do3d|video|dichuyen|nhanvat|beat|sotay|sach|congnghe|thinghiem)$/.test(location.hash))location.hash='#caidat';
   };
   addEventListener('hashchange',chk);
   async function sync(){
