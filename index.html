@@ -6677,10 +6677,10 @@ $("fsend").onclick=async()=>{
     show_3d:async i=>show3d(i.shape,i.explode),
     camera:async i=>{if(!i.on){camStop();return "Đã tắt camera."}if(!stream)await camStart();if(!stream)throw new Error("Chưa mở được camera, hãy cho phép quyền camera.");return "Đã mở camera."},
     play_music:async i=>{const q=String(i.query||"").trim();
-      if(!q&&Q.length){after=()=>{location.hash="#nhac";if(!playing)play(cur<0?0:cur)};return "Mở nhạc cho bạn đây."}
+      if(!q&&Q.length){after=()=>{if(!playing)play(cur<0?0:cur)};return "Mở nhạc cho bạn đây."}
       let items;try{items=await ytSearch(q||"nhạc trẻ hay nhất")}catch(e){throw new Error(yerr(e))}
       if(!items.length)throw new Error("Mình không tìm thấy bài đó.");
-      after=()=>{location.hash="#nhac";addYT(items[0],true)};return "Mở "+items[0].title+" cho bạn đây."},
+      after=()=>{addYT(items[0],true)};return "Mở "+items[0].title+" cho bạn đây."},
     stop_music:async()=>{if(!playing)return "Đang không phát nhạc.";$("pp").onclick();return "Đã dừng nhạc."},
     list_memory:async()=>mem().map(m=>(m.kind==="face"?"Người: ":"Vật: ")+m.name).join("\n")||"(chưa ghi nhớ gì)"};
   /* Công cụ quản lý web: chỉ chạy khi đã mở khóa admin */
@@ -6691,6 +6691,25 @@ $("fsend").onclick=async()=>{
     web_fix:["Admin: chạy tự sửa lỗi và đọc kết quả.",async()=>{adm();document.getElementById("afrun").click();await new Promise(r=>setTimeout(r,4000));return txt("afout")||txt("afmsg")||"Đã bấm chạy, chưa có kết quả."}]
   };
   for(const [name,[description,fn,props]] of Object.entries(AT)){TOOLS.push({name,description,input_schema:{type:"object",properties:props||{},required:props?Object.keys(props):[]}});IMPL[name]=fn}
+  /* AI điều khiển mọi nút của phần Nhạc mà không chuyển trang */
+  const DK=["pause","resume","next","prev","forward","back","shuffle","repeat","favorite","karaoke","play_favorites","list_queue","remove_current","add"];
+  TOOLS.push({name:"music_control",description:"Điều khiển trình phát nhạc. value: số giây khi forward/back, tên bài khi add.",input_schema:{type:"object",properties:{action:{type:"string",enum:DK},value:{type:"string"}},required:["action"]}});
+  IMPL.music_control=async i=>{
+    const a=i.action,v=String(i.value||"").trim(),bam=id=>document.getElementById(id).click();
+    if(a==="pause"){if(playing)bam("pp");return "Đã tạm dừng."}
+    if(a==="resume"){if(!playing)after=()=>bam("pp");return "Phát tiếp đây."}
+    if(a==="next"||a==="prev"){if(!Q.length)return "Danh sách đang trống.";after=()=>a==="next"?next(false):prev();return a==="next"?"Chuyển bài sau.":"Quay lại bài trước."}
+    if(a==="forward"||a==="back"){if(!el)return "Đang không phát bài nào.";const d=(a==="back"?-1:1)*(parseInt(v,10)||10),c=Math.max(0,+document.getElementById("seek").value+d);if(el.pause)el.currentTime=c;else yt("seekTo",[c,true]);return "Đã tua "+Math.abs(d)+" giây."}
+    if(a==="shuffle"){bam("shuf");return shuf?"Đã bật trộn bài.":"Đã tắt trộn bài."}
+    if(a==="repeat"){bam("rep");return ["Đã tắt lặp.","Lặp cả danh sách.","Lặp một bài."][rep]}
+    if(a==="favorite"){if(cur<0)return "Chưa có bài nào để thích.";bam("favb");return "Đã đổi trạng thái yêu thích."}
+    if(a==="karaoke"){bam("kar");return "Đã bấm Karaoke. Muốn xem lời, bạn mở phần Nhạc."}
+    if(a==="play_favorites"){const f=LS.get("akam:fav",[]).map(x=>{const t=parse(x.open||x.src||"");if(t&&x.title)t.title=t.label=x.title;return t}).filter(Boolean);if(!f.length)return "Chưa có bài yêu thích.";const n=Q.length;Q.push(...f);saveQ();drawQ();after=()=>play(n);return "Phát "+f.length+" bài yêu thích."}
+    if(a==="list_queue")return Q.length?Q.slice(0,10).map((t,k)=>(k+1)+". "+t.label).join("; "):"Danh sách đang trống.";
+    if(a==="remove_current"){if(cur<0)return "Chưa có bài nào đang chọn.";Q.splice(cur,1);cur=-1;stop();saveQ();drawQ();return "Đã xóa bài này khỏi danh sách."}
+    if(a==="add"){const r=await ytSearch(v);if(!r.length)return "Không tìm thấy bài đó.";addYT(r[0],false);return "Đã thêm "+r[0].title+"."}
+    return "Mình chưa hỗ trợ lệnh này."
+  };
   const SYS="Bạn là Young man, trợ lý giọng nói chạy trong trình duyệt của người dùng. Trả lời bằng tiếng Việt, ngắn gọn (1-3 câu), tự nhiên để đọc thành tiếng, không dùng markdown. Bạn có công cụ thật: kho file lưu trên thiết bị, tính toán, tìm kiếm web (khi chủ cho phép), tải trang https, quét camera để nhận diện khuôn mặt và đồ vật đã ghi nhớ, xem giờ, tạo liên kết bản đồ và hẹn việc mỗi ngày. Khi được nhờ làm việc, hãy gọi công cụ rồi báo kết quả thật, không bịa kết quả. Thiếu thông tin quan trọng thì hỏi lại một câu ngắn.";
   async function claude(messages){
     const k=LS.get("akam:ak","");if(!k)throw new Error("Chưa có khóa Anthropic. Vào Cài đặt, mục Quản lý, thẻ Cài đặt Young man để dán khóa.");
@@ -6706,6 +6725,8 @@ $("fsend").onclick=async()=>{
     /* trò chuyện cơ bản, không cần khóa */
     const say1=r=>({reply:r,steps:steps}),any=a=>a[Math.floor(Math.random()*a.length)];
     const M=L.replace(/[.?!,]+$/,"").replace(/\s+(đi|nhé|nha|lên|giúp (mình|tôi))$/,"");
+    const NL=[["next",/(bài (tiếp|sau|kế)|chuyển bài|qua bài|next)/],["prev",/(bài trước|quay lại bài)/],["play_favorites",/(phát|mở|bật|nghe).*yêu thích/],["favorite",/(thả tim|thích bài này|thêm.*vào yêu thích)/],["pause",/^tạm dừng/],["resume",/(phát tiếp|nghe tiếp|tiếp tục (phát|nhạc))/],["forward",/tua (tới|nhanh)/],["back",/tua (lại|lùi)/],["shuffle",/(trộn bài|phát ngẫu nhiên)/],["repeat",/(lặp lại|lặp bài|lặp danh sách|(bật|tắt) lặp)/],["karaoke",/karaoke/],["list_queue",/danh sách (phát|nhạc)/],["remove_current",/xóa bài (này|đang)/]].find(x=>x[1].test(M));
+    if(NL){const x=await use("music_control",{action:NL[0],value:(M.match(/\d+/)||[""])[0]});return{reply:x.o,steps:steps}}
     if(/^(hãy )?(tắt|dừng|ngừng) (nhạc|music|bài hát)|^stop( music)?$/.test(M)){const x=await use("stop_music",{});return{reply:x.o,steps:steps}}
     /* yêu cầu nghe nhạc nói kiểu tự nhiên: phát luôn, không để AI trò chuyện trả lời suông */
     const bai=!/(file|tin tức|truyện|thơ|camera|tắt|dừng)/.test(M)&&(M.match(/(?:mở|bật|phát|tìm|nghe) (?:(?:giúp|cho) )?(?:(?:tôi|mình|anh|em) )?(?:nghe )?(?:bài hát|bài|nhạc) (.+?)(?: cho (?:tôi|mình|anh|em) nghe)?$/)||M.match(/^(.+?) cho (?:tôi|mình|anh|em) nghe$/));
@@ -6734,7 +6755,7 @@ $("fsend").onclick=async()=>{
       const x=await use("play_music",{query:q});return{reply:x.o.replace("Lỗi: ",""),steps:steps}}
     return{unknown:true,reply:"",steps:steps}}
   async function freeAI(text){
-    const messages=[{role:"system",content:"Bạn là Young man, một người bạn đang trò chuyện bằng giọng nói. Nói tiếng Việt tự nhiên như người thật: thân mật, ấm áp, câu ngắn, dùng từ đời thường (ừ, nè, nhé) vừa phải. Xưng mình, gọi bạn. Thường trả lời 1-3 câu, khi được hỏi kỹ thì nói thêm. Nhớ mạch câu chuyện, thỉnh thoảng hỏi lại một câu cho tự nhiên. Không dùng markdown, biểu tượng hay danh sách. Nếu được hỏi thì nói thật mình là trợ lý AI, không phải người. Không chắc thì nói không chắc. Nếu người dùng buồn, hãy lắng nghe và khuyên chia sẻ với người họ tin cậy; nếu họ đang gặp nguy hiểm, bảo họ gọi 115 ngay. Bạn mở được nhạc trên web: khi người dùng muốn nghe nhạc, chỉ trả lời đúng một dòng dạng PHAT: tên bài hoặc ca sĩ (để trống sau dấu hai chấm nếu họ không nói bài nào), không thêm chữ khác. Ngoài nhạc ra, bạn không điều khiển được gì trên web, đừng giả vờ đang làm. Trên web này người dùng có thể nói: mở camera, quét, chiếu 3D trái tim, mấy giờ rồi, hẹn nhắc. Bây giờ là "+new Date().toLocaleString("vi-VN")+"."}].concat(hist.slice(-16),[{role:"user",content:text}]);
+    const messages=[{role:"system",content:"Bạn là Young man, một người bạn đang trò chuyện bằng giọng nói. Nói tiếng Việt tự nhiên như người thật: thân mật, ấm áp, câu ngắn, dùng từ đời thường (ừ, nè, nhé) vừa phải. Xưng mình, gọi bạn. Thường trả lời 1-3 câu, khi được hỏi kỹ thì nói thêm. Nhớ mạch câu chuyện, thỉnh thoảng hỏi lại một câu cho tự nhiên. Không dùng markdown, biểu tượng hay danh sách. Nếu được hỏi thì nói thật mình là trợ lý AI, không phải người. Không chắc thì nói không chắc. Nếu người dùng buồn, hãy lắng nghe và khuyên chia sẻ với người họ tin cậy; nếu họ đang gặp nguy hiểm, bảo họ gọi 115 ngay. Bạn mở được nhạc trên web: khi người dùng muốn nghe nhạc, chỉ trả lời đúng một dòng dạng PHAT: tên bài hoặc ca sĩ (để trống sau dấu hai chấm nếu họ không nói bài nào), không thêm chữ khác. Để điều khiển nhạc đang phát, chỉ trả lời một dòng LENH: rồi một trong các từ pause, resume, next, prev, forward, back, shuffle, repeat, favorite, karaoke, play_favorites, list_queue, remove_current, add, sau đó là số giây hoặc tên bài nếu cần. Ngoài nhạc ra, bạn không điều khiển được gì trên web, đừng giả vờ đang làm. Trên web này người dùng có thể nói: mở camera, quét, chiếu 3D trái tim, mấy giờ rồi, hẹn nhắc. Bây giờ là "+new Date().toLocaleString("vi-VN")+"."}].concat(hist.slice(-16),[{role:"user",content:text}]);
     for(let n=0;n<2;n++){
       const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
       try{const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai-fast",messages:messages}),signal:c.signal});
@@ -6748,6 +6769,8 @@ $("fsend").onclick=async()=>{
       const j=await localAgent(text,image);if(!j.unknown)return j;
       const a=await freeAI(text),nhac=a&&a.match(/PHAT:[ \t]*([^\n]*)/);
       if(nhac){let o;try{o=await IMPL.play_music({query:nhac[1].trim()})}catch(e){o=e.message}return{reply:o,steps:[]}}
+      const lenh=a&&a.match(/LENH:[ \t]*([a-z_]+)[ \t]*([^\n]*)/);
+      if(lenh){let o;try{o=await IMPL.music_control({action:lenh[1],value:lenh[2]})}catch(e){o=e.message}return{reply:o,steps:[]}}
       if(a)return{reply:a,steps:[]};
       try{const w=await IMPL.web_lookup({query:text});if(!w.startsWith("Không tìm thấy"))return{reply:"AI miễn phí đang bận. Theo Wikipedia, "+w.slice(0,300),steps:[]}}catch(e){}
       return{reply:"Mình chưa lấy được câu trả lời, AI miễn phí có thể đang bận. Bạn hỏi lại sau ít giây nhé.",steps:[]}}
