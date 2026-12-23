@@ -6816,8 +6816,8 @@ $("fsend").onclick=async()=>{
     if(rec||starting)return;starting=true;
     if(manual&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){const ok=await micOK();if(ok!==true){setAuto(false);starting=false;$("jvsaid").textContent=micMsg(ok);return}}
     starting=false;if(!auto)return;
-    const r=new SRc();rec=r;r.lang="vi-VN";r.interimResults=true;r.continuous=true;let cho=0,giu="",xong=false;/* im lặng 5 giây sau câu nói thì thực hiện */$("jvmic").classList.add("live");$("jvmic").textContent="⏹ Đang nghe";jorb(awake()?"listen":"",awake()?"Đang nghe":idleText());let fin="";
-    r.onresult=e=>{let t="";for(const x of e.results){const c=x[0].transcript;t=t&&c.startsWith(t.trim())?c:t+c;if(x.isFinal)fin=(giu+" "+t).trim()}t=(giu+" "+t).trim();clearTimeout(cho);cho=setTimeout(()=>{xong=true;r.stop()},5000);if(awake()||WAKE.test(t))$("jvsaid").textContent="“"+t+"”"};
+    const r=new SRc();rec=r;r.lang="vi-VN";r.interimResults=true;r.continuous=true;let cho=0,giu="",xong=false;/* im lặng 1 giây sau câu nói thì thực hiện */$("jvmic").classList.add("live");$("jvmic").textContent="⏹ Đang nghe";jorb(awake()?"listen":"",awake()?"Đang nghe":idleText());let fin="";
+    r.onresult=e=>{let t="";for(const x of e.results){const c=x[0].transcript;t=t&&c.startsWith(t.trim())?c:t+c;if(x.isFinal)fin=(giu+" "+t).trim()}t=(giu+" "+t).trim();clearTimeout(cho);cho=setTimeout(()=>{xong=true;r.stop()},1000);if(awake()||WAKE.test(t))$("jvsaid").textContent="“"+t+"”"};
     r.onerror=e=>{if(e.error==="no-speech"||e.error==="aborted")return;setAuto(false);$("jvsaid").textContent=micMsg(e.error)};
     r.onend=()=>{if(fin&&!xong&&auto&&!speaking&&!busy&&onJv()){giu=fin;try{r.start();return}catch(e){}}/* máy tự tắt micro sớm thì bật lại */clearTimeout(cho);rec=null;$("jvmic").classList.remove("live");$("jvmic").textContent="🎤 Nói";if(!busy)jorb("",idleText());if(fin&&!speaking&&auto)heard(fin)};
     try{r.start()}catch(e){rec=null;$("jvmic").classList.remove("live");$("jvmic").textContent="🎤 Nói"}}
