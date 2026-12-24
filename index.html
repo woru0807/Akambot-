@@ -1812,6 +1812,13 @@ async function goiAI(msgs,signal){
   const goi=async()=>k?await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal,headers:{"x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true","content-type":"application/json"},body:JSON.stringify({model:"claude-sonnet-5-6",max_tokens:12000,system:HD,messages:msgs})})
    :await fetch("https://text.pollinations.ai/openai",{method:"POST",signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai-fast",messages:[{role:"system",content:HD}].concat(msgs)})});
   let r=await goi();
+  /* Bản miễn phí của Pollinations: 402 = gọi quá dày (cách nhau ít nhất 30 giây), chờ rồi gửi lại */
+  for(let n=1;!k&&n<=3&&r.status===402&&!(signal&&signal.aborted);n++){
+    const s=Math.min(60,+r.headers.get("retry-after")||31);
+    say("Máy chủ AI miễn phí đang bận, tự gửi lại sau "+s+" giây… (lần "+n+"/3)");
+    await new Promise(ok=>setTimeout(ok,s*1000));if(signal&&signal.aborted)break;r=await goi()}
+  if(signal&&signal.aborted)throw new DOMException("","AbortError");
+  if(!k&&r.status===402)throw new Error("máy chủ miễn phí hết lượt, đợi vài phút");
   for(let n=1;n<=3&&[429,502,503,529].includes(r.status);n++){await new Promise(ok=>setTimeout(ok,n*4000));if(signal&&signal.aborted)break;r=await goi()}
   if(!r.ok)throw new Error("lỗi "+r.status);
   const j=await r.json();
@@ -1831,7 +1838,7 @@ function chay(js){
 }
 let daSua=false;
 async function veAI(mo,sua,loi){
-  const id=++lan,ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),120000);
+  const id=++lan,ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),240000);
   if(!loi){daSua=false;if(!sua)ten=mo}
   say(loi?"Đang tự sửa lỗi…":"AI đang vẽ "+mo+"… (có thể mất đến 1 phút)");
   const msgs=[{role:"user",content:ten}];
