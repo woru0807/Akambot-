@@ -1771,6 +1771,142 @@ nav.top .who.user-profile:active{transform:scale(.94)}
     <div id="jvstage" hidden><video id="jvvid" playsinline muted hidden></video><canvas id="jv3d" hidden aria-label="Hình 3D, kéo để xoay"></canvas></div>
     <div class="row" id="jv3dbar" hidden><input id="jv3dsize" type="range" min="0.5" max="1.6" step="0.05" value="1" aria-label="Cỡ hình 3D"><input id="jv3dex" type="range" min="0" max="1" step="0.02" value="0" aria-label="Tách linh kiện"><button class="ghost" id="jv3dhand">✋ Cử chỉ</button><button class="ghost" id="jv3doff">✕ Tắt 3D</button></div>
     <div class="jvlist" id="jvfound"></div>
+    <style>
+#tn-k3{background:linear-gradient(rgba(70,140,255,.07) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(70,140,255,.07) 1px,transparent 1px) 0 0/28px 28px,radial-gradient(ellipse at 50% 34%,#0b2147 0,#050a16 64%)!important;border:1px solid #1b4f9c!important;border-radius:30px!important;color:#bfe0ff!important}
+#tn-k3 canvas{background:transparent}
+#k3c{border:1px solid #1b4f9c;border-radius:14px;box-sizing:border-box}
+#tn-k3 div:has(>#k3c){background:transparent!important;box-shadow:none!important}
+#k3i{background:#050d1f!important;border:1px solid #1b4f9c!important;color:#bfe0ff!important}
+#k3f button{background:#1f6bff!important}
+#k3a{color:#38e6ff!important}
+</style>
+<div id="tn-k3" style="box-sizing:border-box;border:2px solid #e6d8c3;border-radius:18px;background:#fffdf9;color:#1c2b45;margin-top:14px;padding:10px">
+<b style="display:block;padding-left:6px;margin-bottom:8px">KHUNG 3D VÀ BẢN ĐỒ</b>
+<div style="perspective:900px"><div style="position:relative;height:300px;border-radius:14px;overflow:hidden;background:#101a30;transform:rotateX(5deg);box-shadow:0 14px 0 #c9b79a,0 22px 24px #0005">
+<canvas id="k3c" style="width:100%;height:100%;touch-action:none;display:block" aria-label="Khung vẽ 3D"></canvas>
+<iframe id="k3m" title="Google Maps" hidden allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div></div>
+<form id="k3f" style="display:flex;gap:8px;margin:28px 0 8px"><input id="k3i" autocomplete="off" aria-label="Lệnh vẽ hoặc bản đồ" placeholder="Gõ bất cứ thứ gì: con rồng, mô phỏng núi lửa…" style="flex:1;min-width:0;margin:0;padding:10px;border:2px solid #e6d8c3;border-radius:12px;background:#fffdf9;color:#1c2b45;font-size:16px"><button style="width:auto;margin:0;padding:0 16px;border:0;border-radius:12px;background:#f26a21;color:#fff;font-weight:700">Làm</button></form>
+<div id="k3s" role="status" style="font-size:14px"></div>
+<a id="k3a" target="_blank" rel="noopener noreferrer" hidden style="display:inline-block;margin-top:6px;font-weight:700;color:#c2500f">Mở trong Google Maps</a>
+
+</div>
+<script>
+(()=>{
+const g=id=>document.getElementById(id),c=g("k3c"),x=c.getContext("2d"),m=g("k3m"),a=g("k3a"),say=t=>g("k3s").textContent=t;
+let P=[],net=[],hinh="",chu="",ry=.6,rx=-.35,pen=false,last=null,t=0;
+const gon=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").trim().replace(/\s+/g," ");
+const line=(p,q,col)=>P.push([p,q,col]);
+const path=(pts,col)=>pts.slice(1).forEach((p,i)=>line(pts[i],p,col));
+const seq=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n*Math.PI*2,i/n));
+const ring=(r,y,col,cx=0,cz=0)=>path(seq(32,u=>[cx+r*Math.cos(u),y,cz+r*Math.sin(u)]),col);
+function box(w,h,d,y,col){const v=[];for(const i of[-w,w])for(const j of[y,y+h])for(const k of[-d,d])v.push([i,j,k]);
+ [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]].forEach(([i,j])=>line(v[i],v[j],col))}
+let lan=0;
+/* AI viết chương trình canvas cho bất cứ thứ gì, chạy trong khung cách ly (không đọc được dữ liệu web, không ra mạng) */
+let sim=null,code="",ten="";
+const HD='Bạn viết JavaScript để vẽ hoặc mô phỏng điều người dùng mô tả lên canvas 2D. Đã có sẵn biến c (canvas), x (context 2D), W và H (kích thước hiện tại, đọc lại mỗi khung hình). Chỉ trả về mã JavaScript, không giải thích. Vẽ đẹp, chi tiết, tô màu, có nền. Dùng requestAnimationFrame cho chuyển động; mô phỏng phải đúng quy luật (trọng lực, va chạm, quỹ đạo...) và có chữ chú thích ngắn tiếng Việt. Muốn 3D thì tự chiếu phối cảnh. Cho chạm hoặc kéo để tương tác bằng sự kiện pointer. Không dùng thư viện, mạng, ảnh ngoài hay alert. Tối đa khoảng 200 dòng.';
+async function goiAI(msgs,signal){
+  let k="";try{k=JSON.parse(localStorage.getItem("akam:ak"))||""}catch(e){k=localStorage.getItem("akam:ak")||""}
+  const r=k?await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal,headers:{"x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true","content-type":"application/json"},body:JSON.stringify({model:"claude-sonnet-5-6",max_tokens:12000,system:HD,messages:msgs})})
+   :await fetch("https://text.pollinations.ai/openai",{method:"POST",signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai-fast",messages:[{role:"system",content:HD}].concat(msgs)})});
+  if(!r.ok)throw new Error("lỗi "+r.status);
+  const j=await r.json();
+  if(j.stop_reason==="max_tokens")throw new Error("hình quá phức tạp, hãy mô tả gọn hơn");
+  let t=k?j.content.filter(b=>b.type==="text").map(b=>b.text).join(""):j.choices[0].message.content;
+  const f=t.match(/```(?:\w+)?\s*\n([\s\S]*?)```/);if(f)t=f[1];
+  if(!/getContext|x\./.test(t))throw new Error("AI không trả về hình");
+  return t.trim();
+}
+function tat(){if(!sim)return;sim.remove();sim=null;const p=c.parentNode;p.style.height="300px";p.style.transform="rotateX(5deg)"}
+function chay(js){
+  tat();const p=c.parentNode;p.style.height="420px";p.style.transform="none";
+  sim=document.createElement("iframe");sim.setAttribute("sandbox","allow-scripts");sim.title="Mô phỏng: "+ten;
+  sim.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0;background:#101a30";
+  sim.srcdoc='<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\';script-src \'unsafe-inline\'"><style>html,body{margin:0;height:100%;overflow:hidden;background:#101a30}canvas{display:block;width:100%;height:100%;touch-action:none}</style><canvas></canvas><script>const c=document.querySelector("canvas"),x=c.getContext("2d");let W,H;const fit=()=>{W=c.width=innerWidth||300;H=c.height=innerHeight||300};fit();addEventListener("resize",fit);onerror=m=>parent.postMessage({vsLoi:String(m)},"*");<\/script><script>{\n'+js.replace(/<\/script/gi,"<\\/script")+'\n}<\/script>';
+  p.appendChild(sim);
+}
+let daSua=false;
+async function veAI(mo,sua,loi){
+  const id=++lan,ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),120000);
+  if(!loi){daSua=false;if(!sua)ten=mo}
+  say(loi?"Đang tự sửa lỗi…":"AI đang vẽ "+mo+"… (có thể mất đến 1 phút)");
+  const msgs=[{role:"user",content:ten}];
+  if((sua||loi)&&code)msgs.push({role:"assistant",content:code},{role:"user",content:(loi?"Mã bị lỗi: "+loi+". Sửa lỗi":"Sửa theo yêu cầu: "+mo)+". Trả về toàn bộ mã mới."});
+  try{const js=await goiAI(msgs,ctl.signal);if(id!==lan)return;
+    code=js;m.hidden=true;a.hidden=true;chay(js);say("Đã vẽ: "+ten+". Gõ “sửa …” để chỉnh.")}
+  catch(e){if(id===lan)say("AI chưa vẽ được ("+(e.name==="AbortError"?"quá lâu":e.message)+"). Thử gửi lại.")}
+  finally{clearTimeout(to)}
+}
+addEventListener("message",e=>{if(!sim||e.source!==sim.contentWindow||!e.data||!e.data.vsLoi)return;
+  if(daSua){say("Hình bị lỗi. Thử mô tả đơn giản hơn.");return}daSua=true;veAI(ten,false,String(e.data.vsLoi).slice(0,300))});
+window.vsVe=t=>{g("k3i").value="";if(!run(t)){lan++;veAI(t)}g("tn-k3").scrollIntoView({behavior:"smooth",block:"nearest"})};
+const H={
+ "nha":()=>{box(60,70,45,-60,"#ffd27a");for(const z of[-45,45])path([[-60,10,z],[0,65,z],[60,10,z]],"#ff6b5b");line([0,65,-45],[0,65,45],"#ff6b5b");path([[-15,-60,46],[-15,-15,46],[15,-15,46],[15,-60,46]],"#8fd3ff")},
+ "cay":()=>{box(9,60,9,-80,"#b98555");for(let i=0;i<7;i++)ring(65-i*9,-25+i*16,"#5fd38d")},
+ "cau":()=>{for(let i=-4;i<=4;i++)ring(80*Math.cos(i*.35),80*Math.sin(i*.35),"#8fd3ff");for(let k=0;k<6;k++)path(seq(32,u=>[80*Math.cos(u)*Math.cos(k*.52),80*Math.sin(u),80*Math.cos(u)*Math.sin(k*.52)]),"#8fd3ff")},
+ "hop":()=>box(65,130,65,-65,"#ffe94d"),
+ "tim":()=>{for(const z of[-20,0,20])path(seq(48,u=>[80*Math.sin(u)**3,65*Math.cos(u)-25*Math.cos(2*u)-10*Math.cos(3*u)-5*Math.cos(4*u),z]),"#ff6fa8")},
+ "dna":()=>{for(let i=0;i<30;i++){const p=(k,s)=>[s*45*Math.cos(k*.4),k*6-90,s*45*Math.sin(k*.4)];line(p(i,1),p(i+1,1),"#8fd3ff");line(p(i,-1),p(i+1,-1),"#ff8fc6");line(p(i,1),p(i,-1),"#fff")}},
+ "song":()=>{for(let z=-80;z<=80;z+=20)path(seq(30,(u,f)=>[f*200-100,22*Math.sin(u*2+z/30+t*3),z]),"#5fd3d0")},
+ "he mat troi":()=>{ring(14,0,"#ffe94d");ring(8,0,"#ffe94d");[[35,1.6,"#bbb"],[55,1.1,"#8fd3ff"],[80,.7,"#ff8a5b"],[105,.4,"#d8b4ff"]].forEach(([r,s,col])=>{ring(r,0,"#ffffff33");ring(5,0,col,r*Math.cos(t*s),r*Math.sin(t*s))})},
+ "xe":()=>{box(80,35,40,-55,"#ff6b5b");box(40,30,38,-20,"#8fd3ff");for(const X of[-50,50])for(const Z of[-42,42])path(seq(24,u=>[X+18*Math.cos(u),-58+18*Math.sin(u),Z]),"#fff")},
+ "may bay":()=>{path(seq(32,u=>[100*Math.cos(u),14*Math.sin(u),0]),"#fff");for(const z of[-1,1]){path([[20,0,0],[-25,0,z*95],[-35,0,z*95],[-20,0,0]],"#8fd3ff");path([[-70,0,0],[-95,0,z*35],[-95,0,0]],"#8fd3ff")}path([[-70,0,0],[-100,40,0],[-95,0,0]],"#ff6b5b")},
+ "kim tu thap":()=>{const b=[[-80,-70,-80],[80,-70,-80],[80,-70,80],[-80,-70,80]];path([...b,b[0]],"#ffd27a");b.forEach(p=>line(p,[0,70,0],"#ffd27a"))},
+ "sao":()=>{const p=z=>Array.from({length:11},(_,i)=>{const r=i%2?35:85,u=i*Math.PI/5;return[r*Math.sin(u),r*Math.cos(u),z]});path(p(15),"#ffe94d");path(p(-15),"#ffe94d");p(15).forEach((q,i)=>line(q,p(-15)[i],"#ffe94d"))},
+ "nui":()=>{[[-45,0,75,130,"#8fd3ff"],[45,30,60,95,"#5fd38d"]].forEach(([X,Z,r,h,col])=>{ring(r,-90,col,X,Z);for(let i=0;i<10;i++){const u=i*.628;line([X+r*Math.cos(u),-90,Z+r*Math.sin(u)],[X,h-90,Z],col)}})},
+ "robot":()=>{box(35,70,22,-35,"#8fd3ff");box(25,38,20,42,"#ffd27a");for(const i of[-1,1]){path([[i*35,25,0],[i*65,-20,0]],"#fff");path([[i*18,-35,0],[i*22,-90,0]],"#fff");path(seq(12,u=>[i*10+4*Math.cos(u),62+4*Math.sin(u),21]),"#ff6b5b")}},
+ "tuyet":()=>{for(let i=0;i<150;i++){const p=[(i*73)%200-100,100-((i*37+t*40)%200),(i*91)%200-100];line(p,[p[0],p[1]+3,p[2]],"#fff")}}
+};
+function draw(){
+ const w=c.clientWidth,h=c.clientHeight;if(!w||!m.hidden)return;
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ x.clearRect(0,0,w,h);P=[];
+ for(let i=-100;i<=100;i+=40){line([i,-90,-100],[i,-90,100],"#ffffff22");line([-100,-90,i],[100,-90,i],"#ffffff22")}
+ hinh.split("+").forEach((n,i,all)=>{if(!H[n])return;const from=P.length;H[n]();if(all.length>1){const k=Math.max(.35,1/all.length),dx=(i-(all.length-1)/2)*200*k;P.slice(from).forEach(l=>{for(const j of[0,1])l[j]=[l[j][0]*k+dx,l[j][1]*k,l[j][2]*k]})}});
+ const pr=([X,Y,Z])=>{const X1=X*Math.cos(ry)+Z*Math.sin(ry),Z1=Z*Math.cos(ry)-X*Math.sin(ry),Y1=Y*Math.cos(rx)-Z1*Math.sin(rx),Z2=Y*Math.sin(rx)+Z1*Math.cos(rx),k=420/(420+Z2)*h/250;return[w/2+X1*k,h/2-Y1*k]};
+ x.lineWidth=2;x.lineCap="round";
+ const L=(p,q,col)=>{x.strokeStyle=col;x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke()};
+ P.forEach(([p,q,col])=>L(pr(p),pr(q),col));
+ if(chu){x.fillStyle="#fff";x.textAlign="center";x.font="800 28px sans-serif";x.fillText(chu,w/2,40,w-20)}
+ net.forEach(([p,q])=>L(p,q,"#ffe94d"));
+}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);last=[e.offsetX,e.offsetY]};
+c.onpointermove=e=>{if(!last)return;const n=[e.offsetX,e.offsetY];if(pen)net.push([last,n]);else{ry+=(n[0]-last[0])*.01;rx+=(n[1]-last[1])*.01}last=n;draw()};
+c.onpointerup=c.onpointercancel=()=>last=null;
+setInterval(()=>{if(!document.hidden&&/song|he mat troi|tuyet/.test(hinh)){t+=.05;draw()}},50);
+new ResizeObserver(draw).observe(c);
+const G="https://www.google.com/maps";
+function map(q,link){tat();m.hidden=!q;if(q)m.src=G+"?"+q+"&hl=vi"+(q.includes("output=")?"":"&output=embed");a.hidden=!link;if(link)a.href=link}
+const saved=()=>{try{const v=JSON.parse(localStorage.getItem("tn:noi"));return Array.isArray(v)?v:[]}catch(e){return[]}};
+function run(raw){
+ const k=gon(raw),w=raw.trim().split(/\s+/),rest=n=>w.slice(n).join(" "),E=encodeURIComponent;let r;lan++;
+ if(k==="but"){pen=true;map();say("Đang vẽ tay.")}
+ else if(k==="xoay"){pen=false;say("Kéo để xoay.")}
+ else if(k==="xoa ve"){hinh="";chu="";net=[];map();say("Đã làm trống khung.")}
+ else if(k.startsWith("ve ")&&Object.hasOwn(H,k.slice(3))){hinh=k.slice(3);chu="";net=[];map();say("Đã vẽ "+rest(1)+".")}
+ else if(k.startsWith("ve ")&&k.length>3){veAI(rest(1));return true}
+  else if(k.startsWith("mo phong ")){veAI(rest(2));return true}
+  else if(k.startsWith("sua ")&&sim&&code){veAI(rest(1),true);return true}
+ else if((r=k.match(/^(ban do|tim|ve tinh|dia hinh) (.+)/))){const n=r[1]==="tim"?1:2,q=rest(n),ty={"ve tinh":"k","dia hinh":"p"}[r[1]];
+  map("q="+E(q)+(ty?"&t="+ty:""),G+"/search/?api=1&query="+E(q));say("Bản đồ: "+q)}
+ else if((r=rest(2).match(/^(.+?) (?:đến|den|tới) (.+)$/i))&&k.startsWith("chi duong ")){
+  map("saddr="+E(r[1])+"&daddr="+E(r[2]),G+"/dir/?api=1&origin="+E(r[1])+"&destination="+E(r[2]));say("Đường đi: "+r[1]+" → "+r[2]+". Mở trong Google Maps để chọn phương tiện và dẫn đường.")}
+ else if(k==="giao thong"||k.startsWith("giao thong ")){const q=rest(2)||"Việt Nam";map("q="+E(q)+"&layer=t",G+"/@?api=1&map_action=map&layer=traffic");say("Giao thông: "+q+". Nếu khung không hiện đường màu, bấm liên kết.")}
+ else if((r=k.match(/^duong pho (-?[\d.]+) ?, ?(-?[\d.]+)$/))){map("q=&layer=c&cbll="+r[1]+","+r[2]+"&cbp=11,0,0,0,0&output=svembed",G+"/@?api=1&map_action=pano&viewpoint="+r[1]+","+r[2]);say("Street View. Nếu khung trống, bấm liên kết.")}
+ else if(k.startsWith("them ")&&Object.hasOwn(H,k.slice(5))){const l=hinh?hinh.split("+"):[];if(l.length<4)l.push(k.slice(5));hinh=l.join("+");map();say("Khung đang có "+l.length+" hình (tối đa 4).")}
+ else if(k.startsWith("viet ")){chu=rest(1);map();say("Đã viết chữ.")}
+ else if((r=k.match(/^(di bo|xe dap|xe buyt|o to) /))){const q=rest(2).match(/^(.+?) (?:đến|den|tới) (.+)$/i);if(!q)return false;const md={"di bo":["walking","w"],"xe dap":["bicycling","b"],"xe buyt":["transit","r"],"o to":["driving","d"]}[r[1]];
+  map("saddr="+E(q[1])+"&daddr="+E(q[2])+"&dirflg="+md[1],G+"/dir/?api=1&travelmode="+md[0]+"&origin="+E(q[1])+"&destination="+E(q[2]));say("Đường đi: "+q[1]+" → "+q[2])}
+ else if(k.startsWith("gan toi ")){const q=rest(2);map(null,G+"/search/?api=1&query="+E(q+" gần đây"));say("Bấm liên kết để Google Maps tìm quanh bạn.")}
+ else if(k.startsWith("luu ")){const l=saved();l.push(rest(1));try{localStorage.setItem("tn:noi",JSON.stringify(l.slice(-20)));say("Đã lưu trên máy này: "+rest(1))}catch(e){say("Không lưu được, bộ nhớ đầy.")}}
+ else if(k==="da luu")say(saved().join(" · ")||"Chưa lưu nơi nào.")
+ else return false;
+ draw();return true;
+}
+g("k3f").addEventListener("submit",e=>{e.preventDefault();const v=g("k3i").value.trim();if(!v)return;if(!run(v)){lan++;veAI(v)}g("k3i").value=""});
+document.addEventListener("submit",e=>{if(e.target.id!=="tn-th-form")return;const o=g("tn-th-o");if(run(o.value)){e.preventDefault();e.stopImmediatePropagation();const d=document.createElement("div");d.textContent="✓ "+o.value;g("tn-th-log").prepend(d);o.value=""}},true);
+})();
+</script>
     <details class="jvset" id="jvmemx"><summary>Trí nhớ của Young man (<span id="jvmemn">0</span>)</summary>
       
       <div class="jvlist" id="jvmem"></div>
@@ -6376,7 +6512,16 @@ play=function(i){
  hop.append(a,s);st.appendChild(hop);drawQ();
  if(navigator.userActivation&&navigator.userActivation.isActive)a.click()
 };
+/* gom các dòng có chữ giống hệt nhau: giữ dòng mới nhất, cộng lượt nghe của các link khác nhau */
+function gomQ(){
+const chu=t=>(t.title||t.open||t.src||"").trim(),giu=new Map();Q.forEach(t=>giu.set(chu(t),t));
+if(giu.size===Q.length)return;
+const P=PL(),key=t=>t.open||t.src,now=cur>=0&&Q[cur]?chu(Q[cur]):null;
+giu.forEach((k,c)=>{const ks=new Set(Q.filter(t=>chu(t)===c).map(key));let n=0;ks.forEach(x=>{n+=P[x]||0;if(x!==key(k))delete P[x]});if(n)P[key(k)]=n});
+Q=Q.filter(t=>giu.get(chu(t))===t);cur=now===null?-1:Q.indexOf(giu.get(now));
+try{localStorage.setItem("akam:plays",JSON.stringify(P))}catch(e){}saveQ()}
 function drawQ(){
+gomQ();
   const ul=$("queue");ul.textContent="";const P=PL();
   Q.forEach((t,i)=>{
     const li=document.createElement("li");if(i===cur)li.className="cur";
@@ -6704,12 +6849,14 @@ $("fsend").onclick=async()=>{
     if(a==="repeat"){bam("rep");return ["Đã tắt lặp.","Lặp cả danh sách.","Lặp một bài."][rep]}
     if(a==="favorite"){if(cur<0)return "Chưa có bài nào để thích.";bam("favb");return "Đã đổi trạng thái yêu thích."}
     if(a==="karaoke"){bam("kar");return "Đã bấm Karaoke. Muốn xem lời, bạn mở phần Nhạc."}
-    if(a==="play_favorites"){const f=LS.get("akam:fav",[]).map(x=>{const t=parse(x.open||x.src||"");if(t&&x.title)t.title=t.label=x.title;return t}).filter(Boolean);if(!f.length)return "Chưa có bài yêu thích.";const n=Q.length;Q.push(...f);saveQ();drawQ();after=()=>play(n);return "Phát "+f.length+" bài yêu thích."}
+    if(a==="play_favorites"){const f=LS.get("akam:fav",[]).map(x=>{const t=parse(x.open||x.src||"");if(t&&x.title)t.title=t.label=x.title;return t}).filter(Boolean);if(!f.length)return "Chưa có bài yêu thích.";const n=Q.length;Q.push(...f);saveQ();drawQ();after=()=>play(Q.indexOf(f[0]));return "Phát "+f.length+" bài yêu thích."}
     if(a==="list_queue")return Q.length?Q.slice(0,10).map((t,k)=>(k+1)+". "+t.label).join("; "):"Danh sách đang trống.";
     if(a==="remove_current"){if(cur<0)return "Chưa có bài nào đang chọn.";Q.splice(cur,1);cur=-1;stop();saveQ();drawQ();return "Đã xóa bài này khỏi danh sách."}
     if(a==="add"){const r=await ytSearch(v);if(!r.length)return "Không tìm thấy bài đó.";addYT(r[0],false);return "Đã thêm "+r[0].title+"."}
     return "Mình chưa hỗ trợ lệnh này."
   };
+  IMPL.draw_sim=async i=>{const d=String(i.description||"").trim();if(!d||!window.vsVe)return "Chưa vẽ được.";window.vsVe("mô phỏng "+d);return "Mình đang vẽ "+d+" trong khung bên dưới."};
+  TOOLS.push({name:"draw_sim",description:"Vẽ hoặc mô phỏng động bất cứ thứ gì người dùng mô tả, hiện trong khung 3D trên trang. Công cụ chạy nền, hình hiện sau ít giây.",input_schema:{type:"object",properties:{description:{type:"string"}},required:["description"]}});
   IMPL.open_page=async i=>{const pg=String(i.page||"").trim();if(!PAGES.includes(pg))return "Web không có trang đó.";if(PREMP.includes(pg)&&!window.__admOn)return "Trang này cần nhập mã admin trước.";location.hash="#"+pg;return "Mở ngay đây."};
   TOOLS.push({name:"open_page",description:"Mở một trang của web khi người dùng yêu cầu.",input_schema:{type:"object",properties:{page:{type:"string",enum:PAGES}},required:["page"]}});
   const SYS="Bạn là Young man, trợ lý giọng nói chạy trong trình duyệt của người dùng. Trả lời bằng tiếng Việt, ngắn gọn (1-3 câu), tự nhiên để đọc thành tiếng, không dùng markdown. Bạn có công cụ thật: kho file lưu trên thiết bị, tính toán, tìm kiếm web (khi chủ cho phép), tải trang https, quét camera để nhận diện khuôn mặt và đồ vật đã ghi nhớ, xem giờ, tạo liên kết bản đồ và hẹn việc mỗi ngày. Khi được nhờ làm việc, hãy gọi công cụ rồi báo kết quả thật, không bịa kết quả. Thiếu thông tin quan trọng thì hỏi lại một câu ngắn.";
@@ -6727,6 +6874,8 @@ $("fsend").onclick=async()=>{
     /* trò chuyện cơ bản, không cần khóa */
     const say1=r=>({reply:r,steps:steps}),any=a=>a[Math.floor(Math.random()*a.length)];
     const M=L.replace(/[.?!,]+$/,"").replace(/\s+(đi|nhé|nha|lên|giúp (mình|tôi))$/,"");
+    const ve=T.normalize("NFC").replace(/^(young ?man|jarvis)[,:\s]+/i,"").match(/^(?:hãy )?(?:vẽ|mô phỏng)\s+(.+)/i);
+    if(ve){const x=await use("draw_sim",{description:ve[1]});return{reply:x.o,steps:steps}}
     /* "mở trang/mục X": chuyển đúng trang, không nhầm thành mở nhạc */
     const TR=[["sanh","sảnh|trang chủ"],["bao","tin tức|báo"],["trang","trang sức"],["thoitrang","thời trang"],["game","game|trò chơi"],["caidat","cài đặt"],["gopy","góp ý"],["sotay","sổ tay(?: viết nhạc)?"],["sach","sách"],["congnghe","công nghệ"],["thinghiem","thí nghiệm"],["beat","gia sư(?: fl studio)?|fl studio"],["caocap","cao cấp"],["nhac","(?:trang|mục|phần) nhạc"]].find(x=>new RegExp("(?:mở|vào|chuyển (?:sang|đến|tới)) (?:(?:cho (?:tôi|mình) )?)(?:(?:trang|mục|phần) )?(?:"+x[1]+")$").test(M));
     if(TR){const x=await use("open_page",{page:TR[0]});return{reply:x.o,steps:steps}}
@@ -10237,6 +10386,60 @@ function drawBack(f){
  if(f.en>=100&&f.st!=="ko"){ctx.save();ctx.globalAlpha=.22+.1*Math.sin(G.fr*.2);ctx.fillStyle="#ffd24a";ctx.beginPath();ctx.ellipse(snap(f.x),snap(f.y-46),30,56,0,0,7);ctx.fill();ctx.restore()}
 }
 /* nhân vật: pixel-art, không làm mịn, không xoay/méo */
+/* ===== KHUNG XƯƠNG MỀM: đầu, ngực, tay, chân chuyển động riêng (không sửa ảnh gốc, không hở mảnh) ===== */
+const RIG_WIDE={chopper:1.35,bepo:1.3,jinbe:1.3,roux:1.45,franky:1.3,katakuri:1.1};
+const sm=(a,b,v)=>{let t=(v-a)/(b-a);t=t<0?0:t>1?1:t;return t*t*(3-2*t)};
+/* hb tay trước vươn, hu tay trước nâng, kk chân trước đá, ln nghiêng thân, br thở, st bước, ar vung tay, hd gật đầu, cl tóc/áo bay, sq khuỵu */
+function rigPose(f){
+ const P={hb:0,hu:0,kk:0,ln:0,br:0,st:0,ph:0,ar:0,hd:0,hdx:0,cl:0,sq:0},t=f.t||0,n=G.fr+f.i*17,st=f.st;
+ const swing=(a,hit,end)=>a<hit?-.6*sm(0,hit,a):a<hit+4?-.6+1.6*sm(hit,hit+4,a):1-sm(hit+6,end,a);
+ if(st==="idle"){P.br=Math.sin(n*.075);P.ar=Math.sin(n*.075-.9)*.35;P.hd=Math.sin(n*.075-.6)*.6;P.cl=Math.sin(n*.05)*.5}
+ else if(st==="walk"){P.ph=f.walk*Math.PI;P.st=1;P.ar=Math.sin(P.ph-.3);P.hd=Math.cos(P.ph*2)*.6;P.cl=-.6+Math.sin(P.ph*2)*.4;P.ln=.25*Math.sign(f.vx*f.face)}
+ else if(st==="jump"){const v=Math.max(-1,Math.min(1,f.vy/9));P.sq=v<0?0:v*.3;P.hu=-v*.5;P.kk=.35*(1-Math.abs(v));P.cl=v;P.hd=v*.5}
+ else if(st==="crouch"){P.br=Math.sin(n*.09)*.5;P.hd=P.br*.5}
+ else if(st==="block"){const k=(f.bk||0)/8;P.ln=-.25-.4*k;P.sq=.2+.3*k;P.hd=Math.sin(n*1.9)*k;P.br=Math.sin(n*.1)*.4}
+ else if(st==="dash"){const k=sm(0,4,t)*sm(0,6,15-t);P.ln=k;P.cl=-1.6*k;P.kk=-.5*k;P.hb=.4*k}
+ else if(st==="hurt"){const k=Math.max(0,1-t/16),w=Math.sin(t*.7)*k;P.ln=-k;P.hdx=-k+w*.5;P.ar=w*1.4;P.cl=k+w;P.sq=.4*k}
+ else if(st==="ko"){const k=Math.max(0,1-t/50);P.ar=Math.sin(t*.4)*k;P.hdx=-.5*k;P.cl=k}
+ else if(st==="c"){const C=CB[f.ci],v=swing(t,C.f,C.dur);P.ln=v*.6;P.sq=v<0?-v*.4:0;P.hdx=v*.4;P.cl=-v;
+  if(f.ci===2){P.hu=v;P.hb=v*.4}else if(f.ci===3){P.kk=v;P.ar=-v;P.ln=-v*.3}else{P.hb=v;P.ar=f.ci===1?-v*.6:0}}
+ else if(st==="sk"){const d=f.def.sk[f.sk],T=tlOf(d);
+  if(f.pc>0||t<T.ws){const k=f.pc>0?1-f.pc/f.pcm:sm(0,T.ws,t);P.hb=-.6*k;P.sq=.45*k;P.ln=-.35*k;P.cl=k*Math.sin(n*.5);P.hd=k*.6}
+  else{let p=0;for(const h of T.acts)if(t>=h)p=Math.max(p,Math.exp(-(t-h)/(T.flurry?3:8)));
+   const out=1-sm(T.we,d.dur,t);p*=out;P.hb=p;P.ln=p*.55;P.cl=-p+Math.sin(n*.35)*.3*out;P.hdx=p*.35;
+   if(T.kind==="flurry"){P.ar=Math.sin(t*1.6)*out;P.hb=(.6+.4*Math.sin(t*1.9))*out}
+   else if(T.kind==="rush"){P.ph=t*.7;P.st=out;P.ln=.8*out}
+   else if(T.kind==="zone"||T.kind==="burst"||T.kind==="heal"){P.hu=out*(.6+.2*Math.sin(t*.3));P.hb*=.4;P.br=Math.sin(t*.35)}
+   else if(T.kind==="dive"){P.kk=out*.7}}}
+ return P}
+function rigWarp(f,src){
+ const w=src.width,h=src.height;if(!w||!h||w*h>7e5)return null;
+ if(!src._px){src._px=new Uint32Array(src.getContext("2d").getImageData(0,0,w,h).data.buffer);
+  /* đo khung nhân vật thật trong ảnh */
+  let y0=h,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(src._px[y*w+x]>>>24>40){if(y<y0)y0=y;y1=y}
+  src._y0=y0;src._y1=y1}
+ const H=src._y1-src._y0;if(H<8)return null;
+ const M=Math.ceil(H*.16),ow=w+2*M,oh=h+2*M;
+ let o=src._o;if(!o){o=src._o=document.createElement("canvas");o.width=ow;o.height=oh;src._id=o.getContext("2d").createImageData(ow,oh);src._out=new Uint32Array(src._id.data.buffer)}
+ const P=rigPose(f),wide=RIG_WIDE[(f.def.form||f.def.id).replace(/\d+$/,"")]||1,ax=src._ax*w,px=src._px,out=src._out;
+ const sn=Math.sin(P.ph),lf=Math.max(0,Math.cos(P.ph)),lb=Math.max(0,-Math.cos(P.ph));
+ /* tính trước theo cột và hàng để máy yếu vẫn mượt */
+ const Sd=new Float32Array(ow),Af=new Float32Array(ow),Ab=new Float32Array(ow),Rx=new Float32Array(ow),Fr=new Float32Array(ow),Tl=new Float32Array(ow);
+ for(let i=0;i<ow;i++){const rx=(i-M-ax)/H/wide;Rx[i]=rx;Sd[i]=Math.tanh(rx*18);Af[i]=sm(.07,.24,rx);Ab[i]=sm(.07,.24,-rx);Fr[i]=sm(0,.08,rx);Tl[i]=sm(.1,.34,-rx)}
+ for(let j=0;j<oh;j++){const sy=j-M,v=(src._y1-sy)/H;
+  const leg=1-sm(.2,.46,v),low=1-sm(0,.4,v),up=sm(.3,.7,v),head=sm(.66,.8,v),arm=sm(.3,.45,v)*(1-sm(.68,.82,v));
+  const bx=P.ln*.075*v*v*up+P.hdx*.045*head+P.hd*.008*head,by=-P.br*.016*up-P.hd*.012*head+P.sq*.07*up;
+  const wx=P.st*sn*.085*low,wy=P.st*low*.065,kx=leg*P.kk*.14*(1-v),ky=leg*P.kk*.09*(1-sm(0,.3,v)),tv=sm(.25,.6,v),wave=Math.sin(G.fr*.13+v*7)*Math.abs(P.cl)*.012;
+  for(let i=0;i<ow;i++){const side=Sd[i],af=Af[i],ab=Ab[i],fr=Fr[i],tail=Tl[i]*tv;
+   const dx=bx+side*wx+arm*(af*(P.hb*.13+P.ar*.04)-ab*(P.hb*.05+P.ar*.04)+Rx[i]*P.br*.04)+fr*kx+tail*P.cl*.045;
+   const dy=by-wy*(side>0?lf*side:-lb*side)+arm*(af*(P.ar*.035-P.hu*.13)-ab*(P.ar*.035+P.hu*.06))-fr*ky+tail*wave;
+   const x=(i-M-dx*H+.5)|0,y=(sy-dy*H+.5)|0;
+   out[j*ow+i]=x>=0&&y>=0&&x<w&&y<h?px[y*w+x]:0}}
+ o.getContext("2d").putImageData(src._id,0,0);o._w=null;o._M=M;return o}
+function rigDraw(f,S,c,X,Y,dw,dh){
+ let src=c;try{if(!src){src=S._cv;if(!src){src=S._cv=document.createElement("canvas");src.width=S.im.naturalWidth;src.height=S.im.naturalHeight;src.getContext("2d").drawImage(S.im,0,0)}}
+  src._ax=(-X)/dw;const o=rigWarp(f,src);if(o){const u=dw/src.width,m=o._M*u;ctx.drawImage(o,X-m,Y-m,o.width*u,o.height*u);return o}}catch(e){}
+ ctx.drawImage(c||S.im,X,Y,dw,dh);return c}
 function drawF(f){
  const set=SPR[f.def.id];let S=set[sprKey(f)];if(!sprOk(S))S=set.idle;
  if(!sprOk(S)){for(const k in set){const r=set[k];if(r&&!r.ok&&r.o&&Date.now()-(r.t0||0)>2500){r.tries=0;loadSpr(r.o,r)}}
@@ -10246,9 +10449,9 @@ function drawF(f){
  const put=(S,al,flash)=>{let c=null;try{c=RAW?null:pxGet(S,K)}catch(e){c=null}
   ctx.save();ctx.globalAlpha=ga*al;
   ctx.translate(snap(f.x+ox),snap(f.y+3));ctx.scale(fs,1);ctx.translate(A.dx,A.dy-A.cy);ctx.rotate(A.rot);ctx.translate(0,A.cy);ctx.scale(A.sx,A.sy);
-  if(!c){ctx.imageSmoothingEnabled=!!RAW;if(RAW)ctx.imageSmoothingQuality="high";ctx.drawImage(S.im,-S.ax*S.w*S.sc,-S.h*S.sc,S.w*S.sc,S.h*S.sc)}
-  else{const u=K/SC,pad=c.pad;ctx.imageSmoothingEnabled=false;const X=Math.round(-S.ax*S.w*S.sc*SC)/SC-pad*u,Y=Math.round(-S.h*S.sc*SC)/SC-pad*u;ctx.drawImage(c,X,Y,c.width*u,c.height*u);
-   if(flash&&f.st==="hurt"&&f.t<6){try{ctx.globalAlpha=ga*al*(6-f.t)/6;ctx.drawImage(pxWhite(c),X,Y,c.width*u,c.height*u)}catch(e){}}}
+  if(!c){ctx.imageSmoothingEnabled=!!RAW;if(RAW)ctx.imageSmoothingQuality="high";rigDraw(f,S,null,-S.ax*S.w*S.sc,-S.h*S.sc,S.w*S.sc,S.h*S.sc)}
+  else{const u=K/SC,pad=c.pad;ctx.imageSmoothingEnabled=false;const X=Math.round(-S.ax*S.w*S.sc*SC)/SC-pad*u,Y=Math.round(-S.h*S.sc*SC)/SC-pad*u;const o=rigDraw(f,S,c,X,Y,c.width*u,c.height*u),m=o&&o._M?o._M*u:0;
+   if(flash&&f.st==="hurt"&&f.t<6){try{ctx.globalAlpha=ga*al*(6-f.t)/6;ctx.drawImage(pxWhite(o||c),X-m,Y-m,(o||c).width*u,(o||c).height*u)}catch(e){}}}
   ctx.restore()};
  if(f.xf){const P0=set[f.xf.k];if(sprOk(P0))put(P0,1,false);put(S,Math.min(1,(f.xf.t+1)/(f.xf.n+.5)),true)}else put(S,1,true)}
 function drawEfx(e){
@@ -15813,7 +16016,77 @@ function go(i,init){
 }
 var n=0,iv=setInterval(function(){if(build()||++n>40)clearInterval(iv)},250);
 })();
-</script><script id="gop-trang">(function(){var P={"#quyen-rieng-tu": "<!doctype html>\n<html lang=\"vi\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Chính sách quyền riêng tư · VibeSphere<\/title>\n<meta name=\"robots\" content=\"index,follow\">\n<style>\n  :root{color-scheme:dark light;--bg:#0f1117;--card:#181b24;--tx:#e9ecf4;--mut:#9aa3b5;--ac:#6c8cff;--br:rgba(255,255,255,.12)}\n  @media (prefers-color-scheme:light){:root{--bg:#f4f6fb;--card:#fff;--tx:#161a24;--mut:#566074;--br:rgba(0,0,0,.12)}}\n  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}\n  main{max-width:760px;margin:0 auto;padding:20px 16px 56px}\n  header{display:flex;align-items:center;gap:12px;margin-bottom:8px}\n  header img{width:48px;height:48px;border-radius:12px}\n  h1{font-size:1.5rem;margin:0} h2{font-size:1.1rem;margin:26px 0 6px;color:var(--ac)}\n  p,li{color:var(--tx)} .mut{color:var(--mut);font-size:.9rem}\n  section{background:var(--card);border:1px solid var(--br);border-radius:14px;padding:4px 18px 16px;margin-top:14px}\n  a{color:var(--ac)} ul{padding-left:20px}\n  mark{background:#ffd54a;color:#222;padding:0 4px;border-radius:4px}\n<\/style>\n<\/head>\n<body>\n<main>\n  <header><img src=\"icon-192.png\" alt=\"VibeSphere\"><div><h1>Chính sách quyền riêng tư<\/h1><div class=\"mut\">VibeSphere · cập nhật lần cuối: 21/12/2026<\/div><\/div><\/header>\n\n  <section>\n    <h2>1. VibeSphere là gì<\/h2>\n    <p>VibeSphere là ứng dụng giải trí tổng hợp: nhắn tin, nghe nhạc, làm beat và thu âm, chơi game, đọc tin tức và trò chuyện với trợ lý AI. Chính sách này giải thích chúng tôi thu thập và sử dụng thông tin nào khi bạn dùng ứng dụng.<\/p>\n\n    <h2>2. Thông tin chúng tôi xử lý<\/h2>\n    <ul>\n      <li><b>Tài khoản:<\/b> địa chỉ email, tên hiển thị và mật khẩu (đăng ký bằng email) hoặc thông tin cơ bản từ Google (khi đăng nhập bằng Google).<\/li>\n      <li><b>Tin nhắn và danh sách bạn bè:<\/b> nội dung bạn gửi trong mục Tin nhắn, để chuyển đến người nhận.<\/li>\n      <li><b>Tệp, ảnh, video bạn gửi:<\/b> tối đa 10 MB mỗi tệp, được kiểm tra an toàn trước khi gửi.<\/li>\n      <li><b>Dữ liệu lưu trên thiết bị:<\/b> ảnh đại diện, hình nền, bài nhạc yêu thích, bài viết trong Sổ tay, cài đặt. Phần này nằm trong bộ nhớ của trình duyệt/thiết bị của bạn.<\/li>\n      <li><b>Thu âm:<\/b> khi bạn dùng Phòng Thu Âm, âm thanh được ghi và xử lý ngay trên thiết bị. VibeSphere không tải bản thu lên máy chủ; bản thu chỉ rời thiết bị khi bạn tự tải về hoặc gửi đi.<\/li>\n      <li><b>Trò chuyện với AI:<\/b> nội dung bạn nhập cho trợ lý AI được gửi đến dịch vụ AI để tạo câu trả lời.<\/li>\n      <li><b>Dữ liệu kỹ thuật:<\/b> địa chỉ IP và thông tin lỗi, dùng để chống lạm dụng và sửa lỗi.<\/li>\n    <\/ul>\n\n    <h2>3. Mục đích sử dụng<\/h2>\n    <p>Để vận hành các tính năng bạn dùng, bảo vệ tài khoản và ngăn chặn tấn công, gửi mã xác minh hoặc thông báo cần thiết, và cải thiện ứng dụng. Chúng tôi không bán dữ liệu cá nhân và không dùng dữ liệu của bạn để quảng cáo.<\/p>\n\n    <h2>4. Dịch vụ bên thứ ba<\/h2>\n    <p>Ứng dụng dùng hoặc nhúng các dịch vụ bên ngoài, mỗi bên có chính sách riêng: Cloudflare (máy chủ và lưu trữ), GitHub Pages (phát hành trang web), Google (đăng nhập, dịch), dịch vụ AI, và trình phát nhúng của YouTube, Spotify, SoundCloud cùng các nguồn nhạc, video khác. Khi bạn mở nội dung nhúng, nhà cung cấp đó có thể nhận một số thông tin kỹ thuật theo chính sách của họ.<\/p>\n\n    <h2>5. Lưu giữ và xoá dữ liệu<\/h2>\n    <p>Chúng tôi giữ dữ liệu tài khoản và tin nhắn chừng nào tài khoản còn tồn tại. Bạn có thể yêu cầu <b>xoá tài khoản và toàn bộ dữ liệu liên quan<\/b> bất cứ lúc nào ngay trong ứng dụng (👤 → 🗑 Xóa tài khoản) hoặc gửi yêu cầu tại <a href=\"xoa-tai-khoan.html\">trang yêu cầu xóa tài khoản<\/a>; chúng tôi xử lý trong vòng 30 ngày. Dữ liệu lưu trên thiết bị có thể xoá bằng cách xoá dữ liệu trang web trong cài đặt trình duyệt hoặc gỡ ứng dụng.<\/p>\n\n    <h2>6. Bảo mật<\/h2>\n    <p>Chúng tôi dùng kết nối mã hoá HTTPS, giới hạn số lần đăng nhập sai, kiểm tra tệp tải lên và các biện pháp chống tấn công phổ biến. Không hệ thống nào an toàn tuyệt đối; hãy dùng mật khẩu mạnh và không chia sẻ mã đăng nhập.<\/p>\n\n    <h2>7. Quyền truy cập thiết bị<\/h2>\n    <p>Micro chỉ được dùng khi bạn bấm thu âm và bạn đã cho phép. Bạn có thể thu hồi quyền bất cứ lúc nào trong cài đặt thiết bị hoặc trình duyệt.<\/p>\n\n    <h2>8. Trẻ em<\/h2>\n    <p>VibeSphere không dành cho trẻ dưới 13 tuổi. Nếu bạn là phụ huynh và phát hiện con đã tạo tài khoản, hãy gửi yêu cầu xóa tại trang yêu cầu xóa tài khoản.<\/p>\n\n    <h2>9. Thay đổi chính sách<\/h2>\n    <p>Khi chính sách thay đổi, chúng tôi cập nhật ngày ở đầu trang này. Tiếp tục dùng ứng dụng nghĩa là bạn đồng ý với phiên bản mới.<\/p>\n\n    <h2>10. Liên hệ<\/h2>\n    <p>Mọi câu hỏi về quyền riêng tư, hãy gửi qua mục <b>Góp ý &amp; Báo lỗi<\/b> trong ứng dụng. Muốn xóa tài khoản: <a href=\"xoa-tai-khoan.html\">gửi yêu cầu tại đây<\/a>.<\/p>\n  <\/section>\n  <p class=\"mut\" style=\"text-align:center;margin-top:18px\"><a href=\"index.html\">← Về VibeSphere<\/a><\/p>\n<\/main>\n<script>document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';var m={'chinh-sach-quyen-rieng-tu.html':'quyen-rieng-tu','xoa-tai-khoan.html':'xoa-tai-khoan','index.html':'sanh'}[h];if(m){e.preventDefault();parent.location.hash=m}})<\/script><\/body>\n<\/html>\n", "#xoa-tai-khoan": "<!doctype html>\n<html lang=\"vi\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Yêu cầu xóa tài khoản · VibeSphere<\/title>\n<style>\n  :root{color-scheme:dark light;--bg:#0f1117;--card:#181b24;--tx:#e9ecf4;--mut:#9aa3b5;--ac:#6c8cff;--br:rgba(255,255,255,.14);--bad:#ff6b6b;--ok:#3ddc97}\n  @media (prefers-color-scheme:light){:root{--bg:#f4f6fb;--card:#fff;--tx:#161a24;--mut:#566074;--br:rgba(0,0,0,.14)}}\n  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}\n  main{max-width:640px;margin:0 auto;padding:20px 16px 56px}\n  header{display:flex;align-items:center;gap:12px} header img{width:48px;height:48px;border-radius:12px}\n  h1{font-size:1.4rem;margin:0} h2{font-size:1.05rem;margin:22px 0 6px;color:var(--ac)}\n  .card{background:var(--card);border:1px solid var(--br);border-radius:14px;padding:6px 18px 18px;margin-top:14px}\n  .mut{color:var(--mut);font-size:.9rem} a{color:var(--ac)} ul{padding-left:20px}\n  label{display:block;margin:12px 0 4px;font-weight:600}\n  input[type=email]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--br);background:transparent;color:inherit;font:inherit}\n  .chk{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-weight:400} .chk input{margin-top:6px}\n  button{margin-top:16px;width:100%;padding:13px;border:0;border-radius:10px;background:var(--bad);color:#fff;font:inherit;font-weight:700;cursor:pointer}\n  button:disabled{opacity:.55;cursor:not-allowed}\n  #msg{margin-top:12px;font-weight:600} .ok{color:var(--ok)} .bad{color:var(--bad)}\n<\/style>\n<\/head>\n<body>\n<main>\n  <header><img src=\"icon-192.png\" alt=\"VibeSphere\"><div><h1>Yêu cầu xóa tài khoản<\/h1><div class=\"mut\">VibeSphere<\/div><\/div><\/header>\n\n  <div class=\"card\">\n    <h2>Cách 1: xóa ngay trong ứng dụng<\/h2>\n    <p>Mở VibeSphere, bấm biểu tượng 👤, chọn <b>🗑 Xóa tài khoản<\/b> và gõ chữ XOA để xác nhận.<\/p>\n\n    <h2>Cách 2: gửi yêu cầu tại đây<\/h2>\n    <p>Dùng khi bạn không mở được ứng dụng. Điền đúng email đã đăng ký tài khoản.<\/p>\n    <form id=\"f\" autocomplete=\"on\">\n      <label for=\"em\">Email đã đăng ký<\/label>\n      <input id=\"em\" type=\"email\" required maxlength=\"120\" autocomplete=\"email\" placeholder=\"ban@example.com\">\n      <label class=\"chk\"><input id=\"ok\" type=\"checkbox\" required> Tôi hiểu tài khoản và dữ liệu liên quan sẽ bị xóa vĩnh viễn.<\/label>\n      <button id=\"go\" type=\"submit\">Gửi yêu cầu xóa tài khoản<\/button>\n      <div id=\"msg\" role=\"status\"><\/div>\n    <\/form>\n\n    <h2>Điều gì xảy ra sau đó<\/h2>\n    <ul>\n      <li>Chúng tôi xóa tài khoản, tin nhắn và danh sách bạn bè gắn với email của bạn trong vòng 30 ngày.<\/li>\n      <li>Dữ liệu lưu trên thiết bị của bạn (ảnh đại diện, hình nền, bài viết trong Sổ tay) không nằm trên máy chủ; bạn có thể xóa bằng cách xóa dữ liệu trang web trong trình duyệt hoặc gỡ ứng dụng.<\/li>\n      <li>Nhật ký chống tấn công có thể được giữ tối đa 30 ngày vì lý do bảo mật.<\/li>\n    <\/ul>\n    <p class=\"mut\"><a href=\"chinh-sach-quyen-rieng-tu.html\">Chính sách quyền riêng tư<\/a> · <a href=\"index.html\">Về VibeSphere<\/a><\/p>\n  <\/div>\n<\/main>\n<script>\n(function(){\n  var API=\"https://white-moon-0fd0.nphi0807.workers.dev\";\n  var f=document.getElementById('f'),msg=document.getElementById('msg'),go=document.getElementById('go');\n  f.addEventListener('submit',function(e){\n    e.preventDefault();\n    var em=document.getElementById('em').value.trim();\n    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(em)){msg.className='bad';msg.textContent='Email không hợp lệ.';return}\n    var last=Number(localStorage.getItem('akam:delreq')||0);\n    if(Date.now()-last<60000){msg.className='bad';msg.textContent='Bạn vừa gửi, hãy đợi 1 phút rồi thử lại.';return}\n    go.disabled=true;msg.className='';msg.textContent='Đang gửi…';\n    fetch(API+'/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},\n      body:JSON.stringify({text:'🗑 YÊU CẦU XÓA TÀI KHOẢN\\nEmail: '+em+'\\nNguồn: trang xóa tài khoản\\nThời gian: '+new Date().toISOString()})})\n    .then(function(r){\n      if(!r.ok)throw 0;\n      try{localStorage.setItem('akam:delreq',String(Date.now()))}catch(x){}\n      msg.className='ok';msg.textContent='Đã nhận yêu cầu. Chúng tôi sẽ xử lý trong vòng 30 ngày.';f.reset();\n    }).catch(function(){msg.className='bad';msg.textContent='Chưa gửi được. Hãy kiểm tra mạng và thử lại.'})\n    .then(function(){go.disabled=false});\n  });\n})();\n<\/script>\n<script>document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';var m={'chinh-sach-quyen-rieng-tu.html':'quyen-rieng-tu','xoa-tai-khoan.html':'xoa-tai-khoan','index.html':'sanh'}[h];if(m){e.preventDefault();parent.location.hash=m}})<\/script><\/body>\n<\/html>\n"},f=null,cur='';
+</script><style id="cokhi-css">
+#ckc{position:absolute;left:0;right:0;top:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#140e22;border-radius:inherit;color:#fff;cursor:pointer;border:0}
+#ckc[hidden],#ckr[hidden]{display:none}
+#ckc svg{width:80%;max-height:75%}
+#ckr{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#fdf6e3;color:#2b2116;font:16px/1.65 system-ui,sans-serif;padding:0 18px 40px}
+#ckr .bar{position:sticky;top:0;display:flex;justify-content:space-between;gap:8px;background:#fdf6e3;padding:12px 0;border-bottom:2px solid #c4151f}
+#ckr button{font:inherit;color:#2b2116;background:#f3e3b8;border:1px solid #c9a95c;border-radius:10px;padding:8px 14px}
+#ckr .toc button{display:block;width:100%;text-align:left;margin:6px 0}
+#ckr table{width:100%;border-collapse:collapse}#ckr td{border:1px solid #c9a95c;padding:6px 8px}#ckr details{background:#f3e3b8;border-radius:10px;padding:10px;margin:14px 0}
+#ckr h2,#ckr h3{color:#a3121b;margin:18px 0 8px}
+#ckr svg{display:block;width:100%;max-width:420px;margin:14px auto;background:#fff;border-radius:10px;fill:none;stroke:#22405f;stroke-width:2}
+#ckr svg text{fill:#a3121b;stroke:none;font:13px system-ui,sans-serif}
+</style>
+<script id="cokhi">
+(function(){
+var S=function(b){return '<svg viewBox="0 0 300 160">'+b+'</svg>'},T=function(x,y,t){return '<text x="'+x+'" y="'+y+'">'+t+'</text>'};
+var B=[['Cơ bản',[
+['Vẽ kỹ thuật',['Ba hình chiếu chính: đứng, bằng, cạnh. Việt Nam thường dùng phép chiếu góc thứ nhất.','Nét liền đậm: cạnh thấy. Nét đứt: cạnh khuất. Nét chấm gạch: đường tâm.','Kích thước ghi theo mm, không ghi lặp.'],S('<path d="M40 20h80v25H75v25H40z"/><rect x="40" y="95" width="80" height="45"/><path d="M75 95v45"/><rect x="180" y="20" width="50" height="50"/><path d="M180 45h50"/>'+T(55,87,'Đứng')+T(55,155,'Bằng')+T(190,87,'Cạnh'))],
+['Dung sai và lắp ghép',['Dung sai T = kích thước lớn nhất − nhỏ nhất.','H7/g6: lắp lỏng, trượt được. H7/k6: lắp trung gian. H7/p6: lắp chặt.','Cấp chính xác càng nhỏ thì càng chính xác và càng tốn công.'],S('<rect x="30" y="35" width="90" height="90"/><circle cx="75" cy="80" r="28"/><rect x="170" y="65" width="100" height="30"/>'+T(55,145,'Lỗ (H)')+T(200,120,'Trục (g, k, p)'))],
+['Vật liệu',['Thép: dưới 2,14% carbon. C45 (khoảng 0,45% C) hay dùng làm trục, bánh răng.','Gang: trên 2,14% C, dễ đúc, giảm rung tốt, giòn hơn thép.','Nhôm nhẹ, dễ cắt. Đồng thau, đồng thanh làm bạc trượt.']],
+['Dụng cụ đo',['Thước cặp: độ chia phổ biến 0,02 hoặc 0,05 mm.','Panme: 0,01 mm. Đồng hồ so: đo độ đảo, độ phẳng.','Lau sạch mặt đo và kiểm tra điểm 0 trước khi đo.'],S('<path d="M20 50h260v18H20z M50 50V20h14v30 M50 68v55h14V68 M110 45h60v30h-60z M110 45V20h-14v30 M110 75v48H96V68"/>'+T(120,100,'Thước cặp'))],
+['An toàn xưởng',['Đeo kính bảo hộ, mặc đồ gọn, buộc tóc.','KHÔNG đeo găng tay, nhẫn khi đứng máy tiện, phay, khoan.','Rút chìa mâm cặp trước khi mở máy. Dừng hẳn máy mới đo, dọn phoi bằng móc hoặc chổi.']]]],
+['Nâng cao',[
+['Sức bền vật liệu',['Ứng suất kéo nén σ = F/A. Cắt khi xoắn trục tròn đặc τ = M/Wp, Wp = πd³/16.','Ứng suất cho phép [σ] = σ giới hạn / hệ số an toàn.','Ví dụ: kéo 10 kN, tiết diện 100 mm² thì σ = 100 MPa.'],S('<path d="M30 140V15 M30 140h250 M30 140L90 55Q120 45 140 60T220 30T265 55"/>'+T(45,30,'σ')+T(260,155,'ε')+T(95,75,'chảy')+T(205,20,'bền'))],
+['Bánh răng và truyền động',['Mô đun m, số răng z: vòng chia d = m·z; đỉnh da = m(z+2); chân df = m(z−2,5) (răng thẳng tiêu chuẩn).','Tỉ số truyền i = z2/z1 = n1/n2. Khoảng cách trục a = m(z1+z2)/2.','Mômen T (N·m) = 9550·P(kW)/n(vòng/phút).'],S('<circle cx="100" cy="80" r="45" stroke-width="10" stroke-dasharray="9 8"/><circle cx="100" cy="80" r="10"/><circle cx="178" cy="80" r="27" stroke-width="10" stroke-dasharray="9 8"/><circle cx="178" cy="80" r="7"/>'+T(80,150,'z1')+T(170,150,'z2'))],
+['Ổ lăn, trục, then',['Ổ bi đỡ: chủ yếu chịu lực hướng kính. Ổ côn: chịu cả hướng kính và dọc trục.','Then truyền mômen giữa trục và bánh răng.','Lắp ổ lăn: ép vào vòng đang lắp chặt, không đóng qua con lăn.']],
+['Nhiệt luyện',['Ủ: làm mềm, dễ cắt. Thường hóa: làm đều tổ chức.','Tôi: nung rồi làm nguội nhanh để tăng cứng (C45 khoảng 820–860°C).','Ram ngay sau tôi để giảm giòn.']]]],
+['Chuyên môn',[
+['Tiện và phay',['Số vòng quay n = 1000·V/(π·D), V tính m/phút, D tính mm.','Ví dụ: V = 100, D = 50 thì n ≈ 637 vòng/phút.','Phay: lượng chạy bàn F = fz·z·n (mm/phút).'],S('<rect x="15" y="35" width="30" height="70"/><rect x="45" y="50" width="90" height="40"/><path d="M95 90l-12 30h24z"/><rect x="200" y="20" width="35" height="60"/><path d="M200 65l35-12 M200 80l35-12 M170 85h100v30H170z"/>'+T(60,145,'Tiện')+T(195,145,'Phay'))],
+['CNC và G-code',['G00 chạy nhanh, G01 cắt thẳng, G02 cung cùng chiều kim đồng hồ, G03 ngược chiều.','M03 quay trục chính, M05 dừng, M08 mở tưới nguội, M30 kết thúc.','Luôn chạy mô phỏng và kiểm tra gốc phôi trước khi cắt thật.']],
+['Hàn',['SMAW (hàn que): cơ động. MIG/MAG: năng suất cao. TIG: mối hàn đẹp, hợp inox, nhôm.','Dùng mặt nạ đúng độ tối, che kín da, thông gió, tránh xa vật dễ cháy.'],S('<path d="M20 120h120l10-22 10 22h120 M150 95L215 20 M140 85l-8-8 M160 85l8-8 M150 80V68"/>'+T(205,45,'que hàn')+T(120,145,'mối hàn'))],
+['Thủy lực, khí nén',['Lực xi lanh F = p·A. Vận tốc v = Q/A.','Ví dụ: p = 6 bar, đường kính 50 mm thì F ≈ 1178 N (chưa trừ ma sát).','Xả hết áp trước khi tháo đường ống.'],S('<rect x="40" y="50" width="160" height="60"/><path d="M110 50v60 M110 80h160 M60 110v30 M180 110v30"/>'+T(65,35,'p × A')+T(240,70,'F'))],
+['Bảo trì',['Khóa nguồn, treo thẻ cảnh báo trước khi sửa.','Bôi trơn đúng loại, đúng lượng; theo dõi tiếng ồn, rung, nhiệt độ.','Tìm nguyên nhân gốc, ghi sổ bảo trì. Số liệu thực tế phải tra tài liệu máy và TCVN/ISO.']]]]];
+var F={};B[0][1].forEach(function(l){F[l[0]]=l[2]});
+B[0][1]=[
+['Cơ khí là gì',['Cơ khí là ngành thiết kế, chế tạo, lắp ráp, vận hành và sửa chữa máy móc, chi tiết kim loại và vật liệu kỹ thuật.','#Các lĩnh vực chính','Chế tạo máy; cơ khí động lực (động cơ, ô tô); cơ điện tử (cơ khí kết hợp điện tử, lập trình); nhiệt lạnh; bảo trì công nghiệp.','#Quy trình làm ra một chi tiết','Nhu cầu → thiết kế và bản vẽ → chọn vật liệu, phôi (đúc, rèn, cán) → lập quy trình công nghệ → gia công (tiện, phay, mài, hàn) → nhiệt luyện → kiểm tra → lắp ráp.','#Đơn vị cần nhớ','Chiều dài trên bản vẽ tính bằng mm. Lực: N. Mômen: N·m. Áp suất, ứng suất: MPa (1 MPa = 1 N/mm²). Công suất: kW.']],
+['Vẽ kỹ thuật',['Bản vẽ là ngôn ngữ chung của người thiết kế và người thợ: cho biết hình dạng, kích thước, độ chính xác và vật liệu.','#Khổ giấy, tỉ lệ, khung tên','A0 là 841 × 1189 mm, chia đôi liên tiếp được A1, A2, A3, A4 (210 × 297 mm). Tỉ lệ 1:2 là thu nhỏ, 2:1 là phóng to; số kích thước luôn là kích thước thật. Khung tên ghi tên chi tiết, vật liệu, tỉ lệ, người vẽ.','#Hình chiếu','Hình chiếu đứng nhìn từ trước, hình chiếu bằng nhìn từ trên, hình chiếu cạnh nhìn từ bên. Theo phép chiếu góc thứ nhất, hình bằng đặt dưới hình đứng, hình nhìn từ trái đặt bên phải. Các hình phải dóng thẳng nhau.','#Đường nét','Liền đậm: cạnh thấy. Liền mảnh: đường kích thước, đường gạch mặt cắt. Đứt: cạnh khuất. Chấm gạch mảnh: đường tâm, trục đối xứng.','#Mặt cắt và ghi kích thước','Mặt cắt là tưởng tượng cắt vật để thấy bên trong, phần bị cắt được gạch chéo. Ø là đường kính, R là bán kính, M10 là ren hệ mét đường kính 10 mm. Mỗi kích thước chỉ ghi một lần, ở hình thể hiện rõ nhất.','#Cách đọc bản vẽ','Đọc khung tên trước, rồi hình dung khối từ các hình chiếu, sau đó đến kích thước, dung sai, độ nhám và yêu cầu kỹ thuật.'],F['Vẽ kỹ thuật']],
+['Dung sai và lắp ghép',['Không thể gia công đúng tuyệt đối, nên bản vẽ cho phép kích thước nằm trong một khoảng. Độ rộng khoảng đó là dung sai.','#Khái niệm','Kích thước danh nghĩa là số ghi gốc. Sai lệch trên và dưới là mức được phép lớn hơn hoặc nhỏ hơn. Dung sai = sai lệch trên − sai lệch dưới.','#Ký hiệu ISO 286','Chữ cho biết vị trí miền dung sai (chữ hoa cho lỗ, chữ thường cho trục), số cho biết cấp chính xác. Ø30H7 là lỗ từ 30,000 đến 30,021 mm.','#Ba kiểu lắp với lỗ Ø30H7','Lỏng g6: trục 29,980–29,993, luôn có khe hở, dùng cho chỗ trượt, quay chậm cần định tâm.','Trung gian k6: trục 30,002–30,015, có thể hở nhẹ hoặc dôi nhẹ, dùng cho bánh răng, puli có then.','Chặt p6: trục 30,022–30,035, luôn có độ dôi, phải ép hoặc nung nóng lỗ để lắp.','#Độ nhám bề mặt','Ra tính bằng µm, số càng nhỏ bề mặt càng nhẵn. Tham khảo: tiện thô khoảng 6,3–12,5; tiện tinh 1,6–3,2; mài 0,4–1,6.'],F['Dung sai và lắp ghép']],
+['Vật liệu',['Chọn vật liệu theo tải trọng, môi trường, khả năng gia công và giá thành.','#Cơ tính','Độ bền: chịu lực không hỏng. Độ cứng: chống lún, chống mòn. Độ dẻo: biến dạng được trước khi đứt. Độ dai: chịu va đập.','#Thép','Hợp kim sắt và carbon (dưới 2,14% C). Carbon càng nhiều càng cứng nhưng kém dẻo, khó hàn. CT3 dùng làm kết cấu; C45 làm trục, bánh răng; 40Cr cho trục chịu tải lớn; inox 304 (khoảng 18% Cr, 8% Ni) chống gỉ tốt.','#Gang','Trên 2,14% C. Gang xám dễ đúc, giảm rung tốt, giòn; dùng làm thân máy, vỏ hộp số. Gang cầu dẻo và bền hơn.','#Kim loại màu và phi kim','Nhôm (khối lượng riêng 2,7 g/cm³, so với thép 7,85) nhẹ, dễ cắt. Đồng thau (Cu–Zn) làm van, khớp nối; đồng thanh (Cu–Sn) làm bạc trượt. Nhựa POM làm bánh răng nhỏ; cao su làm phớt.']],
+['Dụng cụ đo',['Đo đúng là điều kiện để làm đúng. Chọn dụng cụ có độ chia nhỏ hơn nhiều so với dung sai cần kiểm tra.','#Thước cặp','Đo đường kính ngoài, lỗ, chiều sâu. Đọc: lấy số mm trên thước chính ngay trước vạch 0 của du xích, cộng với vạch du xích trùng khít nhất nhân độ chia. Ví dụ độ chia 0,02: 24 mm, vạch thứ 17 trùng thì được 24,34 mm.','#Panme','Vít có bước 0,5 mm, thước tròn chia 50 vạch nên mỗi vạch là 0,01 mm. Xoay núm cóc để lực đo đều.','#Đồng hồ so, thước khác','Đồng hồ so đo độ đảo, độ phẳng bằng cách so sánh. Calip kiểm tra nhanh đạt hay không đạt. Ke vuông, thước đo góc kiểm tra góc.','#Sai số thường gặp','Mặt đo bẩn, điểm 0 lệch, đặt nghiêng, nhìn xéo, đo khi phôi còn nóng. Nhiệt độ đo chuẩn là 20°C.'],F['Dụng cụ đo']],
+['An toàn xưởng',['Phần lớn tai nạn đến từ chủ quan. Chỉ vận hành máy khi đã được hướng dẫn và cho phép.','#Bảo hộ','Kính, giày mũi cứng, quần áo gọn; buộc tóc; bỏ nhẫn, đồng hồ, dây chuyền. Không đeo găng khi đứng máy có bộ phận quay. Nơi ồn phải đeo nút tai.','#Trước khi chạy máy','Kiểm tra che chắn và nút dừng khẩn; kẹp chặt phôi, dao; rút chìa mâm cặp; không để đồ trên băng máy.','#Khi máy chạy','Không đo, không sờ, không gỡ phoi bằng tay; không rời máy. Phoi sắc và nóng, dọn bằng móc hoặc chổi sau khi máy dừng hẳn.','#Khi có sự cố','Bấm dừng khẩn, ngắt nguồn, báo người phụ trách. Người bị điện giật: ngắt điện trước khi chạm vào, gọi cấp cứu 115.']]];
+var L=[];B.forEach(function(g){g[1].forEach(function(l){L.push(l)})});
+var H=function(t){return '<h3>'+t+'</h3>'},P=function(t){return '<p>'+t+'</p>'},TB=function(rows){return '<table>'+rows.map(function(r){return '<tr><td>'+r.split('|').join('</td><td>')+'</td></tr>'}).join('')+'</table>'},Q=function(q,a){return '<details><summary>'+q+'</summary><p>'+a+'</p></details>'};
+var X=[
+H('1. Bản vẽ dùng để làm gì')+P('Là ngôn ngữ chung giữa người thiết kế và người chế tạo: cho biết hình dạng, kích thước, dung sai, độ nhám và vật liệu của chi tiết.')+H('2. Khổ giấy và tỉ lệ')+TB(['A4|210 × 297 mm','A3|297 × 420 mm','A0|841 × 1189 mm','Tỉ lệ 1:2|thu nhỏ','Tỉ lệ 2:1|phóng to'])+P('Dù vẽ ở tỉ lệ nào, số ghi vẫn là kích thước thật.')+H('3. Hình cắt và mặt cắt')+P('Dùng để thấy bên trong. Hình cắt vẽ cả phần nằm trên và sau mặt phẳng cắt; mặt cắt chỉ vẽ phần mặt phẳng cắt đi qua. Phần đặc bị cắt được gạch nghiêng, thường 45°.')+H('4. Trình tự đọc bản vẽ')+P('Khung tên → các hình chiếu, hình cắt → kích thước → dung sai, độ nhám → yêu cầu kỹ thuật.')+Q('Bài tập: tỉ lệ 1:2, đoạn ghi 80 dài bao nhiêu trên giấy?','40 mm. Số ghi trên bản vẽ vẫn là 80.'),
+H('1. Khái niệm')+P('Kích thước danh nghĩa D, sai lệch trên ES (es), sai lệch dưới EI (ei). Chữ hoa dùng cho lỗ, chữ thường cho trục. Dung sai T = ES − EI.')+H('2. Bảng tra Ø trên 18 đến 30 mm (µm)')+TB(['H7|+21 / 0','g6|−7 / −20','k6|+15 / +2','p6|+35 / +22'])+P('1 µm = 0,001 mm. Cỡ đường kính khác phải tra bảng ISO 286.')+H('3. Ví dụ Ø25 H7/g6')+P('Lỗ từ 25,000 đến 25,021; trục từ 24,980 đến 24,993. Khe hở nhỏ nhất 0,007 mm, lớn nhất 0,041 mm.')+H('4. Độ nhám Ra thường đạt (µm)')+TB(['Tiện thô|6,3 – 12,5','Tiện tinh|1,6 – 3,2','Mài|0,2 – 0,8'])+Q('Bài tập: Ø25 H7/p6 có độ dôi bao nhiêu?','Nhỏ nhất 22 − 21 = 1 µm, lớn nhất 35 − 0 = 35 µm.'),
+H('1. Cơ tính cần biết')+P('Độ bền: chịu lực không phá hủy. Độ cứng: chống lún, chống mòn (đo HB, HRC). Độ dẻo: biến dạng được trước khi gãy. Độ dai: chịu va đập.')+H('2. Mác thường gặp')+TB(['CT3|thép kết cấu: khung, dầm','C45|trục, bánh răng, then','40Cr|trục, chi tiết chịu tải lớn','SUS304|inox, chống gỉ','GX15-32|gang xám: thân máy'])+H('3. Khối lượng riêng (g/cm³)')+TB(['Thép|7,85','Gang xám|khoảng 7,2','Nhôm|2,7','Đồng|8,9'])+H('4. Ví dụ tính khối lượng phôi')+P('Thép tròn Ø50 dài 200 mm: V = π × 2,5² × 20 ≈ 392,7 cm³; m ≈ 392,7 × 7,85 ≈ 3,08 kg.')+Q('Bài tập: cùng phôi đó bằng nhôm nặng bao nhiêu?','392,7 × 2,7 ≈ 1,06 kg.'),
+H('1. Đọc thước cặp 0,02 mm')+P('Đọc số mm nguyên trên thân, bên trái vạch 0 của du xích. Tìm vạch du xích trùng khít với một vạch trên thân, lấy số thứ tự vạch (đếm từ 0) nhân 0,02.')+P('Ví dụ: 23 mm, vạch thứ 17 trùng: 23 + 17 × 0,02 = 23,34 mm.')+H('2. Đọc panme 0,01 mm')+P('Bước ren 0,5 mm, ống quay chia 50 vạch. Ví dụ ống chính 12,5 mm, ống quay vạch 28: 12,5 + 0,28 = 12,78 mm.')+H('3. Lỗi hay gặp')+P('Không kiểm tra điểm 0, đo lệch trục, ép quá mạnh, đo khi phôi còn nóng. Với panme, siết bằng núm cóc.')+Q('Bài tập: thước cặp 41 mm, vạch thứ 30 trùng. Kết quả?','41 + 30 × 0,02 = 41,60 mm.'),
+H('1. Trước khi làm')+P('Được hướng dẫn về máy, biết vị trí nút dừng khẩn cấp và cầu dao. Kiểm tra che chắn, kẹp chặt phôi và dao.')+H('2. Khi máy chạy')+P('Không đứng thẳng hàng với hướng phoi hoặc đá mài văng, không dùng tay hãm trục chính, không rời máy đang chạy.')+H('3. Khi có sự cố')+P('Dừng khẩn cấp, ngắt điện, báo người phụ trách. Điện giật: ngắt nguồn trước khi chạm vào nạn nhân, gọi 115.')+Q('Câu hỏi: vì sao không đeo găng khi đứng máy tiện?','Găng dễ bị cuốn vào phần đang quay, kéo theo cả bàn tay.')];
+var r=document.createElement('div');r.id='ckr';r.hidden=true;document.body.appendChild(r);
+function show(i){
+ var h='<div class="bar"><button data-a="x">✕ Đóng</button>'+(i>=0?'<button data-a="m">☰ Mục lục</button>':'')+'</div>';
+ if(i<0){var n=0;h+='<h2>Cơ khí</h2><div class="toc">';B.forEach(function(g){h+='<h3>'+g[0]+'</h3>';g[1].forEach(function(l){h+='<button data-i="'+n+'">'+(n+1)+'. '+l[0]+'</button>';n++})});h+='</div>'}
+ else{var l=L[i];h+='<h2>'+l[0]+'</h2>'+(l[2]||'')+l[1].map(function(x){return x[0]==='#'?'<h3>'+x.slice(1)+'</h3>':'<p>'+x+'</p>'}).join('')+''+(X[i]||'')+'<div class="bar" style="position:static;border:0">'+(i?'<button data-i="'+(i-1)+'">‹ Trước</button>':'<span></span>')+(i<L.length-1?'<button data-i="'+(i+1)+'">Sau ›</button>':'')+'</div>'}
+ r.innerHTML=h;r.hidden=false;r.scrollTop=0}
+r.onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.a==='x')r.hidden=true;else show(b.dataset.a==='m'?-1:+b.dataset.i)};
+addEventListener('hashchange',function(){r.hidden=true});
+function cover(on){
+ var box=document.getElementById('punf');if(!box)return;var c=document.getElementById('ckc');
+ if(!on){if(c)c.hidden=true;return}
+ if(!c){c=document.createElement('button');c.type='button';c.id='ckc';
+  var o=box.querySelector('.punf__book'),a=o?o.innerHTML.replace(/bk-/g,'ck-'):'',n=0;
+  a=a.replace(/(<text[^>]*>)[^<]*(<\/text>)/g,function(m,p,q){return p+(n++%2?'KHÍ':'CƠ')+q});
+  c.innerHTML=(n?a:'<div style="font:900 40px system-ui;padding:60px 30px;background:#e8333c;color:#ffc83d;border-radius:8px 16px 16px 8px">CƠ KHÍ</div>')+'<span>Chạm vào sách để đọc</span>';
+  c.onclick=function(e){e.stopPropagation();show(-1)};
+  if(getComputedStyle(box).position==='static')box.style.position='relative';box.appendChild(c)}
+ c.hidden=false;var h=box.querySelector('.punf__hotbar');c.style.bottom=(h?box.getBoundingClientRect().bottom-h.getBoundingClientRect().top+4:80)+'px'}
+document.addEventListener('click',function(e){var s=e.target.closest&&e.target.closest('#punf .punf__slot');if(s)cover([].indexOf.call(document.querySelectorAll('#punf .punf__slot'),s)===1)},true);
+})();
+</script>
+<script id="gop-trang">(function(){var P={"#quyen-rieng-tu": "<!doctype html>\n<html lang=\"vi\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Chính sách quyền riêng tư · VibeSphere<\/title>\n<meta name=\"robots\" content=\"index,follow\">\n<style>\n  :root{color-scheme:dark light;--bg:#0f1117;--card:#181b24;--tx:#e9ecf4;--mut:#9aa3b5;--ac:#6c8cff;--br:rgba(255,255,255,.12)}\n  @media (prefers-color-scheme:light){:root{--bg:#f4f6fb;--card:#fff;--tx:#161a24;--mut:#566074;--br:rgba(0,0,0,.12)}}\n  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}\n  main{max-width:760px;margin:0 auto;padding:20px 16px 56px}\n  header{display:flex;align-items:center;gap:12px;margin-bottom:8px}\n  header img{width:48px;height:48px;border-radius:12px}\n  h1{font-size:1.5rem;margin:0} h2{font-size:1.1rem;margin:26px 0 6px;color:var(--ac)}\n  p,li{color:var(--tx)} .mut{color:var(--mut);font-size:.9rem}\n  section{background:var(--card);border:1px solid var(--br);border-radius:14px;padding:4px 18px 16px;margin-top:14px}\n  a{color:var(--ac)} ul{padding-left:20px}\n  mark{background:#ffd54a;color:#222;padding:0 4px;border-radius:4px}\n<\/style>\n<\/head>\n<body>\n<main>\n  <header><img src=\"icon-192.png\" alt=\"VibeSphere\"><div><h1>Chính sách quyền riêng tư<\/h1><div class=\"mut\">VibeSphere · cập nhật lần cuối: 21/12/2026<\/div><\/div><\/header>\n\n  <section>\n    <h2>1. VibeSphere là gì<\/h2>\n    <p>VibeSphere là ứng dụng giải trí tổng hợp: nhắn tin, nghe nhạc, làm beat và thu âm, chơi game, đọc tin tức và trò chuyện với trợ lý AI. Chính sách này giải thích chúng tôi thu thập và sử dụng thông tin nào khi bạn dùng ứng dụng.<\/p>\n\n    <h2>2. Thông tin chúng tôi xử lý<\/h2>\n    <ul>\n      <li><b>Tài khoản:<\/b> địa chỉ email, tên hiển thị và mật khẩu (đăng ký bằng email) hoặc thông tin cơ bản từ Google (khi đăng nhập bằng Google).<\/li>\n      <li><b>Tin nhắn và danh sách bạn bè:<\/b> nội dung bạn gửi trong mục Tin nhắn, để chuyển đến người nhận.<\/li>\n      <li><b>Tệp, ảnh, video bạn gửi:<\/b> tối đa 10 MB mỗi tệp, được kiểm tra an toàn trước khi gửi.<\/li>\n      <li><b>Dữ liệu lưu trên thiết bị:<\/b> ảnh đại diện, hình nền, bài nhạc yêu thích, bài viết trong Sổ tay, cài đặt. Phần này nằm trong bộ nhớ của trình duyệt/thiết bị của bạn.<\/li>\n      <li><b>Thu âm:<\/b> khi bạn dùng Phòng Thu Âm, âm thanh được ghi và xử lý ngay trên thiết bị. VibeSphere không tải bản thu lên máy chủ; bản thu chỉ rời thiết bị khi bạn tự tải về hoặc gửi đi.<\/li>\n      <li><b>Trò chuyện với AI:<\/b> nội dung bạn nhập cho trợ lý AI được gửi đến dịch vụ AI để tạo câu trả lời.<\/li>\n      <li><b>Dữ liệu kỹ thuật:<\/b> địa chỉ IP và thông tin lỗi, dùng để chống lạm dụng và sửa lỗi.<\/li>\n    <\/ul>\n\n    <h2>3. Mục đích sử dụng<\/h2>\n    <p>Để vận hành các tính năng bạn dùng, bảo vệ tài khoản và ngăn chặn tấn công, gửi mã xác minh hoặc thông báo cần thiết, và cải thiện ứng dụng. Chúng tôi không bán dữ liệu cá nhân và không dùng dữ liệu của bạn để quảng cáo.<\/p>\n\n    <h2>4. Dịch vụ bên thứ ba<\/h2>\n    <p>Ứng dụng dùng hoặc nhúng các dịch vụ bên ngoài, mỗi bên có chính sách riêng: Cloudflare (máy chủ và lưu trữ), GitHub Pages (phát hành trang web), Google (đăng nhập, dịch), dịch vụ AI, và trình phát nhúng của YouTube, Spotify, SoundCloud cùng các nguồn nhạc, video khác. Khi bạn mở nội dung nhúng, nhà cung cấp đó có thể nhận một số thông tin kỹ thuật theo chính sách của họ.<\/p>\n\n    <h2>5. Lưu giữ và xoá dữ liệu<\/h2>\n    <p>Chúng tôi giữ dữ liệu tài khoản và tin nhắn chừng nào tài khoản còn tồn tại. Bạn có thể yêu cầu <b>xoá tài khoản và toàn bộ dữ liệu liên quan<\/b> bất cứ lúc nào ngay trong ứng dụng (👤 → 🗑 Xóa tài khoản) hoặc gửi yêu cầu tại <a href=\"xoa-tai-khoan.html\">trang yêu cầu xóa tài khoản<\/a>; chúng tôi xử lý trong vòng 30 ngày. Dữ liệu lưu trên thiết bị có thể xoá bằng cách xoá dữ liệu trang web trong cài đặt trình duyệt hoặc gỡ ứng dụng.<\/p>\n\n    <h2>6. Bảo mật<\/h2>\n    <p>Chúng tôi dùng kết nối mã hoá HTTPS, giới hạn số lần đăng nhập sai, kiểm tra tệp tải lên và các biện pháp chống tấn công phổ biến. Không hệ thống nào an toàn tuyệt đối; hãy dùng mật khẩu mạnh và không chia sẻ mã đăng nhập.<\/p>\n\n    <h2>7. Quyền truy cập thiết bị<\/h2>\n    <p>Micro chỉ được dùng khi bạn bấm thu âm và bạn đã cho phép. Bạn có thể thu hồi quyền bất cứ lúc nào trong cài đặt thiết bị hoặc trình duyệt.<\/p>\n\n    <h2>8. Trẻ em<\/h2>\n    <p>VibeSphere không dành cho trẻ dưới 13 tuổi. Nếu bạn là phụ huynh và phát hiện con đã tạo tài khoản, hãy gửi yêu cầu xóa tại trang yêu cầu xóa tài khoản.<\/p>\n\n    <h2>9. Thay đổi chính sách<\/h2>\n    <p>Khi chính sách thay đổi, chúng tôi cập nhật ngày ở đầu trang này. Tiếp tục dùng ứng dụng nghĩa là bạn đồng ý với phiên bản mới.<\/p>\n\n    <h2>10. Liên hệ<\/h2>\n    <p>Mọi câu hỏi về quyền riêng tư, hãy gửi qua mục <b>Góp ý &amp; Báo lỗi<\/b> trong ứng dụng. Muốn xóa tài khoản: <a href=\"xoa-tai-khoan.html\">gửi yêu cầu tại đây<\/a>.<\/p>\n  <\/section>\n  <p class=\"mut\" style=\"text-align:center;margin-top:18px\"><a href=\"index.html\">← Về VibeSphere<\/a><\/p>\n<\/main>\n<script>document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';var m={'chinh-sach-quyen-rieng-tu.html':'quyen-rieng-tu','xoa-tai-khoan.html':'xoa-tai-khoan','index.html':'sanh'}[h];if(m){e.preventDefault();parent.location.hash=m}})<\/script><\/body>\n<\/html>\n", "#xoa-tai-khoan": "<!doctype html>\n<html lang=\"vi\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Yêu cầu xóa tài khoản · VibeSphere<\/title>\n<style>\n  :root{color-scheme:dark light;--bg:#0f1117;--card:#181b24;--tx:#e9ecf4;--mut:#9aa3b5;--ac:#6c8cff;--br:rgba(255,255,255,.14);--bad:#ff6b6b;--ok:#3ddc97}\n  @media (prefers-color-scheme:light){:root{--bg:#f4f6fb;--card:#fff;--tx:#161a24;--mut:#566074;--br:rgba(0,0,0,.14)}}\n  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}\n  main{max-width:640px;margin:0 auto;padding:20px 16px 56px}\n  header{display:flex;align-items:center;gap:12px} header img{width:48px;height:48px;border-radius:12px}\n  h1{font-size:1.4rem;margin:0} h2{font-size:1.05rem;margin:22px 0 6px;color:var(--ac)}\n  .card{background:var(--card);border:1px solid var(--br);border-radius:14px;padding:6px 18px 18px;margin-top:14px}\n  .mut{color:var(--mut);font-size:.9rem} a{color:var(--ac)} ul{padding-left:20px}\n  label{display:block;margin:12px 0 4px;font-weight:600}\n  input[type=email]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--br);background:transparent;color:inherit;font:inherit}\n  .chk{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-weight:400} .chk input{margin-top:6px}\n  button{margin-top:16px;width:100%;padding:13px;border:0;border-radius:10px;background:var(--bad);color:#fff;font:inherit;font-weight:700;cursor:pointer}\n  button:disabled{opacity:.55;cursor:not-allowed}\n  #msg{margin-top:12px;font-weight:600} .ok{color:var(--ok)} .bad{color:var(--bad)}\n<\/style>\n<\/head>\n<body>\n<main>\n  <header><img src=\"icon-192.png\" alt=\"VibeSphere\"><div><h1>Yêu cầu xóa tài khoản<\/h1><div class=\"mut\">VibeSphere<\/div><\/div><\/header>\n\n  <div class=\"card\">\n    <h2>Cách 1: xóa ngay trong ứng dụng<\/h2>\n    <p>Mở VibeSphere, bấm biểu tượng 👤, chọn <b>🗑 Xóa tài khoản<\/b> và gõ chữ XOA để xác nhận.<\/p>\n\n    <h2>Cách 2: gửi yêu cầu tại đây<\/h2>\n    <p>Dùng khi bạn không mở được ứng dụng. Điền đúng email đã đăng ký tài khoản.<\/p>\n    <form id=\"f\" autocomplete=\"on\">\n      <label for=\"em\">Email đã đăng ký<\/label>\n      <input id=\"em\" type=\"email\" required maxlength=\"120\" autocomplete=\"email\" placeholder=\"ban@example.com\">\n      <label class=\"chk\"><input id=\"ok\" type=\"checkbox\" required> Tôi hiểu tài khoản và dữ liệu liên quan sẽ bị xóa vĩnh viễn.<\/label>\n      <button id=\"go\" type=\"submit\">Gửi yêu cầu xóa tài khoản<\/button>\n      <div id=\"msg\" role=\"status\"><\/div>\n    <\/form>\n\n    <h2>Điều gì xảy ra sau đó<\/h2>\n    <ul>\n      <li>Chúng tôi xóa tài khoản, tin nhắn và danh sách bạn bè gắn với email của bạn trong vòng 30 ngày.<\/li>\n      <li>Dữ liệu lưu trên thiết bị của bạn (ảnh đại diện, hình nền, bài viết trong Sổ tay) không nằm trên máy chủ; bạn có thể xóa bằng cách xóa dữ liệu trang web trong trình duyệt hoặc gỡ ứng dụng.<\/li>\n      <li>Nhật ký chống tấn công có thể được giữ tối đa 30 ngày vì lý do bảo mật.<\/li>\n    <\/ul>\n    <p class=\"mut\"><a href=\"chinh-sach-quyen-rieng-tu.html\">Chính sách quyền riêng tư<\/a> · <a href=\"index.html\">Về VibeSphere<\/a><\/p>\n  <\/div>\n<\/main>\n<script>\n(function(){\n  var API=\"https://white-moon-0fd0.nphi0807.workers.dev\";\n  var f=document.getElementById('f'),msg=document.getElementById('msg'),go=document.getElementById('go');\n  f.addEventListener('submit',function(e){\n    e.preventDefault();\n    var em=document.getElementById('em').value.trim();\n    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(em)){msg.className='bad';msg.textContent='Email không hợp lệ.';return}\n    var last=Number(localStorage.getItem('akam:delreq')||0);\n    if(Date.now()-last<60000){msg.className='bad';msg.textContent='Bạn vừa gửi, hãy đợi 1 phút rồi thử lại.';return}\n    go.disabled=true;msg.className='';msg.textContent='Đang gửi…';\n    fetch(API+'/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},\n      body:JSON.stringify({text:'🗑 YÊU CẦU XÓA TÀI KHOẢN\\nEmail: '+em+'\\nNguồn: trang xóa tài khoản\\nThời gian: '+new Date().toISOString()})})\n    .then(function(r){\n      if(!r.ok)throw 0;\n      try{localStorage.setItem('akam:delreq',String(Date.now()))}catch(x){}\n      msg.className='ok';msg.textContent='Đã nhận yêu cầu. Chúng tôi sẽ xử lý trong vòng 30 ngày.';f.reset();\n    }).catch(function(){msg.className='bad';msg.textContent='Chưa gửi được. Hãy kiểm tra mạng và thử lại.'})\n    .then(function(){go.disabled=false});\n  });\n})();\n<\/script>\n<script>document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';var m={'chinh-sach-quyen-rieng-tu.html':'quyen-rieng-tu','xoa-tai-khoan.html':'xoa-tai-khoan','index.html':'sanh'}[h];if(m){e.preventDefault();parent.location.hash=m}})<\/script><\/body>\n<\/html>\n"},f=null,cur='';
 function show(){var h=location.hash;if(h===cur)return;if(f){f.remove();f=null}cur=h;if(!P.hasOwnProperty(h))return;
 f=document.createElement('iframe');f.title=h==='#xoa-tai-khoan'?'Yêu cầu xóa tài khoản':'Chính sách quyền riêng tư';
 f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#0f1117';f.srcdoc=P[h];document.documentElement.appendChild(f)}
