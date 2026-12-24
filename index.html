@@ -1807,8 +1807,10 @@ let sim=null,code="",ten="";
 const HD='Bạn viết JavaScript để vẽ hoặc mô phỏng điều người dùng mô tả lên canvas 2D. Đã có sẵn biến c (canvas), x (context 2D), W và H (kích thước hiện tại, đọc lại mỗi khung hình). Chỉ trả về mã JavaScript, không giải thích. Vẽ đẹp, chi tiết, tô màu, có nền. Dùng requestAnimationFrame cho chuyển động; mô phỏng phải đúng quy luật (trọng lực, va chạm, quỹ đạo...) và có chữ chú thích ngắn tiếng Việt. Muốn 3D thì tự chiếu phối cảnh. Cho chạm hoặc kéo để tương tác bằng sự kiện pointer. Không dùng thư viện, mạng, ảnh ngoài hay alert. Tối đa khoảng 200 dòng.';
 async function goiAI(msgs,signal){
   let k="";try{k=JSON.parse(localStorage.getItem("akam:ak"))||""}catch(e){k=localStorage.getItem("akam:ak")||""}
-  const r=k?await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal,headers:{"x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true","content-type":"application/json"},body:JSON.stringify({model:"claude-sonnet-5-6",max_tokens:12000,system:HD,messages:msgs})})
+  const goi=async()=>k?await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal,headers:{"x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true","content-type":"application/json"},body:JSON.stringify({model:"claude-sonnet-5-6",max_tokens:12000,system:HD,messages:msgs})})
    :await fetch("https://text.pollinations.ai/openai",{method:"POST",signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai-fast",messages:[{role:"system",content:HD}].concat(msgs)})});
+  let r=await goi();
+  for(let n=1;n<=3&&[429,502,503,529].includes(r.status);n++){await new Promise(ok=>setTimeout(ok,n*4000));if(signal&&signal.aborted)break;r=await goi()}
   if(!r.ok)throw new Error("lỗi "+r.status);
   const j=await r.json();
   if(j.stop_reason==="max_tokens")throw new Error("hình quá phức tạp, hãy mô tả gọn hơn");
@@ -6874,7 +6876,7 @@ $("fsend").onclick=async()=>{
     /* trò chuyện cơ bản, không cần khóa */
     const say1=r=>({reply:r,steps:steps}),any=a=>a[Math.floor(Math.random()*a.length)];
     const M=L.replace(/[.?!,]+$/,"").replace(/\s+(đi|nhé|nha|lên|giúp (mình|tôi))$/,"");
-    const ve=T.normalize("NFC").replace(/^(young ?man|jarvis)[,:\s]+/i,"").match(/^(?:hãy )?(?:vẽ|mô phỏng)\s+(.+)/i);
+    const ve=T.normalize("NFC").replace(/^(young ?man|jarvis)[,:\s]+/i,"").replace(/\s+cho (?:tôi|mình)(?: xem)?(?=[.?!]*$)/i,"").match(/^(?:hãy )?(?:vẽ|mô phỏng)\s+(.+)/i);
     if(ve){const x=await use("draw_sim",{description:ve[1]});return{reply:x.o,steps:steps}}
     /* "mở trang/mục X": chuyển đúng trang, không nhầm thành mở nhạc */
     const TR=[["sanh","sảnh|trang chủ"],["bao","tin tức|báo"],["trang","trang sức"],["thoitrang","thời trang"],["game","game|trò chơi"],["caidat","cài đặt"],["gopy","góp ý"],["sotay","sổ tay(?: viết nhạc)?"],["sach","sách"],["congnghe","công nghệ"],["thinghiem","thí nghiệm"],["beat","gia sư(?: fl studio)?|fl studio"],["caocap","cao cấp"],["nhac","(?:trang|mục|phần) nhạc"]].find(x=>new RegExp("(?:mở|vào|chuyển (?:sang|đến|tới)) (?:(?:cho (?:tôi|mình) )?)(?:(?:trang|mục|phần) )?(?:"+x[1]+")$").test(M));
@@ -9311,6 +9313,8 @@ const TSINFO={
 "ts-dh":[["Rolex Day-Date 40 (vàng 18K)","Vàng 18K nguyên khối, tùy dây","Từ ≈ 38.000 USD (giá niêm yết)","Rolex SA","Thụy Sĩ",4.8,"Rolex_Day-Date"],
  ["Patek Philippe Henry Graves Supercomplication (vàng 18K)","Đồng hồ bỏ túi vàng 18K","24 triệu USD (đấu giá 2014)","Patek Philippe","Thụy Sĩ",4.9,"Patek_Philippe_Henry_Graves_Supercomplication"]]
 };
+/* món mới thêm: cùng dạng với món cũ, không gắn sao */
+for(const [k,v] of Object.entries({"ts-kc":[["Kim cương Regent","140,64 carat (≈ 28,1 g)","Vô giá (bảo tàng Louvre)","Thiên nhiên","Ấn Độ, nay ở Pháp",0,"Regent_Diamond"],["Kim cương Orlov","189,62 carat (≈ 37,9 g)","Vô giá (Điện Kremlin)","Thiên nhiên","Ấn Độ, nay ở Nga",0,"Orlov_(diamond)"]],"ts-vang":[["Xu vàng American Eagle 1 oz (22K)","33,93 g","Theo giá vàng thế giới","United States Mint","Mỹ",0,"American_Gold_Eagle"],["Xu vàng Britannia 1 oz (9999)","31,1 g","Theo giá vàng thế giới","The Royal Mint","Anh",0,""]],"ts-hang":[["Vòng cổ Vintage Alhambra (Van Cleef & Arpels)","Tùy mẫu","Tùy mẫu (xem giá tại hãng)","Van Cleef & Arpels","Pháp",0,""]],"ts-vc":[["Vòng cổ Patiala","≈ 2.930 viên kim cương","Không công bố","Cartier","Làm tại Pháp cho Ấn Độ",0,"Patiala_Necklace"]],"ts-vt":[["Vòng tay Tiffany T (vàng 18K)","Tùy mẫu và cỡ tay","Tùy mẫu (xem giá tại Tiffany)","Tiffany & Co.","Mỹ",0,""]],"ts-nhan":[["Nhẫn Trinity (vàng 18K)","Tùy mẫu và cỡ tay","Tùy mẫu (xem giá tại Cartier)","Cartier","Pháp",0,""]],"ts-dq":[["Hồng ngọc Sunrise Ruby","25,59 carat (≈ 5,1 g)","≈ 30 triệu USD (đấu giá 2015)","Thiên nhiên – gắn nhẫn bởi Cartier","Myanmar",0,"Sunrise_Ruby"],["Sapphire Blue Belle of Asia","392,52 carat (≈ 78,5 g)","≈ 17 triệu USD (đấu giá 2014)","Thiên nhiên","Sri Lanka",0,""]],"ts-dh":[["Rolex Daytona “Paul Newman”","Đồng hồ đeo tay thép","≈ 17,8 triệu USD (đấu giá 2017)","Rolex","Thụy Sĩ",0,""],["Patek Philippe Grandmaster Chime 6300A","Đồng hồ đeo tay thép","31 triệu franc Thụy Sĩ (đấu giá 2019)","Patek Philippe","Thụy Sĩ",0,""]]}))TSINFO[k].push(...v);
 function rateEl(v){
   const n=Math.max(0,Math.min(5,+v||0)),s=mk("span",null,"a rate");
   s.title="Đánh giá tham khảo: "+n.toFixed(1)+"/5 sao";s.setAttribute("aria-label","Đánh giá "+n.toFixed(1)+" trên 5 sao");
@@ -9323,7 +9327,7 @@ function specLi(r,k,n){
   const w=mk("div",null,"tx"),dl=mk("dl",null,"spec");
   w.appendChild(mk("b",r[0],"tsn"));
   ["Trọng lượng","Giá trị","NSX","Quốc tịch"].forEach((l,i)=>{dl.appendChild(mk("dt",l));dl.appendChild(mk("dd",r[i+1]))});
-  w.appendChild(dl);w.appendChild(rateEl(r[5]||4.5));li.appendChild(w);return li;
+  w.appendChild(dl);if(r[5]!==0)w.appendChild(rateEl(r[5]||4.5));li.appendChild(w);return li;
 }
 /* Ảnh thật, nét: Wikipedia (ảnh gốc) -> ảnh tìm theo tên trên Bing -> ảnh có sẵn; hỏng hết thì ẩn. Ấn ảnh để phóng to */
 const bingTh=(q,w)=>"https://tse1.mm.bing.net/th?q="+encodeURIComponent(String(q).slice(0,120))+"&w="+w+"&c=7&rs=1&p=0";
@@ -9392,8 +9396,73 @@ async function capNhatTin(gid,sid,note,ds,force){
     ghi("Tin mới tự cập nhật mỗi 5 phút"+(t?" · lần cuối "+hhmm(t):""));
   }
 }
+/* ----- Giá tự cập nhật: tỷ giá USD và giá vàng thế giới, làm mới mỗi 5 phút khi đang mở trang ----- */
+const tienVN=v=>v>=1e9?(v/1e9).toLocaleString("vi-VN",{maximumFractionDigits:1})+" tỷ đồng":(v/1e6).toLocaleString("vi-VN",{maximumFractionDigits:1})+" triệu đồng";
+function giaMoi(goc,ten,fx,vang){
+  let m;
+  if(fx&&(m=goc.match(/([\d.,]+)\s*(triệu)?\s*USD/))){const n=parseFloat(m[1].replace(/\./g,"").replace(",","."))*(m[2]?1e6:1);if(n>0)return goc+" ≈ "+tienVN(n*fx)}
+  if(fx&&vang&&/^Theo giá vàng/.test(goc)){const oz=/1 oz/.test(ten)?1:/1 lượng/.test(ten)?37.5/31.1035:0;if(oz)return"≈ "+tienVN(oz*vang*fx)+" (quy đổi theo giá vàng thế giới)"}
+  return goc;
+}
+/* ----- Tự lấy món mới từ Wikipedia: chỉ thêm khi bài viết có đủ ảnh và số carat, không tự bịa ----- */
+const TUTHEM={"ts-kc":["Individual diamonds"],"ts-dq":["Individual rubies","Individual sapphires"]};
+function docBai(p){
+  if(!p.thumbnail||/^List of/.test(p.title))return null;
+  const t=String(p.extract||""),c=t.match(/(\d[\d,]*(?:\.\d+)?)(?:[ -]|\u00a0)carats?\b/i);
+  if(!c)return null;
+  const ct=parseFloat(c[1].replace(/,/g,""));if(!(ct>0))return null;
+  const g=t.match(/sold\b[^;]{0,90}?(?:US\$|\$)\s?(\d+(?:\.\d+)?) million/i);
+  return{ten:p.title.replace(/\s*\(.*?\)$/,""),carat:ct.toLocaleString("vi-VN")+" carat (≈ "+(ct/5).toLocaleString("vi-VN",{maximumFractionDigits:1})+" g)",gia:g?Number(g[1]).toLocaleString("vi-VN")+" triệu USD (giá bán theo Wikipedia)":"",anh:p.thumbnail.source,to:(p.original||p.thumbnail).source,link:"https://en.wikipedia.org/wiki/"+encodeURIComponent(p.title.replace(/ /g,"_"))};
+}
+function theMoi(x){
+  const li=mk("li"),i=mk("img",null,"th"),w=mk("div",null,"tx"),dl=mk("dl",null,"spec");
+  i.alt=x.ten;i.referrerPolicy="no-referrer";i.style.cssText="cursor:zoom-in;object-fit:cover";i.src=x.anh;i.onerror=()=>li.remove();i.onclick=()=>tsZoom(x.to,x.anh,x.ten);
+  const d=(a,b)=>{if(b){dl.appendChild(mk("dt",a));dl.appendChild(mk("dd",b))}};
+  d("Mô tả",x.mota);d("Trọng lượng",x.carat);d("Giá trị",x.gia);
+  const a=mk("a","Wikipedia ↗");a.href=x.link;a.target="_blank";a.rel="noopener";const dd=mk("dd");dd.appendChild(a);dl.appendChild(mk("dt","Nguồn"));dl.appendChild(dd);
+  w.appendChild(mk("b",x.ten,"tsn"));w.appendChild(dl);li.append(i,w);return li;
+}
+async function tuThem(k){
+  const card=document.getElementById("ts-"+k),ol=card&&card.querySelector("ol.top3");if(!ol||ol.dataset.tu)return;ol.dataset.tu="1";
+  const api=async q=>{const r=await fetch("https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&"+q);if(!r.ok)throw new Error(r.status);return r.json()};
+  try{
+    const ds=await Promise.all(TUTHEM[k].map(c=>api("list=categorymembers&cmnamespace=0&cmlimit=200&cmtitle="+encodeURIComponent("Category:"+c))));
+    const coRoi=new Set((TSINFO[k]||[]).map(r=>String(r[6]).replace(/_/g," ")));
+    const ten=xoayNgay(ds.flatMap(d=>d.query.categorymembers.map(m=>m.title)).filter(t=>!coRoi.has(t)&&!/^List of/.test(t))).slice(0,20);
+    if(!ten.length)return;
+    const j=await api("prop=extracts|pageimages&exintro=1&explaintext=1&exlimit=20&piprop=thumbnail|original&pithumbsize=320&pilimit=20&titles="+encodeURIComponent(ten.join("|")));
+    j.query.pages.map(docBai).filter(Boolean).slice(0,3).forEach(x=>ol.appendChild(theMoi(x)));
+  }catch(e){delete ol.dataset.tu}
+}
+/* Các mục còn lại: tìm trên Wikipedia, chỉ nhận bài có ảnh và mô tả ngắn đúng loại món. [từ khóa tìm, mô tả phải khớp] */
+const TUTIM={"ts-vang":["gold bullion coin",/\b(gold|bullion) coin\b/i],"ts-hang":["jewellery company",/\b(jewel(l)?er|jewel(le)?ry (company|brand|maker|house|retailer))/i],
+"ts-vc":["famous necklace",/\bnecklace\b/i],"ts-vt":["famous bracelet",/\bbracelet\b/i],"ts-nhan":["famous ring jewellery",/\b(engagement|wedding|diamond|signet|finger) ring\b|^(a |an )?ring\b/i],"ts-dh":["wristwatch model",/\b(wrist)?watch(es)?\b|\bchronograph\b/i],
+"fs-mu":["hat cap design",/\b(hat|cap|headgear|beret)\b/i],"fs-ao":["jacket shirt garment",/\b(jacket|coat|shirt|sweater|garment|parka)\b/i],"fs-nam":["trousers dress handbag",/\b(trousers|jeans|dress|handbag|bag|skirt|suit)\b/i],"fs-giay":["sneaker shoe model",/\b(shoes?|sneakers?|boots?|footwear)\b/i],"fs-kinh":["sunglasses eyeglasses model",/\b(sun|eye)glasses\b|\beyewear\b/i]};
+const loaiTru=/film|movie|song|album|novel|book|series|episode|game|person|born|footballer|list of|murder|robbery|heist|station|village|species/i;
+function locMon(p,re){const d=String(p.description||"");return!!p.thumbnail&&re.test(d)&&!loaiTru.test(d)&&!/^List of/.test(p.title)}
+async function tuTim(k){
+  const card=document.getElementById(k.startsWith("fs-")?"fs-"+k:"ts-"+k),ol=card&&card.querySelector("ol.top3");if(!ol||ol.dataset.tu)return;ol.dataset.tu="1";
+  const [tu,re]=TUTIM[k];
+  try{
+    const r=await fetch("https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&generator=search&gsrnamespace=0&gsrlimit=30&gsrsearch="+encodeURIComponent(tu)+"&prop=description|pageimages&piprop=thumbnail|original&pithumbsize=320&pilimit=30");
+    if(!r.ok)throw new Error(r.status);
+    const ds=((await r.json()).query||{}).pages||[];
+    xoayNgay(ds.filter(p=>locMon(p,re)).sort((a,b)=>a.index-b.index)).slice(0,3).forEach(p=>ol.appendChild(theMoi({ten:p.title,carat:"",gia:"",mota:p.description,anh:p.thumbnail.source,to:(p.original||p.thumbnail).source,link:"https://en.wikipedia.org/wiki/"+encodeURIComponent(p.title.replace(/ /g,"_"))})));
+  }catch(e){delete ol.dataset.tu}
+}
+async function capGia(gid,sid){
+  const grid=document.getElementById(gid),st=document.getElementById(sid);if(!grid)return;
+  await Promise.all([...(gid==="tsg"?Object.keys(TUTHEM).map(tuThem):[]),...Object.keys(TUTIM).filter(k=>k.startsWith(gid.slice(0,2))).map(tuTim)]);
+  const lay=async u=>{try{const r=await fetch(u);return r.ok?await r.json():null}catch(e){return null}};
+  const [f,g]=await Promise.all([lay("https://open.er-api.com/v6/latest/USD"),lay("https://xaus.com/api/v1/spot")]);
+  const fx=f&&f.rates&&f.rates.VND,vang=g&&!g.stale&&g.spot_usd_oz;
+  if(!fx){if(st)st.textContent="Chưa lấy được giá mới, đang hiện giá tham khảo.";return}
+  grid.querySelectorAll("li").forEach(li=>{const ten=li.querySelector(".tsn");li.querySelectorAll("dt").forEach(dt=>{if(dt.textContent!=="Giá trị")return;const dd=dt.nextElementSibling;if(!dd.dataset.goc)dd.dataset.goc=dd.textContent;dd.textContent=giaMoi(dd.dataset.goc,ten?ten.textContent:"",fx,vang)})});
+  if(st){const a=(t,h)=>{const x=mk("a",t);x.href=h;x.target="_blank";x.rel="noopener";return x};
+    st.replaceChildren("Giá quy đổi cập nhật lúc "+hhmm(Date.now())+". Nguồn: ",a("ExchangeRate-API","https://www.exchangerate-api.com"),", ",a("xaus.com","https://xaus.com"))}
+}
 let tsInit=false,tsAt=0;
-function refreshTs(force){if(!tsInit)return;tsAt=Date.now();capNhatTin("tsg","tsst",mk("span","Tin mới theo từng mục"),TS,force)}
+function refreshTs(force){if(!tsInit)return;tsAt=Date.now();capGia("tsg","tsst")}
 const tsLast=()=>tsAt;
 function initTs(){
   if(tsInit)return;tsInit=true;const grid=document.getElementById("tsg"),s=document.getElementById("tsst");
@@ -9401,7 +9470,7 @@ function initTs(){
   TS.forEach(([k,t])=>{
     const c=mk("div",null,"card tile bb");c.id="ts-"+k;
     c.appendChild(mk("b",t));
-    const ol=mk("ol","","top3");xoayNgay((TSINFO[k]||[]).map((r,n)=>[r,n])).forEach(([r,n])=>ol.appendChild(specLi(r,k,n)));tinBox(c,k);c.appendChild(ol);
+    const ol=mk("ol","","top3");xoayNgay((TSINFO[k]||[]).map((r,n)=>[r,n])).forEach(([r,n])=>ol.appendChild(specLi(r,k,n)));c.appendChild(ol);
     grid.appendChild(c);
   });
 }
@@ -9432,21 +9501,22 @@ const FSINFO={
  ["Kính Ray-Ban Aviator","Vàng (gọng), tròng xanh lá G-15","Kim loại","Từ ≈ 170 USD (tham khảo)","Ray-Ban","Mỹ (hãng gốc)",4.7,"Aviator_sunglasses"],
  ["Kính Oakley Holbrook","Đen mờ","Nhựa O Matter","Từ ≈ 160 USD (tham khảo)","Oakley","Mỹ",4.5,""]]
 };
+for(const [k,v] of Object.entries({"fs-mu":[["Mũ cao bồi Stetson","Nâu (có nhiều màu)","Nỉ","Tùy mẫu (tham khảo tại hãng)","Stetson","Mỹ",0,""],["Mũ beret Laulhère","Đen (có nhiều màu)","Len","Tùy mẫu (tham khảo tại hãng)","Laulhère","Pháp",0,""]],"fs-ao":[["Áo phao The North Face 1996 Nuptse","Đen (có nhiều màu)","Nylon, lông vũ","≈ 330 USD (tham khảo)","The North Face","Mỹ",0,""]],"fs-nam":[["Túi Hermès Birkin","Tùy mẫu","Da","Từ ≈ 10.000 USD (tham khảo)","Hermès","Pháp",0,"Birkin_bag"]],"fs-giay":[["Giày Air Jordan 1 High","Đỏ – đen – trắng","Da","≈ 180 USD (tham khảo)","Nike Jordan","Mỹ",0,""],["Giày Dr. Martens 1460","Đen","Da","≈ 170 USD (tham khảo)","Dr. Martens","Anh",0,""]],"fs-kinh":[["Kính Persol 649","Nâu đồi mồi (có nhiều màu)","Nhựa acetate","Từ ≈ 300 USD (tham khảo)","Persol","Ý",0,""]]}))FSINFO[k].push(...v);
 function fsSpec(r,k,n){
   const li=mk("li");li.appendChild(tsImg([r[0],0,0,0,0,0,r[7]],n?"":k));
   const w=mk("div",null,"tx"),dl=mk("dl",null,"spec");w.appendChild(mk("b",r[0],"tsn"));
   ["Màu","Chất liệu","Giá trị","Thương hiệu","Quốc tịch"].forEach((l,i)=>{dl.appendChild(mk("dt",l));dl.appendChild(mk("dd",r[i+1]))});
-  w.appendChild(dl);w.appendChild(rateEl(r[6]||4.5));li.appendChild(w);return li;
+  w.appendChild(dl);if(r[6]!==0)w.appendChild(rateEl(r[6]||4.5));li.appendChild(w);return li;
 }
 let fsInit=false,fsAt=0;
-function refreshFs(force){if(!fsInit)return;fsAt=Date.now();capNhatTin("fsg","fsst",mk("span","Tin mới theo từng mục"),FS,force)}
+function refreshFs(force){if(!fsInit)return;fsAt=Date.now();capGia("fsg","fsst")}
 const fsLast=()=>fsAt;
 function initFs(){
   if(fsInit)return;fsInit=true;const grid=document.getElementById("fsg"),st=document.getElementById("fsst");
   if(st)st.textContent="";
   FS.forEach(([k,t])=>{
     const c=mk("div",null,"card tile bb");c.id="fs-"+k;c.appendChild(mk("b",t));
-    const ol=mk("ol","","top3");xoayNgay((FSINFO[k]||[]).map((r,n)=>[r,n])).forEach(([r,n])=>ol.appendChild(fsSpec(r,k,n)));tinBox(c,k);c.appendChild(ol);
+    const ol=mk("ol","","top3");xoayNgay((FSINFO[k]||[]).map((r,n)=>[r,n])).forEach(([r,n])=>ol.appendChild(fsSpec(r,k,n)));c.appendChild(ol);
     grid.appendChild(c);
   });
 }
