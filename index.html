@@ -6769,14 +6769,20 @@ $("fsend").onclick=async()=>{
   let hist=[],busy=false,stream=null,rec=null,speaking=false,starting=false,auto=LS.get("akam:jvauto",false)===true;
   let after=null; /* việc làm sau khi Young man nói xong */
   const setAuto=v=>{auto=v;LS.set("akam:jvauto",v)};
-  /* từ đánh thức "music": đang chờ thì bỏ qua mọi câu khác; thức 30 giây sau câu cuối */
-  const WAKE=/(^|\s)(music|mu ?[sz]ic|miu ?(?:sic|[dz]ích|dic|gích))(?=$|[\s.,!?])/i;
-  let until=0;const awake=()=>Date.now()<until,wakeUp=()=>{until=Date.now()+30000};
-  const idleText=()=>auto?"Đang chờ “music”":"Chờ lệnh";
+  /* "A boy" = thức, "phiu" = ngủ, "off" = tắt micro. Kèm các cách máy hay nghe nhầm */
+  const WAKE=/(^|\s)(?:a|à|á|ạ|ây|ê|hey|ay)[\s-]?(?:boy|boi|bôi|bói|bòi|bồi|bội)(?=$|[\s.,!?])/i;
+  const PHIU=/^(?:phiu|phíu|phìu|phiêu|fiu|phew|few)(?: phiu)?$/i,OFF=/^(?:off|óp|ốp|ọp|of|ốp phờ)$/i;
+  let until=0;const awake=()=>Date.now()<until,wakeUp=()=>{until=Infinity};
+  const idleText=()=>auto?"Đang ngủ, gọi “A boy”":"Đã tắt";
   function heard(t){
-    if(!awake()){const m=WAKE.exec(t);if(!m)return;wakeUp();t=t.slice(m.index+m[0].length).replace(/^[\s.,!?]+/,"");
-      if(!t){$("jvsaid").textContent="Mình nghe đây.";jlog("t","< Mình nghe đây.");jspeak("Mình nghe đây");return}}
-    wakeUp();ask(t)}
+    t=String(t).normalize("NFC").trim();const m=WAKE.exec(t);
+    const lenh=(m?t.slice(m.index+m[0].length):t).replace(/^[\s.,!?]+|[\s.,!?]+$/g,"");
+    if(PHIU.test(lenh)){until=0;setAuto(true);$("jvsaid").textContent="Mình ngủ đây.";jlog("t","< Mình ngủ đây.");jorb("",idleText());jspeak("Mình ngủ đây");return}
+    if(OFF.test(lenh)){until=0;setAuto(false);if(rec)try{rec.abort()}catch(e){}$("jvsaid").textContent="Đã tắt. Chạm 2 lần vào vòng để bật lại.";jlog("t","< Đã tắt.");jorb("",idleText());jspeak("Tạm biệt");return}
+    if(!awake()){if(!m){$("jvsaid").textContent="Đang ngủ, mình nghe là “"+t+"”";return}
+      wakeUp();if(!lenh){$("jvsaid").textContent="Mình nghe đây.";jlog("t","< Mình nghe đây.");jspeak("Mình nghe đây");return}}
+    else if(m&&!lenh){jspeak("Mình nghe đây");return}
+    wakeUp();ask(m?lenh:t)}
   /* đã cho phép micro từ trước thì tự vào chế độ chờ */
   if(LS.get("akam:jvauto",null)===null&&navigator.permissions)navigator.permissions.query({name:"microphone"}).then(p=>{if(p.state==="granted")auto=true}).catch(()=>{});
   const onJv=()=>!$("p-ai").hidden&&!document.hidden;
@@ -6890,7 +6896,7 @@ $("fsend").onclick=async()=>{
     const bai=!/(file|tin tức|truyện|thơ|camera|tắt|dừng)/.test(M)&&(M.match(/(?:mở|bật|phát|tìm|nghe) (?:(?:giúp|cho) )?(?:(?:tôi|mình|anh|em) )?(?:nghe )?(?:bài hát|bài|nhạc) (.+?)(?: cho (?:tôi|mình|anh|em) nghe)?$/)||M.match(/^(.+?) cho (?:tôi|mình|anh|em) nghe$/));
     if(bai){const q=bai[1].replace(/^(?:hãy )?(?:mở|bật|phát|tìm)(?: (?:bài hát|bài|nhạc))? /,"");const x=await use("play_music",{query:q});return{reply:x.o.replace("Lỗi: ",""),steps:steps}}
     if(m=M.match(/^(?:hãy )?(?:(?:mở|bật|phát|cho (?:tôi |mình )?nghe) )?(?:music|miu ?[dz]ích|nhạc)(?: (?:bài |của )?(.+))?$/)||M.match(/^(?:hãy )?(?:mở|bật|phát) bài(?: hát)? (.+)$/)){const x=await use("play_music",{query:m[1]||""});return{reply:x.o.replace("Lỗi: ",""),steps:steps}}
-    if(/^(tạm biệt|bye|ngủ đi|dừng lại|thôi nhé)/.test(L)){until=0;return say1("Tạm biệt bạn. Cần mình thì gọi “music” nhé.")}
+    if(/^(tạm biệt|bye|ngủ đi|dừng lại|thôi nhé)/.test(L)){until=0;return say1("Tạm biệt bạn. Cần mình thì gọi “A boy” nhé.")}
     if(m=L.match(/(?:ghi|tạo|lưu)\s+file\s+(\S+)\s*(?:với nội dung|nội dung|là|:)?\s*(.*)/)){const f=m[1],c=T.slice(T.toLowerCase().indexOf(m[2]));const x=await use("write_file",{path:f,content:m[2]?c:""});return{reply:x.er?"Không ghi được file.":"Đã ghi file "+f+".",steps:steps}}
     if(m=L.match(/(?:đọc|mở|xem)\s+file\s+(\S+)/)){const x=await use("read_file",{path:m[1]});return{reply:x.er?"Mình không thấy file "+m[1]+".":"File "+m[1]+" ghi: "+x.o.slice(0,200),steps:steps}}
     if(m=L.match(/xóa\s+file\s+(\S+)/)){await use("delete_file",{path:m[1]});return{reply:"Đã xóa file "+m[1]+".",steps:steps}}
