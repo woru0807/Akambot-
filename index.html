@@ -9333,8 +9333,9 @@ function specLi(r,k,n){
 const bingTh=(q,w)=>"https://tse1.mm.bing.net/th?q="+encodeURIComponent(String(q).slice(0,120))+"&w="+w+"&c=7&rs=1&p=0";
 const wikiImg=t=>fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t)).then(r=>r.json()).then(d=>{const o=d.originalimage;if(!o)return null;
   return[o.width>640&&d.thumbnail?d.thumbnail.source.replace(/\/\d+px-/,"/640px-"):o.source,o.source]}).catch(()=>null);
+const TUANH={"Quần jeans Levi's 501":"Levi's 501 Original jeans men product photo","Mũ Kangol 504":"Kangol 504 flat cap product photo","Mũ New Era 59FIFTY":"New Era 59FIFTY fitted cap front product photo","Mũ cao bồi Stetson":"Stetson cowboy hat product photo","Mũ beret Laulhère":"Laulhere french beret product photo","Áo phao The North Face 1996 Nuptse":"The North Face 1996 Retro Nuptse jacket black product","Giày Air Jordan 1 High":"Air Jordan 1 Retro High OG Chicago product","Giày Dr. Martens 1460":"Dr. Martens 1460 black smooth boot product","Kính Persol 649":"Persol 649 sunglasses havana product","Vòng cổ Vintage Alhambra (Van Cleef & Arpels)":"Van Cleef Arpels Vintage Alhambra necklace product","Vòng tay Tiffany T (vàng 18K)":"Tiffany T wire bracelet 18k gold product","Nhẫn Trinity (vàng 18K)":"Cartier Trinity ring product","Xu vàng Britannia 1 oz (9999)":"Royal Mint Britannia 1oz gold coin","Sapphire Blue Belle of Asia":"Blue Belle of Asia sapphire","Rolex Daytona “Paul Newman”":"Paul Newman Rolex Daytona 6239 auction","Patek Philippe Grandmaster Chime 6300A":"Patek Philippe Grandmaster Chime 6300A"};
 function tsImg(r,k){
-  const q=r[6]?r[6].replace(/_/g," ").replace(/\(.*?\)/,""):r[0],a=(k&&ANHTHAT[k]||[])[0];
+  const q=TUANH[r[0]]||(r[6]?r[6].replace(/_/g," ").replace(/\(.*?\)/,""):r[0]),a=(k&&ANHTHAT[k]||[])[0];
   const c=[r[6]&&(()=>wikiImg(r[6])),[bingTh(q,480),bingTh(q,1600)],a&&[a,a.replace("width=500","width=1600")]].filter(Boolean);
   const i=mk("img",null,"th");i.alt=r[0];i.referrerPolicy="no-referrer";i.decoding="async";i.style.cssText="display:none;cursor:zoom-in;object-fit:cover";
   const next=async()=>{while(c.length){let u=c.shift();if(typeof u==="function")u=await u();if(u&&u[0]!==i.src){i.dataset.big=u[1];i.src=u[0];return}}i.remove()};
@@ -9404,55 +9405,8 @@ function giaMoi(goc,ten,fx,vang){
   if(fx&&vang&&/^Theo giá vàng/.test(goc)){const oz=/1 oz/.test(ten)?1:/1 lượng/.test(ten)?37.5/31.1035:0;if(oz)return"≈ "+tienVN(oz*vang*fx)+" (quy đổi theo giá vàng thế giới)"}
   return goc;
 }
-/* ----- Tự lấy món mới từ Wikipedia: chỉ thêm khi bài viết có đủ ảnh và số carat, không tự bịa ----- */
-const TUTHEM={"ts-kc":["Individual diamonds"],"ts-dq":["Individual rubies","Individual sapphires"]};
-function docBai(p){
-  if(!p.thumbnail||/^List of/.test(p.title))return null;
-  const t=String(p.extract||""),c=t.match(/(\d[\d,]*(?:\.\d+)?)(?:[ -]|\u00a0)carats?\b/i);
-  if(!c)return null;
-  const ct=parseFloat(c[1].replace(/,/g,""));if(!(ct>0))return null;
-  const g=t.match(/sold\b[^;]{0,90}?(?:US\$|\$)\s?(\d+(?:\.\d+)?) million/i);
-  return{ten:p.title.replace(/\s*\(.*?\)$/,""),carat:ct.toLocaleString("vi-VN")+" carat (≈ "+(ct/5).toLocaleString("vi-VN",{maximumFractionDigits:1})+" g)",gia:g?Number(g[1]).toLocaleString("vi-VN")+" triệu USD (giá bán theo Wikipedia)":"",anh:p.thumbnail.source,to:(p.original||p.thumbnail).source,link:"https://en.wikipedia.org/wiki/"+encodeURIComponent(p.title.replace(/ /g,"_"))};
-}
-function theMoi(x){
-  const li=mk("li"),i=mk("img",null,"th"),w=mk("div",null,"tx"),dl=mk("dl",null,"spec");
-  i.alt=x.ten;i.referrerPolicy="no-referrer";i.style.cssText="cursor:zoom-in;object-fit:cover";i.src=x.anh;i.onerror=()=>li.remove();i.onclick=()=>tsZoom(x.to,x.anh,x.ten);
-  const d=(a,b)=>{if(b){dl.appendChild(mk("dt",a));dl.appendChild(mk("dd",b))}};
-  d("Mô tả",x.mota);d("Trọng lượng",x.carat);d("Giá trị",x.gia);
-  const a=mk("a","Wikipedia ↗");a.href=x.link;a.target="_blank";a.rel="noopener";const dd=mk("dd");dd.appendChild(a);dl.appendChild(mk("dt","Nguồn"));dl.appendChild(dd);
-  w.appendChild(mk("b",x.ten,"tsn"));w.appendChild(dl);li.append(i,w);return li;
-}
-async function tuThem(k){
-  const card=document.getElementById("ts-"+k),ol=card&&card.querySelector("ol.top3");if(!ol||ol.dataset.tu)return;ol.dataset.tu="1";
-  const api=async q=>{const r=await fetch("https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&"+q);if(!r.ok)throw new Error(r.status);return r.json()};
-  try{
-    const ds=await Promise.all(TUTHEM[k].map(c=>api("list=categorymembers&cmnamespace=0&cmlimit=200&cmtitle="+encodeURIComponent("Category:"+c))));
-    const coRoi=new Set((TSINFO[k]||[]).map(r=>String(r[6]).replace(/_/g," ")));
-    const ten=xoayNgay(ds.flatMap(d=>d.query.categorymembers.map(m=>m.title)).filter(t=>!coRoi.has(t)&&!/^List of/.test(t))).slice(0,20);
-    if(!ten.length)return;
-    const j=await api("prop=extracts|pageimages&exintro=1&explaintext=1&exlimit=20&piprop=thumbnail|original&pithumbsize=320&pilimit=20&titles="+encodeURIComponent(ten.join("|")));
-    j.query.pages.map(docBai).filter(Boolean).slice(0,3).forEach(x=>ol.appendChild(theMoi(x)));
-  }catch(e){delete ol.dataset.tu}
-}
-/* Các mục còn lại: tìm trên Wikipedia, chỉ nhận bài có ảnh và mô tả ngắn đúng loại món. [từ khóa tìm, mô tả phải khớp] */
-const TUTIM={"ts-vang":["gold bullion coin",/\b(gold|bullion) coin\b/i],"ts-hang":["jewellery company",/\b(jewel(l)?er|jewel(le)?ry (company|brand|maker|house|retailer))/i],
-"ts-vc":["famous necklace",/\bnecklace\b/i],"ts-vt":["famous bracelet",/\bbracelet\b/i],"ts-nhan":["famous ring jewellery",/\b(engagement|wedding|diamond|signet|finger) ring\b|^(a |an )?ring\b/i],"ts-dh":["wristwatch model",/\b(wrist)?watch(es)?\b|\bchronograph\b/i],
-"fs-mu":["hat cap design",/\b(hat|cap|headgear|beret)\b/i],"fs-ao":["jacket shirt garment",/\b(jacket|coat|shirt|sweater|garment|parka)\b/i],"fs-nam":["trousers dress handbag",/\b(trousers|jeans|dress|handbag|bag|skirt|suit)\b/i],"fs-giay":["sneaker shoe model",/\b(shoes?|sneakers?|boots?|footwear)\b/i],"fs-kinh":["sunglasses eyeglasses model",/\b(sun|eye)glasses\b|\beyewear\b/i]};
-const loaiTru=/film|movie|song|album|novel|book|series|episode|game|person|born|footballer|list of|murder|robbery|heist|station|village|species/i;
-function locMon(p,re){const d=String(p.description||"");return!!p.thumbnail&&re.test(d)&&!loaiTru.test(d)&&!/^List of/.test(p.title)}
-async function tuTim(k){
-  const card=document.getElementById(k.startsWith("fs-")?"fs-"+k:"ts-"+k),ol=card&&card.querySelector("ol.top3");if(!ol||ol.dataset.tu)return;ol.dataset.tu="1";
-  const [tu,re]=TUTIM[k];
-  try{
-    const r=await fetch("https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&generator=search&gsrnamespace=0&gsrlimit=30&gsrsearch="+encodeURIComponent(tu)+"&prop=description|pageimages&piprop=thumbnail|original&pithumbsize=320&pilimit=30");
-    if(!r.ok)throw new Error(r.status);
-    const ds=((await r.json()).query||{}).pages||[];
-    xoayNgay(ds.filter(p=>locMon(p,re)).sort((a,b)=>a.index-b.index)).slice(0,3).forEach(p=>ol.appendChild(theMoi({ten:p.title,carat:"",gia:"",mota:p.description,anh:p.thumbnail.source,to:(p.original||p.thumbnail).source,link:"https://en.wikipedia.org/wiki/"+encodeURIComponent(p.title.replace(/ /g,"_"))})));
-  }catch(e){delete ol.dataset.tu}
-}
 async function capGia(gid,sid){
   const grid=document.getElementById(gid),st=document.getElementById(sid);if(!grid)return;
-  await Promise.all([...(gid==="tsg"?Object.keys(TUTHEM).map(tuThem):[]),...Object.keys(TUTIM).filter(k=>k.startsWith(gid.slice(0,2))).map(tuTim)]);
   const lay=async u=>{try{const r=await fetch(u);return r.ok?await r.json():null}catch(e){return null}};
   const [f,g]=await Promise.all([lay("https://open.er-api.com/v6/latest/USD"),lay("https://xaus.com/api/v1/spot")]);
   const fx=f&&f.rates&&f.rates.VND,vang=g&&!g.stale&&g.spot_usd_oz;
