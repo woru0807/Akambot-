@@ -1658,11 +1658,13 @@ nav.top .who.user-profile:active{transform:scale(.94)}
 <section id="p-trang" hidden>
   <div class="card center"><a href="#sanh" class="baoback" style="display:block;text-align:left">← Về Sảnh</a><h2 style="margin-top:8px">💎 Trang sức</h2><p class="mut baonote" id="tsst" style="margin:6px 0 0"></p></div>
   <div class="grid bbg" id="tsg"></div>
+  <p class="mut" style="font-size:10px;text-align:center;opacity:.6">Tỷ giá: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="color:inherit">ExchangeRate-API</a> · Giá vàng: <a href="https://xaus.com" target="_blank" rel="noopener" style="color:inherit">xaus.com</a></p>
 </section>
 
 <section id="p-thoitrang" hidden>
   <div class="card center"><a href="#sanh" class="baoback" style="display:block;text-align:left">← Về Sảnh</a><h2 style="margin-top:8px">👗 Thời trang</h2><p class="mut baonote" id="fsst" style="margin:6px 0 0"></p></div>
   <div class="grid bbg" id="fsg"></div>
+  <p class="mut" style="font-size:10px;text-align:center;opacity:.6">Tỷ giá: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="color:inherit">ExchangeRate-API</a> · Giá vàng: <a href="https://xaus.com" target="_blank" rel="noopener" style="color:inherit">xaus.com</a></p>
 </section>
 
 <section id="p-nhac" hidden>
@@ -9333,9 +9335,9 @@ function specLi(r,k,n){
 const bingTh=(q,w)=>"https://tse1.mm.bing.net/th?q="+encodeURIComponent(String(q).slice(0,120))+"&w="+w+"&c=7&rs=1&p=0";
 const wikiImg=t=>fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t)).then(r=>r.json()).then(d=>{const o=d.originalimage;if(!o)return null;
   return[o.width>640&&d.thumbnail?d.thumbnail.source.replace(/\/\d+px-/,"/640px-"):o.source,o.source]}).catch(()=>null);
-const TUANH={"Quần jeans Levi's 501":"Levi's 501 Original jeans men product photo","Mũ Kangol 504":"Kangol 504 flat cap product photo","Mũ New Era 59FIFTY":"New Era 59FIFTY fitted cap front product photo","Mũ cao bồi Stetson":"Stetson cowboy hat product photo","Mũ beret Laulhère":"Laulhere french beret product photo","Áo phao The North Face 1996 Nuptse":"The North Face 1996 Retro Nuptse jacket black product","Giày Air Jordan 1 High":"Air Jordan 1 Retro High OG Chicago product","Giày Dr. Martens 1460":"Dr. Martens 1460 black smooth boot product","Kính Persol 649":"Persol 649 sunglasses havana product","Vòng cổ Vintage Alhambra (Van Cleef & Arpels)":"Van Cleef Arpels Vintage Alhambra necklace product","Vòng tay Tiffany T (vàng 18K)":"Tiffany T wire bracelet 18k gold product","Nhẫn Trinity (vàng 18K)":"Cartier Trinity ring product","Xu vàng Britannia 1 oz (9999)":"Royal Mint Britannia 1oz gold coin","Sapphire Blue Belle of Asia":"Blue Belle of Asia sapphire","Rolex Daytona “Paul Newman”":"Paul Newman Rolex Daytona 6239 auction","Patek Philippe Grandmaster Chime 6300A":"Patek Philippe Grandmaster Chime 6300A"};
+const TUANH={"Kim cương Orlov":"Orlov diamond Imperial Sceptre Kremlin Diamond Fund","Quần jeans Levi's 501":"Levi's 501 Original jeans men product photo","Mũ Kangol 504":"Kangol 504 flat cap product photo","Mũ New Era 59FIFTY":"New Era 59FIFTY fitted cap front product photo","Mũ cao bồi Stetson":"Stetson cowboy hat product photo","Mũ beret Laulhère":"Laulhere french beret product photo","Áo phao The North Face 1996 Nuptse":"The North Face 1996 Retro Nuptse jacket black product","Giày Air Jordan 1 High":"Air Jordan 1 Retro High OG Chicago product","Giày Dr. Martens 1460":"Dr. Martens 1460 black smooth boot product","Kính Persol 649":"Persol 649 sunglasses havana product","Vòng cổ Vintage Alhambra (Van Cleef & Arpels)":"Van Cleef Arpels Vintage Alhambra necklace product","Vòng tay Tiffany T (vàng 18K)":"Tiffany T wire bracelet 18k gold product","Nhẫn Trinity (vàng 18K)":"Cartier Trinity ring product","Xu vàng Britannia 1 oz (9999)":"Royal Mint Britannia 1oz gold coin","Sapphire Blue Belle of Asia":"Blue Belle of Asia sapphire","Rolex Daytona “Paul Newman”":"Paul Newman Rolex Daytona 6239 auction","Patek Philippe Grandmaster Chime 6300A":"Patek Philippe Grandmaster Chime 6300A"};
 function tsImg(r,k){
-  const q=TUANH[r[0]]||(r[6]?r[6].replace(/_/g," ").replace(/\(.*?\)/,""):r[0]),a=(k&&ANHTHAT[k]||[])[0];
+  const q=TUANH[r[0]]||(r[6]?r[6].replace(/[_()]+/g," ").trim()+(/Diamond|diamond|Ruby|Sapphire/.test(r[6])?"":" "+r[0]):r[0]),a=(k&&ANHTHAT[k]||[])[0];
   const c=[r[6]&&(()=>wikiImg(r[6])),[bingTh(q,480),bingTh(q,1600)],a&&[a,a.replace("width=500","width=1600")]].filter(Boolean);
   const i=mk("img",null,"th");i.alt=r[0];i.referrerPolicy="no-referrer";i.decoding="async";i.style.cssText="display:none;cursor:zoom-in;object-fit:cover";
   const next=async()=>{while(c.length){let u=c.shift();if(typeof u==="function")u=await u();if(u&&u[0]!==i.src){i.dataset.big=u[1];i.src=u[0];return}}i.remove()};
@@ -9410,10 +9412,8 @@ async function capGia(gid,sid){
   const lay=async u=>{try{const r=await fetch(u);return r.ok?await r.json():null}catch(e){return null}};
   const [f,g]=await Promise.all([lay("https://open.er-api.com/v6/latest/USD"),lay("https://xaus.com/api/v1/spot")]);
   const fx=f&&f.rates&&f.rates.VND,vang=g&&!g.stale&&g.spot_usd_oz;
-  if(!fx){if(st)st.textContent="Chưa lấy được giá mới, đang hiện giá tham khảo.";return}
-  grid.querySelectorAll("li").forEach(li=>{const ten=li.querySelector(".tsn");li.querySelectorAll("dt").forEach(dt=>{if(dt.textContent!=="Giá trị")return;const dd=dt.nextElementSibling;if(!dd.dataset.goc)dd.dataset.goc=dd.textContent;dd.textContent=giaMoi(dd.dataset.goc,ten?ten.textContent:"",fx,vang)})});
-  if(st){const a=(t,h)=>{const x=mk("a",t);x.href=h;x.target="_blank";x.rel="noopener";return x};
-    st.replaceChildren("Giá quy đổi cập nhật lúc "+hhmm(Date.now())+". Nguồn: ",a("ExchangeRate-API","https://www.exchangerate-api.com"),", ",a("xaus.com","https://xaus.com"))}
+  if(st)st.textContent="";
+  if(!fx)return;  grid.querySelectorAll("li").forEach(li=>{const ten=li.querySelector(".tsn");li.querySelectorAll("dt").forEach(dt=>{if(dt.textContent!=="Giá trị")return;const dd=dt.nextElementSibling;if(!dd.dataset.goc)dd.dataset.goc=dd.textContent;dd.textContent=giaMoi(dd.dataset.goc,ten?ten.textContent:"",fx,vang)})});
 }
 let tsInit=false,tsAt=0;
 function refreshTs(force){if(!tsInit)return;tsAt=Date.now();capGia("tsg","tsst")}
