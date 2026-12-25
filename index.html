@@ -9408,7 +9408,7 @@ const wikiImg=t=>fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+enco
   return[o.width>640&&d.thumbnail?d.thumbnail.source.replace(/\/\d+px-/,"/640px-"):o.source,o.source]}).catch(()=>null);
 function tsImg(r,k){
   const a=(k&&ANHTHAT[k]||[])[0];
-  const c=[r[6]&&(()=>wikiImg(r[6])),a&&[a,a.replace("width=500","width=1600")]].filter(Boolean);
+  const c=[r[6]&&(()=>wikiImg(r[6])),a&&[a,a.replace("width=500","width=1600")],[bingTh(r[0],640),bingTh(r[0],1600)]].filter(Boolean);
   const i=mk("img",null,"th");i.alt=r[0];i.referrerPolicy="no-referrer";i.decoding="async";i.style.cssText="display:none;cursor:zoom-in;object-fit:cover";
   const next=async()=>{while(c.length){let u=c.shift();if(typeof u==="function")u=await u();if(u&&u[0]!==i.src){i.dataset.big=u[1];i.src=u[0];return}}i.remove()};
   i.onload=()=>{if(i.naturalWidth<40)next();else i.style.display=""};
@@ -9497,18 +9497,10 @@ const layJson=async u=>{const r=await tmoGoc(u,9000);if(!r.ok)throw new Error("H
 const so=(n,le)=>n.toLocaleString("vi-VN",{maximumFractionDigits:le||0});
 async function giaVang(){
   const card=document.getElementById("ts-ts-vang");if(!card)return;
-  let box=card.querySelector(":scope>.giavang");
-  if(!box){box=mk("div",null,"giavang");box.style.cssText="margin:8px 0;font-size:14px;line-height:1.6";card.querySelector(":scope>b").after(box)}
   try{
     if(Date.now()-tyGiaAt>36e5){try{const t=await layJson("https://open.er-api.com/v6/latest/USD");if(t.rates&&t.rates.VND>0){tyGia=t.rates.VND;tyGiaAt=Date.now()}}catch(e){}}
-    const [v,b]=await Promise.all(["XAU","XAG"].map(k=>layJson("https://api.gold-api.com/price/"+k)));
-    if(!(v.price>0&&b.price>0))throw new Error("thiếu giá");
-    const dong=(ten,x)=>mk("div",ten+": "+so(x.price,2)+" USD/oz"+(tyGia?" ≈ "+so(x.price*tyGia*LUONG/OZ/1e6,2)+" triệu đồng/lượng":""));
-    const luc=new Date(v.updatedAt||Date.now());
-    const nguon=mk("a","Nguồn: gold-api.com · Rates By Exchange Rate API");
-    nguon.href="https://www.exchangerate-api.com";nguon.target="_blank";nguon.rel="noopener noreferrer";nguon.style.cssText="display:block;color:var(--mut);font-size:12px";
-    const td=mk("strong","Giá thế giới quy đổi (không phải giá mua bán SJC)");td.style.cssText="display:block;font-size:14px;color:#ecd08f";
-    box.replaceChildren(td,dong("Vàng",v),dong("Bạc",b),mk("div","Giá lúc "+luc.toLocaleString("vi-VN")),nguon);
+    const v=await layJson("https://api.gold-api.com/price/XAU");
+    if(!(v.price>0))return;
     /* giá trị vàng nguyên chất của từng món, tính theo giá vừa lấy */
     const gam={"Vàng miếng SJC":LUONG*.9999,"Maple Leaf":OZ*.9999,"Krugerrand":OZ};
     card.querySelectorAll("li .tsn").forEach(n=>{
@@ -9517,9 +9509,9 @@ async function giaVang(){
       const usd=v.price*gam[k]/OZ;
       dd.textContent="Vàng nguyên chất ≈ "+so(usd)+" USD"+(tyGia?" (≈ "+so(usd*tyGia/1e6,1)+" triệu đồng)":"");
     });
-  }catch(e){if(!box.childElementCount)box.textContent="Chưa lấy được giá vàng, sẽ thử lại."}
+  }catch(e){}
 }
-function refreshTs(force){if(!tsInit)return;tsAt=Date.now();giaVang();capNhatTin("tsg","tsst",mk("span","Tin mới theo từng mục"),TS,force)}
+function refreshTs(force){if(!tsInit)return;tsAt=Date.now();giaVang()}
 const tsLast=()=>tsAt;
 function initTs(){
   if(tsInit)return;tsInit=true;const grid=document.getElementById("tsg"),s=document.getElementById("tsst");
@@ -9527,7 +9519,7 @@ function initTs(){
   TS.forEach(([k,t])=>{
     const c=mk("div",null,"card tile bb");c.id="ts-"+k;
     c.appendChild(mk("b",t));
-    const ol=mk("ol","","top3");xoayNgay((TSINFO[k]||[]).map((r,n)=>[r,n])).forEach(([r,n])=>ol.appendChild(specLi(r,k,n)));tinBox(c,k);c.appendChild(ol);
+    const ol=mk("ol","","top3");xoayNgay((TSINFO[k]||[]).map((r,n)=>[r,n])).forEach(([r,n])=>ol.appendChild(specLi(r,k,n)));c.appendChild(ol);
     grid.appendChild(c);
   });
 }
@@ -9565,14 +9557,14 @@ function fsSpec(r,k,n){
   w.appendChild(dl);li.appendChild(w);return li;
 }
 let fsInit=false,fsAt=0;
-function refreshFs(force){if(!fsInit)return;fsAt=Date.now();capNhatTin("fsg","fsst",mk("span","Tin mới theo từng mục"),FS,force)}
+function refreshFs(force){if(!fsInit)return;fsAt=Date.now()}
 const fsLast=()=>fsAt;
 function initFs(){
   if(fsInit)return;fsInit=true;const grid=document.getElementById("fsg"),st=document.getElementById("fsst");
   if(st)st.textContent="";
   FS.forEach(([k,t])=>{
     const c=mk("div",null,"card tile bb");c.id="fs-"+k;c.appendChild(mk("b",t));
-    const ol=mk("ol","","top3");xoayNgay((FSINFO[k]||[]).map((r,n)=>[r,n])).forEach(([r,n])=>ol.appendChild(fsSpec(r,k,n)));tinBox(c,k);c.appendChild(ol);
+    const ol=mk("ol","","top3");xoayNgay((FSINFO[k]||[]).map((r,n)=>[r,n])).forEach(([r,n])=>ol.appendChild(fsSpec(r,k,n)));c.appendChild(ol);
     grid.appendChild(c);
   });
 }
