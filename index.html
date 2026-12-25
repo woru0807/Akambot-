@@ -1984,6 +1984,8 @@ document.addEventListener("submit",e=>{if(e.target.id!=="tn-th-form")return;cons
   <div class="card"><h2>Cài đặt hệ thống</h2>
     <div class="set"><span>Giao diện tối (Dark Mode)</span><button id="theme"></button></div>
     <div class="set"><span>⚡ Chế độ mượt (lướt nhẹ hơn)</span><button id="smooth" type="button"></button></div>
+    <div class="set"><span>🚀 Siêu tối ưu (đỡ pin, đỡ dữ liệu)</span><button id="turbo" type="button" class="ghost" aria-pressed="false">Tắt</button></div>
+    <div class="set"><span>🤖 Phòng lab J.A.R.V.I.S.</span><button id="jlopen" type="button" class="ghost">Mở</button></div>
     <div class="set" id="verrow"><span>Phiên bản ứng dụng</span><span class="mut">v2.6 Pro</span></div>
     <div class="set"><span>Dung lượng</span><span class="mut" id="stor">…</span></div>
     <div class="set"><span>Hình nền tối đa</span><span class="mut" id="storcap">…</span></div>
@@ -6831,6 +6833,16 @@ $("fsend").onclick=async()=>{
     web_fix:["Admin: chạy tự sửa lỗi và đọc kết quả.",async()=>{adm();document.getElementById("afrun").click();await new Promise(r=>setTimeout(r,4000));return txt("afout")||txt("afmsg")||"Đã bấm chạy, chưa có kết quả."}]
   };
   for(const [name,[description,fn,props]] of Object.entries(AT)){TOOLS.push({name,description,input_schema:{type:"object",properties:props||{},required:props?Object.keys(props):[]}});IMPL[name]=fn}
+  function moPhongBay(i){
+    const h=Number(i.altitude_m),v=Number(i.speed_ms),A=i.area_m2==null?.7:Number(i.area_m2),Cd=i.drag_coef==null?1:Number(i.drag_coef);
+    if(!(h>=0&&h<=20000&&v>=0&&v<=600&&A>0&&Cd>0))throw new Error("Cần độ cao 0–20000 m, vận tốc 0–600 m/s, diện tích và hệ số cản lớn hơn 0");
+    const T=h<=11000?288.15-.0065*h:216.65,P=h<=11000?101325*Math.pow(T/288.15,5.25588):22632*Math.exp(-(h-11000)/6341.6),rho=P/(287.05*T);
+    const M=v/Math.sqrt(1.4*287.05*T),q=.5*rho*v*v,air=T-273.15,skin=T*(1+.2*M*M)-273.15;
+    const ice=air<=0&&air>=-40&&skin<=0?"Có nguy cơ nếu bay qua mây hoặc hơi ẩm":"Nguy cơ thấp";
+    return "Ước tính (khí quyển chuẩn): nhiệt độ không khí "+air.toFixed(1)+" °C; áp suất "+(P/1000).toFixed(1)+" kPa; mật độ "+rho.toFixed(3)+" kg/m³; Mach "+M.toFixed(2)+"; áp suất động "+(q/1000).toFixed(1)+" kPa; lực cản "+(q*Cd*A/1000).toFixed(2)+" kN; nhiệt độ điểm dừng "+skin.toFixed(1)+" °C; đóng băng: "+ice+".";
+  }
+  TOOLS.push({name:"flight_sim",description:"Ước tính điều kiện bay và nguy cơ đóng băng. Dùng khi người dùng hỏi về bay ở độ cao, lực cản, nhiệt độ, áp suất. Đây là ước tính đơn giản, hãy nói rõ.",input_schema:{type:"object",properties:{altitude_m:{type:"number"},speed_ms:{type:"number"},area_m2:{type:"number"},drag_coef:{type:"number"}},required:["altitude_m","speed_ms"]}});
+  IMPL.flight_sim=async i=>moPhongBay(i);
   /* AI điều khiển mọi nút của phần Nhạc mà không chuyển trang */
   const DK=["pause","resume","next","prev","forward","back","shuffle","repeat","favorite","karaoke","play_favorites","list_queue","remove_current","add"];
   TOOLS.push({name:"music_control",description:"Điều khiển trình phát nhạc. value: số giây khi forward/back, tên bài khi add.",input_schema:{type:"object",properties:{action:{type:"string",enum:DK},value:{type:"string"}},required:["action"]}});
@@ -9220,10 +9232,32 @@ const NUOC=Object.fromEntries(Object.entries({
  kpop:["k-?pop|ca sĩ Hàn|nghệ sĩ Hàn|nhạc Hàn|sao Hàn|Hàn Quốc|xứ Hàn","BTS|BLACKPINK|Blackpink|Jung ?[Kk]ook|Jennie|Lisa|Rosé|Jisoo|G-Dragon|BIGBANG|ENHYPEN|Enhypen|IU|TWICE|SEVENTEEN|aespa|NewJeans|Stray Kids|IVE|LE SSERAFIM|EXO|NCT|Red Velvet|Taeyang|Baekhyun"]
 }).map(([k,[chung,ten]])=>[k,[ranh(chung,"iu"),ranh(ten,"u")]]));
 const coNuoc=(k,t)=>NUOC[k].some(r=>r.test(t));
-function tinNuoc(g,a){const t=(a.title||"").normalize("NFC");return(NGUON_CHUAN.test(a.source||"")||NGUON_BAO.test(a.source||""))&&!TIN_RAC.test(t)&&isArtistNews(a)&&coNuoc(g,t)&&!Object.keys(NUOC).some(k=>k!==g&&coNuoc(k,t))}
+function tinNuoc(g,a){const t=(a.title||"").normalize("NFC");if(a.nuoc===g)return!TIN_RAC.test(t)&&!Object.keys(NUOC).some(k=>k!==g&&coNuoc(k,t));return(NGUON_CHUAN.test(a.source||"")||NGUON_BAO.test(a.source||""))&&!TIN_RAC.test(t)&&isArtistNews(a)&&coNuoc(g,t)&&!Object.keys(NUOC).some(k=>k!==g&&coNuoc(k,t))}
 function locChuDe(g,l){if(NUOC[g])return(l||[]).filter(a=>tinNuoc(g,a));const re=CHU_DE_RE[g];if(!re)return l;return(l||[]).filter(a=>/^(ts|fs)-/.test(g)?tinChuan(g,a):re.test((a.title||"")+" "+(a.excerpt||"")))}
 Object.keys(newsCache).forEach(g=>{if(CHU_DE_RE[g]&&newsCache[g].list)newsCache[g].list=locChuDe(g,newsCache[g].list)});
 async function getNews(g,force){const l=locChuDe(g,await getNews0(g,force));if((CHU_DE_RE[g]||NUOC[g])&&!l.length)throw new Error("chưa có tin đúng chủ đề");return l}
+/* Dự phòng cho Mỹ và Nhật: tìm thêm theo tên ca sĩ, nếu vẫn thiếu thì lấy báo nhạc nước ngoài */
+const DU_PHONG={
+ pop:{q:["US-UK ca sĩ","\"Taylor Swift\" OR \"Billie Eilish\" OR \"Ariana Grande\" OR \"Justin Bieber\""],
+  feeds:[["Billboard","https://www.billboard.com/feed/"],["Rolling Stone","https://www.rollingstone.com/music/feed/"]]},
+ jpop:{q:["J-pop","YOASOBI OR \"Kenshi Yonezu\" OR \"ONE OK ROCK\" OR \"nhạc Nhật\""],
+  feeds:[["Google News (tiếng Anh)","https://news.google.com/rss/search?q=J-pop+when:14d&hl=en-US&gl=US&ceid=US:en"]]}
+};
+async function docFeed(ten,u){
+  try{const l=await docRSS(ten,u);if(l.length)return l}catch(e){}
+  const r=await tmo("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(u),9000),d=await r.json();
+  if(d.status!=="ok")throw new Error(d.message||"rss2json lỗi");
+  return(d.items||[]).map(x=>({title:x.title,link:x.link,source:ten,excerpt:clip(x.description),image:x.thumbnail||(x.enclosure&&x.enclosure.link)||"",time:x.pubDate?toISO(String(x.pubDate).replace(" ","T")+"Z"):""}));
+}
+async function themDuPhong(g,thay){
+  const d=DU_PHONG[g];if(!d)return;
+  const gom=async(fs,nuoc)=>(await Promise.allSettled(fs.map(f=>f()))).forEach(x=>{
+    if(x.status!=="fulfilled")return;
+    locChuDe(g,x.value.filter(a=>a&&a.title&&/^https?:\/\//i.test(a.link||"")).map(a=>nuoc?{...a,nuoc:g}:a)).forEach(a=>{const k=norm(a.title)||a.link;if(!thay.has(k))thay.set(k,a)});
+  });
+  await gom(d.q.flatMap(q=>[()=>viaRss2Json(q),()=>viaProxy(q)]),false);
+  if(thay.size<3)await gom(d.feeds.map(x=>()=>docFeed(x[0],x[1])),true);
+}
 async function getNews0(g,force){
   const c=newsCache[g];if(!force&&c&&Date.now()-c.at<NEWS_TTL)return c.list;
   if(inflight[g])return inflight[g];
@@ -9239,6 +9273,7 @@ async function getNews0(g,force){
         /* gom mọi nguồn rồi mới lọc, để còn đủ bài uy tín */
         const kq=await Promise.allSettled(tries.map(f=>f())),thay=new Map();
         kq.forEach(x=>{if(x.status!=="fulfilled")return;locChuDe(g,x.value.filter(a=>a&&a.title&&/^https?:\/\//i.test(a.link||""))).forEach(a=>{const k=norm(a.title),cu=thay.get(k);if(!cu||(!cu.image&&a.image))thay.set(k,a)})});
+        if(thay.size<3)await themDuPhong(g,thay);
         const l=[...thay.values()];if(!l.length){const hong=kq.filter(x=>x.status!=="fulfilled");throw new Error(hong.length===kq.length?"mọi nguồn đều lỗi: "+[...new Set(hong.map(x=>(x.reason&&x.reason.message)||"lỗi mạng"))].slice(0,3).join("; "):"nguồn có trả bài nhưng không bài nào đúng chủ đề, lỗi "+hong.length+"/"+kq.length+" nguồn")}
         l.sort((a,b)=>(b.image?1:0)-(a.image?1:0)||(Date.parse(b.time)||0)-(Date.parse(a.time)||0));newsCache[g]={at:Date.now(),list:l};luuTin(g);return l;
       }catch(e){err=e}
@@ -9297,7 +9332,7 @@ async function refreshBao(force){
 function showBao(g){
   initBao();
   clearInterval(baoTimer);
-  baoTimer=setInterval(()=>{if(location.hash==="#bao"&&document.visibilityState==="visible")refreshBao(true)},NEWS_TTL);
+  baoTimer=setInterval(()=>{if(location.hash==="#bao"&&document.visibilityState==="visible"&&!document.documentElement.classList.contains("turbo"))refreshBao(true)},NEWS_TTL);
   refreshBao(false);
   const el=g&&document.getElementById("bao-"+g);
   if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),50);
@@ -16450,6 +16485,123 @@ addEventListener("DOMContentLoaded",function(){
     o=new IntersectionObserver(function(e){if(e.some(function(x){return x.isIntersecting}))setTimeout(chay,50)});o.observe(g);
   }else setTimeout(chay,200);
 });
+</script>
+<style>
+html.turbo *,html.turbo *::before,html.turbo *::after{animation:none!important;transition:none!important}
+html.turbo #ggrid>*{content-visibility:auto;contain-intrinsic-size:auto 220px}
+</style>
+<script>
+(function(){
+  var r=document.documentElement,b=document.getElementById('turbo'),on=false;
+  if(!b)return;
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function dungVideo(){document.querySelectorAll('video').forEach(function(v){
+    var c=v.getBoundingClientRect();
+    if(!v.paused&&v.muted&&(document.hidden||!c.height||c.bottom<0||c.top>innerHeight)){v.pause();v.dataset.turbo='1'}
+    else if(v.paused&&v.dataset.turbo&&!document.hidden&&c.height&&c.bottom>0&&c.top<innerHeight){delete v.dataset.turbo;v.play().catch(function(){})}
+  })}
+  function paint(){r.classList.toggle('turbo',on);b.textContent=on?'Bật':'Tắt';b.setAttribute('aria-pressed',on);if(on)dungVideo()}
+  b.onclick=function(){
+    on=!on;set('akam:turbo',on?'1':'0');
+    var m=document.getElementById('smooth');
+    if(on){var co=r.classList.contains('smooth');set('akam:turbo-truoc',co?'1':'0');if(m&&!co)m.click()}
+    else if(m&&get('akam:turbo-truoc')==='0'&&r.classList.contains('smooth'))m.click();
+    paint();
+  };
+  var t=0;
+  addEventListener('scroll',function(){if(on&&!t)t=setTimeout(function(){t=0;dungVideo()},300)},{passive:true,capture:true});
+  addEventListener('hashchange',function(){if(on)setTimeout(dungVideo,100)});
+  document.addEventListener('visibilitychange',function(){if(on)dungVideo()});
+  on=get('akam:turbo')==='1';paint();
+})();
+</script>
+<style>
+#jl{position:fixed;inset:0;z-index:99999;background:#04121a;color:#d8f6ff;overflow:auto;padding:12px;font:14px system-ui}
+#jl[hidden]{display:none}#jl button,#jl select,#jl input{background:#0b2633;color:#d8f6ff;border:1px solid #2aa7c9;border-radius:8px;padding:8px;margin:3px;font:inherit}
+#jl input{width:86px}#jl canvas{width:100%;max-width:640px;height:300px;display:block;margin:auto;touch-action:none}
+#jl section{max-width:640px;margin:12px auto;border-top:1px solid #16485a;padding-top:8px}#jl pre{white-space:pre-wrap;margin:6px 0}
+</style>
+<div id="jl" hidden>
+<button id="jx">✕ Đóng</button> <b>Phòng lab J.A.R.V.I.S.</b>
+<section><select id="jm"><option value="drone">Drone</option><option value="engine">Động cơ</option><option value="armor">Giáp ngực</option></select>
+<button id="jc">✋ Bật camera</button><button id="je">Tháo / lắp</button>
+<canvas id="jv" width="640" height="300"></canvas><div id="js">Kéo để xoay. Camera: di tay để xoay, chụm ngón để thu phóng, xòe tay để tháo, nắm tay để lắp.</div></section>
+<section><b>Mô phỏng (ước tính để học)</b><br>
+Độ cao m <input id="ph" type="number" value="8000"> Tốc độ m/s <input id="pv" type="number" value="80"> Diện tích m² <input id="pa" type="number" value="0.5" step="0.1"><br>
+Tải N <input id="pf" type="number" value="5000"> Tiết diện mm² <input id="ps" type="number" value="50">
+<select id="pm"></select><button id="pr">Chạy kiểm tra</button><pre id="po"></pre></section>
+<section><b>Cánh tay robot (ESP32 qua USB)</b><br><button id="rc">Kết nối</button><button id="rs" style="background:#8b1c1c">⛔ DỪNG</button><button id="rr">Cho chạy lại</button><br>
+Khớp <select id="rj"><option>1</option><option>2</option><option>3</option></select> Góc <input id="ra" type="range" min="0" max="180" value="90" style="width:180px"><button id="rg">Gửi</button><pre id="ro">Chưa kết nối: lệnh chỉ mô phỏng.</pre></section>
+<section><b>Tự kiểm tra và vá lỗi</b><br><button id="fx">Quét lỗi</button><div id="fo"></div></section>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},L=$('jl'),cv=$('jv'),g=cv.getContext('2d');
+var rx=-.45,ry=.6,zoom=1,ex=0,exT=0,raf=0,cam=null,hand=null,errs=[],stop=false,port=null,writer=null;
+function box(x,y,z,w,h,d){var p=[],e=[],i;for(i=0;i<8;i++)p.push([x+(i&1?w:-w)/2,y+(i&2?h:-h)/2,z+(i&4?d:-d)/2]);
+  [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]].forEach(function(a){e.push(a)});return{c:[x,y,z],p:p,e:e}}
+function ring(x,y,z,r,axis){var p=[],e=[],i;for(i=0;i<16;i++){var a=i/16*6.2832,u=Math.cos(a)*r,v=Math.sin(a)*r;p.push(axis?[x+u,y+v,z]:[x+u,y,z+v]);e.push([i,(i+1)%16])}return{c:[x,y,z],p:p,e:e}}
+var M={drone:[box(0,0,0,70,30,70)],engine:[],armor:[box(0,0,0,100,130,35),ring(0,15,24,24,1),box(-78,45,0,40,35,45),box(78,45,0,40,35,45),box(0,-90,0,80,35,30)]};
+[-1,1].forEach(function(a){[-1,1].forEach(function(b){M.drone.push(box(a*55,0,b*55,35,8,35),ring(a*90,8,b*90,32))})});
+for(var k=-2;k<=2;k++)M.engine.push(ring(0,0,k*34,62-Math.abs(k)*10,1),box(0,0,k*34,18,18,26));
+function draw(){
+  ex+=(exT-ex)*.12;g.clearRect(0,0,640,300);g.strokeStyle='#4fe3ff';g.lineWidth=1.4;g.shadowColor='#4fe3ff';g.shadowBlur=6;
+  M[$('jm').value].forEach(function(o){
+    var q=o.p.map(function(p){var x=p[0]+o.c[0]*ex,y=p[1]+o.c[1]*ex,z=p[2]+o.c[2]*ex,
+      X=x*Math.cos(ry)+z*Math.sin(ry),Z=z*Math.cos(ry)-x*Math.sin(ry),Y=y*Math.cos(rx)-Z*Math.sin(rx),W=y*Math.sin(rx)+Z*Math.cos(rx),s=500/(500+W)*zoom;
+      return[320+X*s,150-Y*s]});
+    g.beginPath();o.e.forEach(function(a){g.moveTo(q[a[0]][0],q[a[0]][1]);g.lineTo(q[a[1]][0],q[a[1]][1])});g.stroke()});
+}
+function d(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function loop(){
+  if(L.hidden)return;
+  if(hand&&cam&&cam.readyState>1){var r=hand.detectForVideo(cam,performance.now()),h=r.landmarks&&r.landmarks[0];
+    if(h){var w=h[0],size=d(w,h[9])||.1,open=[8,12,16,20].reduce(function(s,i){return s+d(w,h[i])},0)/4/size,pinch=d(h[4],h[8])/size;
+      ry+=((.5-h[9].x)*4-ry)*.2;rx+=((h[9].y-.5)*3-rx)*.2;
+      if(open>1.75&&pinch>.9)exT=.9;else if(open<1.1)exT=0;else if(open>1.3)zoom+=(Math.min(2,Math.max(.5,pinch))-zoom)*.15}}
+  draw();raf=requestAnimationFrame(loop)}
+var px=null;cv.onpointerdown=function(e){px=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointerup=function(){px=null};
+cv.onpointermove=function(e){if(!px)return;ry+=(e.clientX-px[0])/120;rx+=(e.clientY-px[1])/120;px=[e.clientX,e.clientY]};
+cv.onwheel=function(e){e.preventDefault();zoom=Math.min(2.5,Math.max(.4,zoom-e.deltaY/600))};
+$('je').onclick=function(){exT=exT?0:.9};
+function camOff(){if(cam&&cam.srcObject)cam.srcObject.getTracks().forEach(function(t){t.stop()});cam=null;$('jc').textContent='✋ Bật camera'}
+$('jc').onclick=async function(){
+  if(cam){camOff();return}
+  var b=this;b.disabled=true;$('js').textContent='Đang tải nhận diện tay…';
+  try{var V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+    if(!hand){var m=await import(V+'/vision_bundle.mjs'),f=await m.FilesetResolver.forVisionTasks(V+'/wasm');
+      hand=await m.HandLandmarker.createFromOptions(f,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'},runningMode:'VIDEO',numHands:1})}
+    var st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});cam=document.createElement('video');cam.muted=true;cam.playsInline=true;cam.srcObject=st;await cam.play();
+    if(L.hidden)camOff();else{b.textContent='Tắt camera';$('js').textContent='Đưa một bàn tay vào khung hình.'}
+  }catch(e){errs.push('camera');camOff();$('js').textContent='Không bật được camera: '+e.message}
+  b.disabled=false};
+var VL={al:['Nhôm 6061',276,150],ti:['Titan Ti-6Al-4V',880,400],cf:['Sợi carbon',600,120],st:['Thép kết cấu',250,400],pla:['Nhựa PLA',50,55]};
+Object.keys(VL).forEach(function(k){$('pm').add(new Option(VL[k][0],k))});
+$('pr').onclick=function(){
+  var h=+$('ph').value,v=+$('pv').value,A=+$('pa').value,F=+$('pf').value,S=+$('ps').value,m=VL[$('pm').value];
+  if(!(h>=0&&h<=20000&&v>=0&&v<=300&&A>0&&F>=0&&S>0)){errs.push('input');$('po').textContent='Nhập độ cao 0–20000 m, tốc độ 0–300 m/s, diện tích và tiết diện lớn hơn 0.';return}
+  var T=h<=11000?288.15-.0065*h:216.65,P=h<=11000?101325*Math.pow(T/288.15,5.256):22632*Math.exp(-(h-11000)/6342),
+    rho=P/(287*T),drag=.5*rho*v*v*A*.8,skin=T-273.15+.9*v*v/2010,sig=F/S,sf=sig?m[1]/sig:Infinity,air=T-273.15,fix=[];
+  if(sf<1.5)fix.push('• Chịu lực yếu: tăng tiết diện lên ít nhất '+Math.ceil(F*1.5/m[1])+' mm² hoặc đổi sang vật liệu bền hơn.');
+  if(skin<0&&air>-40)fix.push('• Có nguy cơ đóng băng nếu bay qua mây/hơi ẩm: thêm màng sưởi điện hoặc lớp phủ chống băng, hoặc tránh vùng ẩm.');
+  if(skin>m[2])fix.push('• Quá nhiệt: chọn titan hoặc thêm lớp cách nhiệt.');
+  $('po').textContent='Không khí: '+air.toFixed(1)+' °C, '+(P/1000).toFixed(1)+' kPa\nNhiệt độ bề mặt: '+skin.toFixed(1)+' °C\nLực cản (Cd 0,8): '+drag.toFixed(0)+' N\nỨng suất kéo: '+sig.toFixed(0)+' MPa, hệ số an toàn '+sf.toFixed(1)+'\n\n'+(fix.join('\n')||'Chưa thấy lỗi trong các phép tính này.')};
+function log(t){$('ro').textContent=(t+'\n'+$('ro').textContent).slice(0,400)}
+async function send(c){if(!writer){log('(mô phỏng) '+c);return}try{await writer.write(new TextEncoder().encode(c+'\n'));log('Đã gửi '+c)}catch(e){writer=null;errs.push('serial');log('Mất kết nối!')}}
+$('rc').onclick=async function(){if(writer)return log('Đã kết nối rồi.');if(!navigator.serial){errs.push('noserial');return log('Trình duyệt này không hỗ trợ USB. Dùng Chrome/Edge trên máy tính.')}
+  try{port=await navigator.serial.requestPort();await port.open({baudRate:115200});writer=port.writable.getWriter();log('Đã kết nối.')}catch(e){log('Chưa kết nối: '+e.message)}};
+$('rs').onclick=function(){stop=true;send('STOP')};$('rr').onclick=function(){stop=false;send('RUN')};
+$('rg').onclick=function(){if(stop)return log('Đang dừng khẩn cấp. Bấm "Cho chạy lại" trước.');send('J'+$('rj').value+' '+$('ra').value)};
+var FIX={camera:['Camera lỗi (hãy cấp quyền camera). Chuyển sang điều khiển bằng kéo tay.',function(){camOff();hand=null}],
+  input:['Số liệu sai. Đặt lại giá trị mẫu.',function(){['ph','pv','pa','pf','ps'].forEach(function(i){$(i).value=$(i).defaultValue})}],
+  serial:['Mất cổng USB. Đặt lại kết nối.',async function(){try{if(writer)writer.releaseLock();await port.close()}catch(e){}writer=port=null}],
+  noserial:['Thiết bị không có USB serial. Tiếp tục ở chế độ mô phỏng.',function(){}]};
+$('fx').onclick=function(){var o=$('fo'),u=errs.filter(function(x,i){return errs.indexOf(x)===i});o.textContent=u.length?'':'Không có lỗi nào được ghi nhận.';
+  u.forEach(function(k){var b=document.createElement('button');b.textContent='Áp dụng: '+FIX[k][0];b.onclick=function(){FIX[k][1]();errs=errs.filter(function(x){return x!==k});b.remove()};o.appendChild(b)})};
+$('jx').onclick=function(){L.hidden=true;cancelAnimationFrame(raf);camOff();send('STOP');stop=true};
+var o=$('jlopen');if(o)o.onclick=function(){L.hidden=false;cancelAnimationFrame(raf);loop()};
+})();
 </script>
 </body>
 </html>
