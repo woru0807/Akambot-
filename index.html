@@ -1926,7 +1926,7 @@ document.addEventListener("submit",e=>{if(e.target.id!=="tn-th-form")return;cons
     <ul class="q" id="slog"></ul></div>
   <div class="card" id="svcard"><h2>🧪 Kiểm tra server thật</h2>
     <p class="mut" style="margin:0 0 10px;font-size:13px">Gọi thử vào server của bạn từ chính web này: kết nối, lộ lỗi, giới hạn dung lượng, chống dò mật khẩu. Dùng tài khoản giả, không ảnh hưởng dữ liệu thật.</p>
-    <div class="row"><input id="svurl" value="https://fragrant-smoke-7492.nphi0807.workers.dev" autocomplete="off" spellcheck="false" aria-label="Địa chỉ server"></div>
+    <div class="row"><input id="svurl" value="https://summer-sky-b8c0.nphi0807.workers.dev" autocomplete="off" spellcheck="false" aria-label="Địa chỉ server"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="svgo" type="button">Kiểm tra server</button></div>
     <ul class="q" id="svlog"></ul></div>
 </section>
@@ -6430,9 +6430,9 @@ if(!pg.hidden)setTimeout(fit,30);
 const $=id=>document.getElementById(id);
 const HOOK="";
 const GOOGLE_ID="826001427231-ei4pr90umvkhgc87sq5m6l0rmte5jetg.apps.googleusercontent.com";/* Dán Client ID của Google (dạng ....apps.googleusercontent.com) để bật nút đăng nhập Google */
-const AUTH_API="https://fragrant-smoke-7492.nphi0807.workers.dev";/* Dán URL Worker tài khoản (worker.js) vào đây để tài khoản đồng bộ mọi thiết bị, ví dụ "https://akam-auth.ten-ban.workers.dev" (không có dấu / ở cuối) */
+const AUTH_API="https://summer-sky-b8c0.nphi0807.workers.dev";/* Dán URL Worker tài khoản (worker.js) vào đây để tài khoản đồng bộ mọi thiết bị, ví dụ "https://akam-auth.ten-ban.workers.dev" (không có dấu / ở cuối) */
 const EMAILJS={service:"",template:"",key:""};/* Gửi mã quên mật khẩu bằng email thật khi chưa có máy chủ: dán Service ID, Template ID và Public Key của EmailJS (emailjs.com). Mẫu email cần có {{code}} và người nhận là {{to_email}}. Để trống = chế độ thử, mã hiện ngay trên màn hình. */
-const API="https://fragrant-smoke-7492.nphi0807.workers.dev";/* Dán URL Cloudflare Worker của bạn vào đây, ví dụ "https://akam.ten-ban.workers.dev" (không có dấu / ở cuối) */
+const API="https://summer-sky-b8c0.nphi0807.workers.dev";/* Dán URL Cloudflare Worker của bạn vào đây, ví dụ "https://akam.ten-ban.workers.dev" (không có dấu / ở cuối) */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* Tự báo lỗi JavaScript về Worker (/api/report) để bot tự sửa lỗi chẩn đoán; tối đa 5 lần mỗi lần mở trang */
 (()=>{let n=0;const rp=(m,src)=>{if(!API||n++>=5)return;try{fetch(API+"/api/report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({msg:String(m||"").slice(0,200),src:String(src||"").slice(0,60)}),keepalive:true}).catch(()=>{})}catch(e){}};
@@ -8839,7 +8839,7 @@ setTimeout(function(){scan(false)},1800);
 <script>
 /* ---------- Bảng xếp hạng Billboard (Sảnh) ---------- */
 (()=>{
-const CHARTS_API="https://fragrant-smoke-7492.nphi0807.workers.dev";/* Dán URL Cloudflare Worker bảng xếp hạng (worker.js), ví dụ "https://akam-charts.ten-ban.workers.dev" (không có dấu / ở cuối). Để trống = dùng dữ liệu dự phòng trong trang. */
+const CHARTS_API="https://summer-sky-b8c0.nphi0807.workers.dev";/* Dán URL Cloudflare Worker bảng xếp hạng (worker.js), ví dụ "https://akam-charts.ten-ban.workers.dev" (không có dấu / ở cuối). Để trống = dùng dữ liệu dự phòng trong trang. */
 const FALLBACK_CHARTS = {
   pop: {
     title: "Billboard Hot 100",
@@ -9026,6 +9026,15 @@ async function itunes(g){
     return{title:{pop:"iTunes Mỹ",vpop:"iTunes Việt Nam (bài Việt)",jpop:"iTunes Nhật",cpop:"iTunes Đài Loan",kpop:"iTunes Hàn Quốc"}[g],updated:"lấy lúc "+new Date().toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}),tracks:list.slice(0,10).map((k,i)=>({...k,rank:i+1}))};
   }finally{clearTimeout(tm)}
 }
+const luuBXH=(g,c)=>{try{localStorage.setItem("bxh:"+g,JSON.stringify(c))}catch(e){}};
+const docBXH=g=>{try{const c=JSON.parse(localStorage.getItem("bxh:"+g));return c&&Array.isArray(c.tracks)&&c.tracks.length?c:null}catch(e){return null}};
+async function hot100(){
+  const r=await tmo("https://raw.githubusercontent.com/mhollingshead/billboard-hot-100/main/recent.json",9000);
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const d=await r.json();
+  if(!(chartAge(d.date)<=12)||!(d.data||[]).length)throw new Error("bảng cũ");
+  return{title:"Billboard Hot 100 (qua GitHub mhollingshead)",updated:d.date,tracks:d.data.slice(0,10).map(k=>({rank:k.this_week,title:k.song,artist:k.artist}))};
+}
 async function fillTiles(){
   let all=FALLBACK_CHARTS,err="";
   if(CHARTS_API){try{all=await getAll()}catch(e){err=e.name==="AbortError"?"quá thời gian":e.message}}
@@ -9034,7 +9043,10 @@ async function fillTiles(){
   await Promise.all(Object.keys(CC).map(async g=>{/* luôn ưu tiên bảng iTunes mới nhất, lỗi thì giữ Worker */
     const c=all[g];
     {
-      try{const n=await appleMoi(g).catch(()=>itunes(g));all={...all,[g]:n}}catch(e){}
+      const tuoi=c&&c!==FALLBACK_CHARTS[g]?chartAge(c.updated):NaN;
+      if(c&&!c.pending&&(c.tracks||[]).length&&/billboard/i.test(c.title||"")&&tuoi<=12){luuBXH(g,c);return}
+      try{const n=await (g==="pop"?hot100():Promise.reject()).catch(()=>appleMoi(g)).catch(()=>itunes(g));all={...all,[g]:n};luuBXH(g,n)}
+      catch(e){const o=docBXH(g);if(o)all={...all,[g]:{...o,title:"Bản lưu gần nhất · "+o.title}}}
     }
   }));
   tiles.forEach(t=>{
@@ -9101,7 +9113,13 @@ const gnUrl=q=>"https://news.google.com/search?q="+encodeURIComponent(q)+"&hl=vi
 const gnRss=q=>"https://news.google.com/rss/search?q="+encodeURIComponent(q+" when:7d")+"&hl=vi&gl=VN&ceid=VN:vi";
 const splitSrc=t=>{const i=t.lastIndexOf(" - ");return i>3?[t.slice(0,i),t.slice(i+3)]:[t,""]};
 const toISO=v=>{const d=Date.parse(v);return Number.isNaN(d)?"":new Date(d).toISOString()};
-async function tmo(url,ms){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms);try{return await fetch(url,{signal:ctl.signal,cache:"no-store"})}finally{clearTimeout(tm)}}
+const PROXY_RIENG="https://summer-sky-b8c0.nphi0807.workers.dev";/* URL Worker (mục lấy tin hộ) dán vào đây, không có dấu / ở cuối. Để trống = dùng proxy công cộng */
+async function tmo(url,ms){
+  const cu="https://api.allorigins.win/raw?url=";
+  if(PROXY_RIENG&&url.startsWith(cu)){try{const r=await tmoGoc(PROXY_RIENG+"?url="+url.slice(cu.length),ms);if(r.ok&&/^text\/plain/.test(r.headers.get("Content-Type")||""))return r}catch(e){}}
+  return tmoGoc(url,ms);
+}
+async function tmoGoc(url,ms){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms);try{return await fetch(url,{signal:ctl.signal,cache:"no-store"})}finally{clearTimeout(tm)}}
 /* Nguồn ưu tiên: Bing News RSS (có ảnh kèm bài) */
 async function viaBing(q){
   const u="https://www.bing.com/news/search?format=rss&setmkt=vi-VN&setlang=vi&q="+encodeURIComponent(q);
@@ -9132,6 +9150,27 @@ async function viaProxy(q){
   if(!r.ok)throw new Error("HTTP "+r.status);
   const x=new DOMParser().parseFromString(await r.text(),"text/xml");
   return[...x.querySelectorAll("item")].map(i=>{const g=n=>{const e=i.querySelector(n);return e?e.textContent:""},p=splitSrc(g("title"));return{title:p[0],link:g("link"),source:g("source")||p[1],time:toISO(g("pubDate"))}});
+}
+/* RSS chính thức của báo lớn: không phụ thuộc Bing/Google News */
+const RSS_GT=[["VnExpress","https://vnexpress.net/rss/giai-tri.rss"],["Tuổi Trẻ","https://tuoitre.vn/rss/giai-tri.rss"],["Thanh Niên","https://thanhnien.vn/rss/giai-tri.rss"],["Thanh Niên","https://thanhnien.vn/rss/giai-tri/lifestyle.rss"]];
+const RSS_KT=[["VnExpress","https://vnexpress.net/rss/kinh-doanh.rss"],["Thanh Niên","https://thanhnien.vn/rss/kinh-te.rss"]];
+const rssCache={};
+function docRSS(ten,u){
+  const c=rssCache[u];if(c&&Date.now()-c.at<24e4)return c.p;
+  const get=async p=>{const r=await tmo(p+encodeURIComponent(u),8000),t=await r.text();if(!r.ok||!t.includes("<item"))throw new Error("HTTP "+r.status);return t};
+  const p=get("https://api.allorigins.win/raw?url=").catch(()=>get("https://api.codetabs.com/v1/proxy/?quest=")).then(xml=>
+    [...new DOMParser().parseFromString(xml,"text/xml").getElementsByTagName("item")].map(i=>{
+      const v=n=>{const e=i.getElementsByTagName(n)[0];return e?e.textContent.trim():""};
+      const enc=i.getElementsByTagName("enclosure")[0],mo=v("description"),anh=/<img[^>]+src=["']([^"']+)/i.exec(mo);
+      return{title:v("title"),link:v("link"),source:ten,excerpt:clip(mo),image:((enc&&enc.getAttribute("url"))||(anh&&anh[1])||"").replace(/^http:/,"https:"),time:toISO(v("pubDate"))};
+    }));
+  rssCache[u]={at:Date.now(),p};p.catch(()=>{delete rssCache[u]});return p;
+}
+async function viaBao(g){
+  const ds=g==="ts-vang"?RSS_KT.concat(RSS_GT):RSS_GT;
+  const l=(await Promise.allSettled(ds.map(x=>docRSS(x[0],x[1])))).flatMap(x=>x.status==="fulfilled"?x.value:[]);
+  if(!l.length)throw new Error("RSS báo không tải được");
+  return l;
 }
 /* Mục Tin tức chỉ giữ bài về nghệ sĩ / âm nhạc; bài khác bị loại */
 const BAO_KEYS=BAO.map(x=>x[0]);
@@ -9186,6 +9225,7 @@ async function getNews0(g,force){
   if(inflight[g])return inflight[g];
   const q=(BAO.concat(TS,FS).find(x=>x[0]===g)||[])[2],tries=[];
   if(q)tries.push(()=>viaBing(q));
+  if(laNhanh(g)||BAO_KEYS.includes(g))tries.push(()=>viaBao(g));
   if(CHARTS_API&&BAO.concat(TS,FS).some(x=>x[0]===g))tries.push(()=>viaWorker(g));
   if(q){tries.push(()=>viaRss2Json(q));tries.push(()=>viaProxy(q))}
   inflight[g]=(async()=>{
@@ -9287,24 +9327,6 @@ const ANHTHAT={
 "fs-nam":["https://lscoglobal.scene7.com/is/image/lscoglobal/MB_00501-0115_GLO_CM_DA?fmt=jpeg&qlt=70&resMode=sharp2&fit=crop,1&op_usm=0.6,0.6,8&wid=500&hei=625","https://www.levi.com/US/en_US/clothing/men/jeans/501-original-fit-jeans/p/005010115","Levi's"],
 "fs-giay":["https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/b7d9211c-26e7-431a-ac24-b0540fb3c00f/AIR+FORCE+1+%2707.png","https://www.nike.com/au/t/air-force-1-07-mens-shoes-cvS6DOBf/CW2288-111","Nike"]
 };
-/* Ảnh mục tự đổi mỗi 30 phút, lấy từ Wikimedia Commons; lỗi thì giữ ảnh cũ */
-const doiAnh=()=>Object.entries({"ts-kc":"diamond jewelry","ts-vang":"gold jewelry","ts-hang":"Cartier jewelry","ts-vc":"necklace jewelry","ts-vt":"bracelet jewelry","ts-dq":"cut gemstone","ts-nhan":"finger ring jewelry","ts-dh":"wristwatch","fs-mu":"baseball cap","fs-ao":"polo shirt","fs-nam":"blue jeans","fs-giay":"sneakers shoes","fs-kinh":"sunglasses"}).forEach(async([k,q])=>{
-  try{
-    const r=await fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=500&gsrsearch="+encodeURIComponent(q+" filetype:bitmap"));
-    const l=Object.values((await r.json()).query.pages).map(p=>p.imageinfo&&p.imageinfo[0]).filter(x=>x&&x.thumburl);
-    const x=l[Math.floor(Date.now()/18e5)%l.length];
-    if(x)ANHTHAT[k]=[x.thumburl,x.descriptionurl,"Wikimedia Commons"];
-  }catch(e){}
-});
-doiAnh();
-/* Tự cập nhật khi trang đang mở: ảnh mỗi 30 phút (BXH và tin tức đã có lịch riêng), và khi quay lại trang */
-let lanCapNhat=Date.now();
-function tuCapNhat(){
-  if(document.visibilityState!=="visible"||Date.now()-lanCapNhat<18e5)return;
-  lanCapNhat=Date.now();doiAnh();
-}
-setInterval(tuCapNhat,6e4);
-document.addEventListener("visibilitychange",tuCapNhat);
 function theAnh(k,ten){
   const r=ANHTHAT[k];if(!r)return"";
   const box=mk("div"),a=mk("a"),i=mk("img",null,"anhthat"),n=mk("span","Ảnh: "+r[2]+" ↗");
@@ -9346,20 +9368,47 @@ function rateEl(v){
   st.style.setProperty("--p",(n/5*100)+"%");
   s.appendChild(st);s.appendChild(mk("b",n.toFixed(1).replace(".",",")+"/5"));return s;
 }
+/* Giá tra ngày 25/12/2026, chưa gồm thuế. KHÔNG tự cập nhật: muốn đổi thì sửa tại đây. [khóa trong tên món, giá, nguồn] */
+const GIA=[
+["Tiffany Setting","Từ 1.690 USD (bạch kim)","tiffany.com"],
+["B.zero1","3.200 USD (mẫu vàng AN191023)","bulgari.com"],
+["Day-Date 40","50.400 USD (mẫu 228238)","rolex.com"],
+["59FIFTY","52,99 USD (bản cotton đen)","neweracap.com"],
+["Kangol 504","50 USD (Tropic 504)","kangol.com"],
+["Lacoste","115 USD (bản trắng)","lacoste.com"],
+["Barbour","425 USD","barbour.com"],
+["Levi's 501","84,95 USD (giá gốc, bản Light Wash)","levi.com"],
+["Burberry","2.850 USD (Kensington dáng dài)","burberry.com"],
+["Gucci","590 USD (bản đen hai mặt)","gucci.com"],
+["Stan Smith","100 USD","adidas.com"],
+["Chuck Taylor","65 USD (cổ cao)","converse.com"],
+["Air Force 1","115 USD (bản trắng)","nike.com"],
+["Holbrook","237 USD (giá niêm yết)","oakley.com"],
+["Wayfarer","191 USD","zappos.com (nhà bán lẻ)"],
+["Aviator","207 USD (gọng vàng, tròng nâu)","zappos.com (nhà bán lẻ)"]
+];
+function oGia(giaTri,ten){
+  const dd=mk("dd"),g=GIA.find(x=>ten.includes(x[0]));
+  if(g){dd.textContent=g[1];const n=mk("small","Nguồn: "+g[2]+" · tra 25/12/2026");n.style.cssText="display:block;font-weight:400;color:var(--mut)";dd.appendChild(n)}
+  else if(ten.includes("Panama"))dd.textContent="Tùy người bán";
+  else if(/Love|Juste un Clou|Ralph Lauren|Chanel/.test(ten))dd.textContent="Chưa xác minh được giá";
+  else dd.textContent=giaTri;
+  return dd;
+}
 function specLi(r,k,n){
   const li=mk("li");li.appendChild(tsImg(r,n?"":k));
   const w=mk("div",null,"tx"),dl=mk("dl",null,"spec");
   w.appendChild(mk("b",r[0],"tsn"));
-  ["Trọng lượng","Giá trị","NSX","Quốc tịch"].forEach((l,i)=>{dl.appendChild(mk("dt",l));dl.appendChild(mk("dd",r[i+1]))});
-  w.appendChild(dl);w.appendChild(rateEl(r[5]||4.5));li.appendChild(w);return li;
+  ["Trọng lượng","Giá trị","NSX","Quốc tịch"].forEach((l,i)=>{dl.appendChild(mk("dt",l));dl.appendChild(i===1?oGia(r[2],r[0]):mk("dd",r[i+1]))});
+  w.appendChild(dl);li.appendChild(w);return li;
 }
 /* Ảnh thật, nét: Wikipedia (ảnh gốc) -> ảnh tìm theo tên trên Bing -> ảnh có sẵn; hỏng hết thì ẩn. Ấn ảnh để phóng to */
 const bingTh=(q,w)=>"https://tse1.mm.bing.net/th?q="+encodeURIComponent(String(q).slice(0,120))+"&w="+w+"&c=7&rs=1&p=0";
 const wikiImg=t=>fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t)).then(r=>r.json()).then(d=>{const o=d.originalimage;if(!o)return null;
   return[o.width>640&&d.thumbnail?d.thumbnail.source.replace(/\/\d+px-/,"/640px-"):o.source,o.source]}).catch(()=>null);
 function tsImg(r,k){
-  const q=r[6]?r[6].replace(/_/g," ").replace(/\(.*?\)/,""):r[0],a=(k&&ANHTHAT[k]||[])[0];
-  const c=[r[6]&&(()=>wikiImg(r[6])),[bingTh(q,480),bingTh(q,1600)],a&&[a,a.replace("width=500","width=1600")]].filter(Boolean);
+  const a=(k&&ANHTHAT[k]||[])[0];
+  const c=[r[6]&&(()=>wikiImg(r[6])),a&&[a,a.replace("width=500","width=1600")]].filter(Boolean);
   const i=mk("img",null,"th");i.alt=r[0];i.referrerPolicy="no-referrer";i.decoding="async";i.style.cssText="display:none;cursor:zoom-in;object-fit:cover";
   const next=async()=>{while(c.length){let u=c.shift();if(typeof u==="function")u=await u();if(u&&u[0]!==i.src){i.dataset.big=u[1];i.src=u[0];return}}i.remove()};
   i.onload=()=>{if(i.naturalWidth<40)next();else i.style.display=""};
@@ -9388,12 +9437,31 @@ const xoayNgay=a=>{const n=a.length?Math.floor((Date.now()+252e5)/864e5)%a.lengt
 const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 const tinMeta=a=>[a.source,ago(a.time)].filter(Boolean).join(" · ");
 function tinBox(c,g){
-  const ol=mk("ol","","top3 tinmoi");ol.dataset.g=g;ol.appendChild(mkLi("Đang tải tin mới..."));
-  c.append(mk("p","📰 Tin mới từ báo uy tín","tinh"),ol);
+  const ol=mk("ol","","top3 tinmoi");ol.dataset.g=g;
+  const h=mk("p","📰 Tin mới từ báo uy tín","tinh");h.style.display=ol.style.display="none";c.append(h,ol);/* chỉ hiện khi có tin */
+}
+/* Ảnh bìa mục: lấy từ chính bài báo mới nhất đã qua lọc nguồn, tự đổi khi có tin mới */
+async function veBia(ol,list){
+  const card=ol.closest(".card");if(!card)return;
+  for(const a of list){
+    const u=a.image||await ogImage(a.link);if(!u)continue;
+    const ok=await new Promise(r=>{const t=new Image();t.referrerPolicy="no-referrer";t.onload=()=>r(t.naturalWidth>=120);t.onerror=()=>r(false);t.src=u});
+    if(!ok)continue;
+    let box=card.querySelector(":scope>.bia");
+    if(box&&box.dataset.src===u)return;
+    const n=mk("a",null,"bia"),i=mk("img"),c=mk("span",[a.title,a.source].filter(Boolean).join(" · ")+" ↗");
+    n.dataset.src=u;n.href=a.link;n.target="_blank";n.rel="noopener noreferrer";n.style.cssText="display:block;margin:8px 0;text-decoration:none;color:inherit";
+    i.alt=a.title||"";i.referrerPolicy="no-referrer";i.src=u;i.style.cssText="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px";
+    c.style.cssText="display:block;margin-top:6px";n.append(i,c);
+    if(box)box.replaceWith(n);else card.querySelector(":scope>b").after(n);
+    return;
+  }
 }
 function veTin(ol,list){
   const l=(list||[]).slice(0,TIN_N),sig=l.map(a=>a.link).join("|");
   if(!l.length)return;
+  veBia(ol,l);
+  ol.style.display=ol.previousElementSibling.style.display="";
   if(ol.dataset.sig===sig){ol.querySelectorAll("li>.tx>.a").forEach((e,i)=>{if(l[i])e.textContent=tinMeta(l[i])});return}
   ol.dataset.sig=sig;
   ol.replaceChildren(...l.map(a=>{
@@ -9407,7 +9475,7 @@ async function fillTin(ol,force){
   const g=ol.dataset.g,c=newsCache[g];
   if(!ol.dataset.sig&&c&&c.list)veTin(ol,locChuDe(g,c.list));/* hiện ngay tin đã lưu, rồi mới tải tin mới */
   try{veTin(ol,await getNews(g,force))}
-  catch(e){if(!ol.dataset.sig)ol.replaceChildren(mkLi("Chưa có tin mới cho mục này. Trang sẽ tự thử lại sau 5 phút."))}
+  catch(e){/* chưa có tin: giữ ẩn khung, lần cập nhật sau tự thử lại */}
 }
 async function capNhatTin(gid,sid,note,ds,force){
   const grid=document.getElementById(gid),s=document.getElementById(sid);
@@ -9422,7 +9490,36 @@ async function capNhatTin(gid,sid,note,ds,force){
   }
 }
 let tsInit=false,tsAt=0;
-function refreshTs(force){if(!tsInit)return;tsAt=Date.now();capNhatTin("tsg","tsst",mk("span","Tin mới theo từng mục"),TS,force)}
+/* ----- Giá vàng, bạc thế giới tự cập nhật (gold-api.com) + tỷ giá (exchangerate-api.com) ----- */
+const OZ=31.1034768,LUONG=37.5;
+let tyGia=0,tyGiaAt=0;
+const layJson=async u=>{const r=await tmoGoc(u,9000);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()};
+const so=(n,le)=>n.toLocaleString("vi-VN",{maximumFractionDigits:le||0});
+async function giaVang(){
+  const card=document.getElementById("ts-ts-vang");if(!card)return;
+  let box=card.querySelector(":scope>.giavang");
+  if(!box){box=mk("div",null,"giavang");box.style.cssText="margin:8px 0;font-size:14px;line-height:1.6";card.querySelector(":scope>b").after(box)}
+  try{
+    if(Date.now()-tyGiaAt>36e5){try{const t=await layJson("https://open.er-api.com/v6/latest/USD");if(t.rates&&t.rates.VND>0){tyGia=t.rates.VND;tyGiaAt=Date.now()}}catch(e){}}
+    const [v,b]=await Promise.all(["XAU","XAG"].map(k=>layJson("https://api.gold-api.com/price/"+k)));
+    if(!(v.price>0&&b.price>0))throw new Error("thiếu giá");
+    const dong=(ten,x)=>mk("div",ten+": "+so(x.price,2)+" USD/oz"+(tyGia?" ≈ "+so(x.price*tyGia*LUONG/OZ/1e6,2)+" triệu đồng/lượng":""));
+    const luc=new Date(v.updatedAt||Date.now());
+    const nguon=mk("a","Nguồn: gold-api.com · Rates By Exchange Rate API");
+    nguon.href="https://www.exchangerate-api.com";nguon.target="_blank";nguon.rel="noopener noreferrer";nguon.style.cssText="display:block;color:var(--mut);font-size:12px";
+    const td=mk("strong","Giá thế giới quy đổi (không phải giá mua bán SJC)");td.style.cssText="display:block;font-size:14px;color:#ecd08f";
+    box.replaceChildren(td,dong("Vàng",v),dong("Bạc",b),mk("div","Giá lúc "+luc.toLocaleString("vi-VN")),nguon);
+    /* giá trị vàng nguyên chất của từng món, tính theo giá vừa lấy */
+    const gam={"Vàng miếng SJC":LUONG*.9999,"Maple Leaf":OZ*.9999,"Krugerrand":OZ};
+    card.querySelectorAll("li .tsn").forEach(n=>{
+      const k=Object.keys(gam).find(x=>n.textContent.includes(x));if(!k)return;
+      const dd=n.parentNode.querySelectorAll("dd")[1];if(!dd)return;
+      const usd=v.price*gam[k]/OZ;
+      dd.textContent="Vàng nguyên chất ≈ "+so(usd)+" USD"+(tyGia?" (≈ "+so(usd*tyGia/1e6,1)+" triệu đồng)":"");
+    });
+  }catch(e){if(!box.childElementCount)box.textContent="Chưa lấy được giá vàng, sẽ thử lại."}
+}
+function refreshTs(force){if(!tsInit)return;tsAt=Date.now();giaVang();capNhatTin("tsg","tsst",mk("span","Tin mới theo từng mục"),TS,force)}
 const tsLast=()=>tsAt;
 function initTs(){
   if(tsInit)return;tsInit=true;const grid=document.getElementById("tsg"),s=document.getElementById("tsst");
@@ -9464,8 +9561,8 @@ const FSINFO={
 function fsSpec(r,k,n){
   const li=mk("li");li.appendChild(tsImg([r[0],0,0,0,0,0,r[7]],n?"":k));
   const w=mk("div",null,"tx"),dl=mk("dl",null,"spec");w.appendChild(mk("b",r[0],"tsn"));
-  ["Màu","Chất liệu","Giá trị","Thương hiệu","Quốc tịch"].forEach((l,i)=>{dl.appendChild(mk("dt",l));dl.appendChild(mk("dd",r[i+1]))});
-  w.appendChild(dl);w.appendChild(rateEl(r[6]||4.5));li.appendChild(w);return li;
+  ["Màu","Chất liệu","Giá trị","Thương hiệu","Quốc tịch"].forEach((l,i)=>{dl.appendChild(mk("dt",l));dl.appendChild(i===2?oGia(r[3],r[0]):mk("dd",r[i+1]))});
+  w.appendChild(dl);li.appendChild(w);return li;
 }
 let fsInit=false,fsAt=0;
 function refreshFs(force){if(!fsInit)return;fsAt=Date.now();capNhatTin("fsg","fsst",mk("span","Tin mới theo từng mục"),FS,force)}
@@ -16050,7 +16147,7 @@ function go(i,init){
 }
 var n=0,iv=setInterval(function(){if(build()||++n>40)clearInterval(iv)},250);
 })();
-</script><script id="gop-trang">(function(){var P={"#quyen-rieng-tu": "<!doctype html>\n<html lang=\"vi\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Chính sách quyền riêng tư · VibeSphere<\/title>\n<meta name=\"robots\" content=\"index,follow\">\n<style>\n  :root{color-scheme:dark light;--bg:#0f1117;--card:#181b24;--tx:#e9ecf4;--mut:#9aa3b5;--ac:#6c8cff;--br:rgba(255,255,255,.12)}\n  @media (prefers-color-scheme:light){:root{--bg:#f4f6fb;--card:#fff;--tx:#161a24;--mut:#566074;--br:rgba(0,0,0,.12)}}\n  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}\n  main{max-width:760px;margin:0 auto;padding:20px 16px 56px}\n  header{display:flex;align-items:center;gap:12px;margin-bottom:8px}\n  header img{width:48px;height:48px;border-radius:12px}\n  h1{font-size:1.5rem;margin:0} h2{font-size:1.1rem;margin:26px 0 6px;color:var(--ac)}\n  p,li{color:var(--tx)} .mut{color:var(--mut);font-size:.9rem}\n  section{background:var(--card);border:1px solid var(--br);border-radius:14px;padding:4px 18px 16px;margin-top:14px}\n  a{color:var(--ac)} ul{padding-left:20px}\n  mark{background:#ffd54a;color:#222;padding:0 4px;border-radius:4px}\n<\/style>\n<\/head>\n<body>\n<main>\n  <header><img src=\"icon-192.png\" alt=\"VibeSphere\"><div><h1>Chính sách quyền riêng tư<\/h1><div class=\"mut\">VibeSphere · cập nhật lần cuối: 21/12/2026<\/div><\/div><\/header>\n\n  <section>\n    <h2>1. VibeSphere là gì<\/h2>\n    <p>VibeSphere là ứng dụng giải trí tổng hợp: nhắn tin, nghe nhạc, làm beat và thu âm, chơi game, đọc tin tức và trò chuyện với trợ lý AI. Chính sách này giải thích chúng tôi thu thập và sử dụng thông tin nào khi bạn dùng ứng dụng.<\/p>\n\n    <h2>2. Thông tin chúng tôi xử lý<\/h2>\n    <ul>\n      <li><b>Tài khoản:<\/b> địa chỉ email, tên hiển thị và mật khẩu (đăng ký bằng email) hoặc thông tin cơ bản từ Google (khi đăng nhập bằng Google).<\/li>\n      <li><b>Tin nhắn và danh sách bạn bè:<\/b> nội dung bạn gửi trong mục Tin nhắn, để chuyển đến người nhận.<\/li>\n      <li><b>Tệp, ảnh, video bạn gửi:<\/b> tối đa 10 MB mỗi tệp, được kiểm tra an toàn trước khi gửi.<\/li>\n      <li><b>Dữ liệu lưu trên thiết bị:<\/b> ảnh đại diện, hình nền, bài nhạc yêu thích, bài viết trong Sổ tay, cài đặt. Phần này nằm trong bộ nhớ của trình duyệt/thiết bị của bạn.<\/li>\n      <li><b>Thu âm:<\/b> khi bạn dùng Phòng Thu Âm, âm thanh được ghi và xử lý ngay trên thiết bị. VibeSphere không tải bản thu lên máy chủ; bản thu chỉ rời thiết bị khi bạn tự tải về hoặc gửi đi.<\/li>\n      <li><b>Trò chuyện với AI:<\/b> nội dung bạn nhập cho trợ lý AI được gửi đến dịch vụ AI để tạo câu trả lời.<\/li>\n      <li><b>Dữ liệu kỹ thuật:<\/b> địa chỉ IP và thông tin lỗi, dùng để chống lạm dụng và sửa lỗi.<\/li>\n    <\/ul>\n\n    <h2>3. Mục đích sử dụng<\/h2>\n    <p>Để vận hành các tính năng bạn dùng, bảo vệ tài khoản và ngăn chặn tấn công, gửi mã xác minh hoặc thông báo cần thiết, và cải thiện ứng dụng. Chúng tôi không bán dữ liệu cá nhân và không dùng dữ liệu của bạn để quảng cáo.<\/p>\n\n    <h2>4. Dịch vụ bên thứ ba<\/h2>\n    <p>Ứng dụng dùng hoặc nhúng các dịch vụ bên ngoài, mỗi bên có chính sách riêng: Cloudflare (máy chủ và lưu trữ), GitHub Pages (phát hành trang web), Google (đăng nhập, dịch), dịch vụ AI, và trình phát nhúng của YouTube, Spotify, SoundCloud cùng các nguồn nhạc, video khác. Khi bạn mở nội dung nhúng, nhà cung cấp đó có thể nhận một số thông tin kỹ thuật theo chính sách của họ.<\/p>\n\n    <h2>5. Lưu giữ và xoá dữ liệu<\/h2>\n    <p>Chúng tôi giữ dữ liệu tài khoản và tin nhắn chừng nào tài khoản còn tồn tại. Bạn có thể yêu cầu <b>xoá tài khoản và toàn bộ dữ liệu liên quan<\/b> bất cứ lúc nào ngay trong ứng dụng (👤 → 🗑 Xóa tài khoản) hoặc gửi yêu cầu tại <a href=\"xoa-tai-khoan.html\">trang yêu cầu xóa tài khoản<\/a>; chúng tôi xử lý trong vòng 30 ngày. Dữ liệu lưu trên thiết bị có thể xoá bằng cách xoá dữ liệu trang web trong cài đặt trình duyệt hoặc gỡ ứng dụng.<\/p>\n\n    <h2>6. Bảo mật<\/h2>\n    <p>Chúng tôi dùng kết nối mã hoá HTTPS, giới hạn số lần đăng nhập sai, kiểm tra tệp tải lên và các biện pháp chống tấn công phổ biến. Không hệ thống nào an toàn tuyệt đối; hãy dùng mật khẩu mạnh và không chia sẻ mã đăng nhập.<\/p>\n\n    <h2>7. Quyền truy cập thiết bị<\/h2>\n    <p>Micro chỉ được dùng khi bạn bấm thu âm và bạn đã cho phép. Bạn có thể thu hồi quyền bất cứ lúc nào trong cài đặt thiết bị hoặc trình duyệt.<\/p>\n\n    <h2>8. Trẻ em<\/h2>\n    <p>VibeSphere không dành cho trẻ dưới 13 tuổi. Nếu bạn là phụ huynh và phát hiện con đã tạo tài khoản, hãy gửi yêu cầu xóa tại trang yêu cầu xóa tài khoản.<\/p>\n\n    <h2>9. Thay đổi chính sách<\/h2>\n    <p>Khi chính sách thay đổi, chúng tôi cập nhật ngày ở đầu trang này. Tiếp tục dùng ứng dụng nghĩa là bạn đồng ý với phiên bản mới.<\/p>\n\n    <h2>10. Liên hệ<\/h2>\n    <p>Mọi câu hỏi về quyền riêng tư, hãy gửi qua mục <b>Góp ý &amp; Báo lỗi<\/b> trong ứng dụng. Muốn xóa tài khoản: <a href=\"xoa-tai-khoan.html\">gửi yêu cầu tại đây<\/a>.<\/p>\n  <\/section>\n  <p class=\"mut\" style=\"text-align:center;margin-top:18px\"><a href=\"index.html\">← Về VibeSphere<\/a><\/p>\n<\/main>\n<script>document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';var m={'chinh-sach-quyen-rieng-tu.html':'quyen-rieng-tu','xoa-tai-khoan.html':'xoa-tai-khoan','index.html':'sanh'}[h];if(m){e.preventDefault();parent.location.hash=m}})<\/script><\/body>\n<\/html>\n", "#xoa-tai-khoan": "<!doctype html>\n<html lang=\"vi\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Yêu cầu xóa tài khoản · VibeSphere<\/title>\n<style>\n  :root{color-scheme:dark light;--bg:#0f1117;--card:#181b24;--tx:#e9ecf4;--mut:#9aa3b5;--ac:#6c8cff;--br:rgba(255,255,255,.14);--bad:#ff6b6b;--ok:#3ddc97}\n  @media (prefers-color-scheme:light){:root{--bg:#f4f6fb;--card:#fff;--tx:#161a24;--mut:#566074;--br:rgba(0,0,0,.14)}}\n  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}\n  main{max-width:640px;margin:0 auto;padding:20px 16px 56px}\n  header{display:flex;align-items:center;gap:12px} header img{width:48px;height:48px;border-radius:12px}\n  h1{font-size:1.4rem;margin:0} h2{font-size:1.05rem;margin:22px 0 6px;color:var(--ac)}\n  .card{background:var(--card);border:1px solid var(--br);border-radius:14px;padding:6px 18px 18px;margin-top:14px}\n  .mut{color:var(--mut);font-size:.9rem} a{color:var(--ac)} ul{padding-left:20px}\n  label{display:block;margin:12px 0 4px;font-weight:600}\n  input[type=email]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--br);background:transparent;color:inherit;font:inherit}\n  .chk{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-weight:400} .chk input{margin-top:6px}\n  button{margin-top:16px;width:100%;padding:13px;border:0;border-radius:10px;background:var(--bad);color:#fff;font:inherit;font-weight:700;cursor:pointer}\n  button:disabled{opacity:.55;cursor:not-allowed}\n  #msg{margin-top:12px;font-weight:600} .ok{color:var(--ok)} .bad{color:var(--bad)}\n<\/style>\n<\/head>\n<body>\n<main>\n  <header><img src=\"icon-192.png\" alt=\"VibeSphere\"><div><h1>Yêu cầu xóa tài khoản<\/h1><div class=\"mut\">VibeSphere<\/div><\/div><\/header>\n\n  <div class=\"card\">\n    <h2>Cách 1: xóa ngay trong ứng dụng<\/h2>\n    <p>Mở VibeSphere, bấm biểu tượng 👤, chọn <b>🗑 Xóa tài khoản<\/b> và gõ chữ XOA để xác nhận.<\/p>\n\n    <h2>Cách 2: gửi yêu cầu tại đây<\/h2>\n    <p>Dùng khi bạn không mở được ứng dụng. Điền đúng email đã đăng ký tài khoản.<\/p>\n    <form id=\"f\" autocomplete=\"on\">\n      <label for=\"em\">Email đã đăng ký<\/label>\n      <input id=\"em\" type=\"email\" required maxlength=\"120\" autocomplete=\"email\" placeholder=\"ban@example.com\">\n      <label class=\"chk\"><input id=\"ok\" type=\"checkbox\" required> Tôi hiểu tài khoản và dữ liệu liên quan sẽ bị xóa vĩnh viễn.<\/label>\n      <button id=\"go\" type=\"submit\">Gửi yêu cầu xóa tài khoản<\/button>\n      <div id=\"msg\" role=\"status\"><\/div>\n    <\/form>\n\n    <h2>Điều gì xảy ra sau đó<\/h2>\n    <ul>\n      <li>Chúng tôi xóa tài khoản, tin nhắn và danh sách bạn bè gắn với email của bạn trong vòng 30 ngày.<\/li>\n      <li>Dữ liệu lưu trên thiết bị của bạn (ảnh đại diện, hình nền, bài viết trong Sổ tay) không nằm trên máy chủ; bạn có thể xóa bằng cách xóa dữ liệu trang web trong trình duyệt hoặc gỡ ứng dụng.<\/li>\n      <li>Nhật ký chống tấn công có thể được giữ tối đa 30 ngày vì lý do bảo mật.<\/li>\n    <\/ul>\n    <p class=\"mut\"><a href=\"chinh-sach-quyen-rieng-tu.html\">Chính sách quyền riêng tư<\/a> · <a href=\"index.html\">Về VibeSphere<\/a><\/p>\n  <\/div>\n<\/main>\n<script>\n(function(){\n  var API=\"https://fragrant-smoke-7492.nphi0807.workers.dev\";\n  var f=document.getElementById('f'),msg=document.getElementById('msg'),go=document.getElementById('go');\n  f.addEventListener('submit',function(e){\n    e.preventDefault();\n    var em=document.getElementById('em').value.trim();\n    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(em)){msg.className='bad';msg.textContent='Email không hợp lệ.';return}\n    var last=Number(localStorage.getItem('akam:delreq')||0);\n    if(Date.now()-last<60000){msg.className='bad';msg.textContent='Bạn vừa gửi, hãy đợi 1 phút rồi thử lại.';return}\n    go.disabled=true;msg.className='';msg.textContent='Đang gửi…';\n    fetch(API+'/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},\n      body:JSON.stringify({text:'🗑 YÊU CẦU XÓA TÀI KHOẢN\\nEmail: '+em+'\\nNguồn: trang xóa tài khoản\\nThời gian: '+new Date().toISOString()})})\n    .then(function(r){\n      if(!r.ok)throw 0;\n      try{localStorage.setItem('akam:delreq',String(Date.now()))}catch(x){}\n      msg.className='ok';msg.textContent='Đã nhận yêu cầu. Chúng tôi sẽ xử lý trong vòng 30 ngày.';f.reset();\n    }).catch(function(){msg.className='bad';msg.textContent='Chưa gửi được. Hãy kiểm tra mạng và thử lại.'})\n    .then(function(){go.disabled=false});\n  });\n})();\n<\/script>\n<script>document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';var m={'chinh-sach-quyen-rieng-tu.html':'quyen-rieng-tu','xoa-tai-khoan.html':'xoa-tai-khoan','index.html':'sanh'}[h];if(m){e.preventDefault();parent.location.hash=m}})<\/script><\/body>\n<\/html>\n"},f=null,cur='';
+</script><script id="gop-trang">(function(){var P={"#quyen-rieng-tu": "<!doctype html>\n<html lang=\"vi\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Chính sách quyền riêng tư · VibeSphere<\/title>\n<meta name=\"robots\" content=\"index,follow\">\n<style>\n  :root{color-scheme:dark light;--bg:#0f1117;--card:#181b24;--tx:#e9ecf4;--mut:#9aa3b5;--ac:#6c8cff;--br:rgba(255,255,255,.12)}\n  @media (prefers-color-scheme:light){:root{--bg:#f4f6fb;--card:#fff;--tx:#161a24;--mut:#566074;--br:rgba(0,0,0,.12)}}\n  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}\n  main{max-width:760px;margin:0 auto;padding:20px 16px 56px}\n  header{display:flex;align-items:center;gap:12px;margin-bottom:8px}\n  header img{width:48px;height:48px;border-radius:12px}\n  h1{font-size:1.5rem;margin:0} h2{font-size:1.1rem;margin:26px 0 6px;color:var(--ac)}\n  p,li{color:var(--tx)} .mut{color:var(--mut);font-size:.9rem}\n  section{background:var(--card);border:1px solid var(--br);border-radius:14px;padding:4px 18px 16px;margin-top:14px}\n  a{color:var(--ac)} ul{padding-left:20px}\n  mark{background:#ffd54a;color:#222;padding:0 4px;border-radius:4px}\n<\/style>\n<\/head>\n<body>\n<main>\n  <header><img src=\"icon-192.png\" alt=\"VibeSphere\"><div><h1>Chính sách quyền riêng tư<\/h1><div class=\"mut\">VibeSphere · cập nhật lần cuối: 21/12/2026<\/div><\/div><\/header>\n\n  <section>\n    <h2>1. VibeSphere là gì<\/h2>\n    <p>VibeSphere là ứng dụng giải trí tổng hợp: nhắn tin, nghe nhạc, làm beat và thu âm, chơi game, đọc tin tức và trò chuyện với trợ lý AI. Chính sách này giải thích chúng tôi thu thập và sử dụng thông tin nào khi bạn dùng ứng dụng.<\/p>\n\n    <h2>2. Thông tin chúng tôi xử lý<\/h2>\n    <ul>\n      <li><b>Tài khoản:<\/b> địa chỉ email, tên hiển thị và mật khẩu (đăng ký bằng email) hoặc thông tin cơ bản từ Google (khi đăng nhập bằng Google).<\/li>\n      <li><b>Tin nhắn và danh sách bạn bè:<\/b> nội dung bạn gửi trong mục Tin nhắn, để chuyển đến người nhận.<\/li>\n      <li><b>Tệp, ảnh, video bạn gửi:<\/b> tối đa 10 MB mỗi tệp, được kiểm tra an toàn trước khi gửi.<\/li>\n      <li><b>Dữ liệu lưu trên thiết bị:<\/b> ảnh đại diện, hình nền, bài nhạc yêu thích, bài viết trong Sổ tay, cài đặt. Phần này nằm trong bộ nhớ của trình duyệt/thiết bị của bạn.<\/li>\n      <li><b>Thu âm:<\/b> khi bạn dùng Phòng Thu Âm, âm thanh được ghi và xử lý ngay trên thiết bị. VibeSphere không tải bản thu lên máy chủ; bản thu chỉ rời thiết bị khi bạn tự tải về hoặc gửi đi.<\/li>\n      <li><b>Trò chuyện với AI:<\/b> nội dung bạn nhập cho trợ lý AI được gửi đến dịch vụ AI để tạo câu trả lời.<\/li>\n      <li><b>Dữ liệu kỹ thuật:<\/b> địa chỉ IP và thông tin lỗi, dùng để chống lạm dụng và sửa lỗi.<\/li>\n    <\/ul>\n\n    <h2>3. Mục đích sử dụng<\/h2>\n    <p>Để vận hành các tính năng bạn dùng, bảo vệ tài khoản và ngăn chặn tấn công, gửi mã xác minh hoặc thông báo cần thiết, và cải thiện ứng dụng. Chúng tôi không bán dữ liệu cá nhân và không dùng dữ liệu của bạn để quảng cáo.<\/p>\n\n    <h2>4. Dịch vụ bên thứ ba<\/h2>\n    <p>Ứng dụng dùng hoặc nhúng các dịch vụ bên ngoài, mỗi bên có chính sách riêng: Cloudflare (máy chủ và lưu trữ), GitHub Pages (phát hành trang web), Google (đăng nhập, dịch), dịch vụ AI, và trình phát nhúng của YouTube, Spotify, SoundCloud cùng các nguồn nhạc, video khác. Khi bạn mở nội dung nhúng, nhà cung cấp đó có thể nhận một số thông tin kỹ thuật theo chính sách của họ.<\/p>\n\n    <h2>5. Lưu giữ và xoá dữ liệu<\/h2>\n    <p>Chúng tôi giữ dữ liệu tài khoản và tin nhắn chừng nào tài khoản còn tồn tại. Bạn có thể yêu cầu <b>xoá tài khoản và toàn bộ dữ liệu liên quan<\/b> bất cứ lúc nào ngay trong ứng dụng (👤 → 🗑 Xóa tài khoản) hoặc gửi yêu cầu tại <a href=\"xoa-tai-khoan.html\">trang yêu cầu xóa tài khoản<\/a>; chúng tôi xử lý trong vòng 30 ngày. Dữ liệu lưu trên thiết bị có thể xoá bằng cách xoá dữ liệu trang web trong cài đặt trình duyệt hoặc gỡ ứng dụng.<\/p>\n\n    <h2>6. Bảo mật<\/h2>\n    <p>Chúng tôi dùng kết nối mã hoá HTTPS, giới hạn số lần đăng nhập sai, kiểm tra tệp tải lên và các biện pháp chống tấn công phổ biến. Không hệ thống nào an toàn tuyệt đối; hãy dùng mật khẩu mạnh và không chia sẻ mã đăng nhập.<\/p>\n\n    <h2>7. Quyền truy cập thiết bị<\/h2>\n    <p>Micro chỉ được dùng khi bạn bấm thu âm và bạn đã cho phép. Bạn có thể thu hồi quyền bất cứ lúc nào trong cài đặt thiết bị hoặc trình duyệt.<\/p>\n\n    <h2>8. Trẻ em<\/h2>\n    <p>VibeSphere không dành cho trẻ dưới 13 tuổi. Nếu bạn là phụ huynh và phát hiện con đã tạo tài khoản, hãy gửi yêu cầu xóa tại trang yêu cầu xóa tài khoản.<\/p>\n\n    <h2>9. Thay đổi chính sách<\/h2>\n    <p>Khi chính sách thay đổi, chúng tôi cập nhật ngày ở đầu trang này. Tiếp tục dùng ứng dụng nghĩa là bạn đồng ý với phiên bản mới.<\/p>\n\n    <h2>10. Liên hệ<\/h2>\n    <p>Mọi câu hỏi về quyền riêng tư, hãy gửi qua mục <b>Góp ý &amp; Báo lỗi<\/b> trong ứng dụng. Muốn xóa tài khoản: <a href=\"xoa-tai-khoan.html\">gửi yêu cầu tại đây<\/a>.<\/p>\n  <\/section>\n  <p class=\"mut\" style=\"text-align:center;margin-top:18px\"><a href=\"index.html\">← Về VibeSphere<\/a><\/p>\n<\/main>\n<script>document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';var m={'chinh-sach-quyen-rieng-tu.html':'quyen-rieng-tu','xoa-tai-khoan.html':'xoa-tai-khoan','index.html':'sanh'}[h];if(m){e.preventDefault();parent.location.hash=m}})<\/script><\/body>\n<\/html>\n", "#xoa-tai-khoan": "<!doctype html>\n<html lang=\"vi\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Yêu cầu xóa tài khoản · VibeSphere<\/title>\n<style>\n  :root{color-scheme:dark light;--bg:#0f1117;--card:#181b24;--tx:#e9ecf4;--mut:#9aa3b5;--ac:#6c8cff;--br:rgba(255,255,255,.14);--bad:#ff6b6b;--ok:#3ddc97}\n  @media (prefers-color-scheme:light){:root{--bg:#f4f6fb;--card:#fff;--tx:#161a24;--mut:#566074;--br:rgba(0,0,0,.14)}}\n  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}\n  main{max-width:640px;margin:0 auto;padding:20px 16px 56px}\n  header{display:flex;align-items:center;gap:12px} header img{width:48px;height:48px;border-radius:12px}\n  h1{font-size:1.4rem;margin:0} h2{font-size:1.05rem;margin:22px 0 6px;color:var(--ac)}\n  .card{background:var(--card);border:1px solid var(--br);border-radius:14px;padding:6px 18px 18px;margin-top:14px}\n  .mut{color:var(--mut);font-size:.9rem} a{color:var(--ac)} ul{padding-left:20px}\n  label{display:block;margin:12px 0 4px;font-weight:600}\n  input[type=email]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--br);background:transparent;color:inherit;font:inherit}\n  .chk{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-weight:400} .chk input{margin-top:6px}\n  button{margin-top:16px;width:100%;padding:13px;border:0;border-radius:10px;background:var(--bad);color:#fff;font:inherit;font-weight:700;cursor:pointer}\n  button:disabled{opacity:.55;cursor:not-allowed}\n  #msg{margin-top:12px;font-weight:600} .ok{color:var(--ok)} .bad{color:var(--bad)}\n<\/style>\n<\/head>\n<body>\n<main>\n  <header><img src=\"icon-192.png\" alt=\"VibeSphere\"><div><h1>Yêu cầu xóa tài khoản<\/h1><div class=\"mut\">VibeSphere<\/div><\/div><\/header>\n\n  <div class=\"card\">\n    <h2>Cách 1: xóa ngay trong ứng dụng<\/h2>\n    <p>Mở VibeSphere, bấm biểu tượng 👤, chọn <b>🗑 Xóa tài khoản<\/b> và gõ chữ XOA để xác nhận.<\/p>\n\n    <h2>Cách 2: gửi yêu cầu tại đây<\/h2>\n    <p>Dùng khi bạn không mở được ứng dụng. Điền đúng email đã đăng ký tài khoản.<\/p>\n    <form id=\"f\" autocomplete=\"on\">\n      <label for=\"em\">Email đã đăng ký<\/label>\n      <input id=\"em\" type=\"email\" required maxlength=\"120\" autocomplete=\"email\" placeholder=\"ban@example.com\">\n      <label class=\"chk\"><input id=\"ok\" type=\"checkbox\" required> Tôi hiểu tài khoản và dữ liệu liên quan sẽ bị xóa vĩnh viễn.<\/label>\n      <button id=\"go\" type=\"submit\">Gửi yêu cầu xóa tài khoản<\/button>\n      <div id=\"msg\" role=\"status\"><\/div>\n    <\/form>\n\n    <h2>Điều gì xảy ra sau đó<\/h2>\n    <ul>\n      <li>Chúng tôi xóa tài khoản, tin nhắn và danh sách bạn bè gắn với email của bạn trong vòng 30 ngày.<\/li>\n      <li>Dữ liệu lưu trên thiết bị của bạn (ảnh đại diện, hình nền, bài viết trong Sổ tay) không nằm trên máy chủ; bạn có thể xóa bằng cách xóa dữ liệu trang web trong trình duyệt hoặc gỡ ứng dụng.<\/li>\n      <li>Nhật ký chống tấn công có thể được giữ tối đa 30 ngày vì lý do bảo mật.<\/li>\n    <\/ul>\n    <p class=\"mut\"><a href=\"chinh-sach-quyen-rieng-tu.html\">Chính sách quyền riêng tư<\/a> · <a href=\"index.html\">Về VibeSphere<\/a><\/p>\n  <\/div>\n<\/main>\n<script>\n(function(){\n  var API=\"https://summer-sky-b8c0.nphi0807.workers.dev\";\n  var f=document.getElementById('f'),msg=document.getElementById('msg'),go=document.getElementById('go');\n  f.addEventListener('submit',function(e){\n    e.preventDefault();\n    var em=document.getElementById('em').value.trim();\n    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(em)){msg.className='bad';msg.textContent='Email không hợp lệ.';return}\n    var last=Number(localStorage.getItem('akam:delreq')||0);\n    if(Date.now()-last<60000){msg.className='bad';msg.textContent='Bạn vừa gửi, hãy đợi 1 phút rồi thử lại.';return}\n    go.disabled=true;msg.className='';msg.textContent='Đang gửi…';\n    fetch(API+'/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},\n      body:JSON.stringify({text:'🗑 YÊU CẦU XÓA TÀI KHOẢN\\nEmail: '+em+'\\nNguồn: trang xóa tài khoản\\nThời gian: '+new Date().toISOString()})})\n    .then(function(r){\n      if(!r.ok)throw 0;\n      try{localStorage.setItem('akam:delreq',String(Date.now()))}catch(x){}\n      msg.className='ok';msg.textContent='Đã nhận yêu cầu. Chúng tôi sẽ xử lý trong vòng 30 ngày.';f.reset();\n    }).catch(function(){msg.className='bad';msg.textContent='Chưa gửi được. Hãy kiểm tra mạng và thử lại.'})\n    .then(function(){go.disabled=false});\n  });\n})();\n<\/script>\n<script>document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';var m={'chinh-sach-quyen-rieng-tu.html':'quyen-rieng-tu','xoa-tai-khoan.html':'xoa-tai-khoan','index.html':'sanh'}[h];if(m){e.preventDefault();parent.location.hash=m}})<\/script><\/body>\n<\/html>\n"},f=null,cur='';
 function show(){var h=location.hash;if(h===cur)return;if(f){f.remove();f=null}cur=h;if(!P.hasOwnProperty(h))return;
 f=document.createElement('iframe');f.title=h==='#xoa-tai-khoan'?'Yêu cầu xóa tài khoản':'Chính sách quyền riêng tư';
 f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#0f1117';f.srcdoc=P[h];document.documentElement.appendChild(f)}
