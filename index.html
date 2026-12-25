@@ -1537,8 +1537,12 @@ nav.top .who.user-profile:active{transform:scale(.94)}
 :root:root:root:root:root:root:root #p-gopy .fbx textarea,:root:root:root:root:root:root:root #p-gopy .fbx button:not(.sel):not(:focus):not(:active){background:rgb(44,44,44)!important;border-color:rgba(255,255,255,.12)!important}
 :root:root:root:root:root:root:root #p-tin .rprev,:root:root:root:root:root:root:root #p-tin #rnone .vgrid{background:transparent!important}
 :root:root:root:root:root:root:root #dmc .dmh,:root:root:root:root:root:root:root #dmc .dml,:root:root:root:root:root:root:root #dmc .dmb{background:transparent!important}
-</style></head>
+</style><style>@media (max-width:820px){:not(#aa,#aa *),:not(#aa,#aa *)::before,:not(#aa,#aa *)::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}</style>
+</head>
 <body>
+<div id="akLoad" style="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#0b0d18;color:#fff;font:800 18px sans-serif">Đang tải Akam Hub…</div>
+<script>addEventListener("DOMContentLoaded",function(){var e=document.getElementById("akLoad");if(e)e.remove()});
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});</script>
 <div id="wp"></div>
 <div id="ov"></div>
 <aside id="drawer" inert>
