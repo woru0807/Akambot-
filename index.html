@@ -7311,7 +7311,7 @@ const KHO=(()=>{
   const ICO={'🥁':'<ellipse cx="10" cy="7" rx="7" ry="2.6"/><path d="M3 7v6c0 1.5 3.1 2.6 7 2.6s7-1.1 7-2.6V7M6 4.5L3.5 2.5M14 4.5l2.5-2"/>','⚙️':'<circle cx="10" cy="10" r="2.6"/><path d="M10 2.8v2.2M10 15v2.2M2.8 10H5M15 10h2.2M4.9 4.9l1.6 1.6M13.5 13.5l1.6 1.6M4.9 15.1l1.6-1.6M13.5 6.5l1.6-1.6"/>','💎':'<path d="M5 4h10l3 4-8 9-8-9z"/><path d="M2 8h16M7.5 4L6 8l4 9 4-9-1.5-4"/>','👗':'<path d="M7 3L3 6l2 3 2-1v9h6V8l2 1 2-3-4-3c-.5 1.2-1.7 2-3 2s-2.5-.8-3-2z"/>','📰':'<rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M6 8h8M6 11h8M6 14h5"/>','🏆':'<path d="M6 3h8v5a4 4 0 0 1-8 0z"/><path d="M6 5H3.5v1.5A2.5 2.5 0 0 0 6 9M14 5h2.5v1.5A2.5 2.5 0 0 1 14 9M10 12v3M7 17h6"/>','🖼️':'<rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="7.5" cy="8.5" r="1.3"/><path d="M3.5 14l4-3.5 3 2.5 2.5-2 3.5 3"/>','🔗':'<path d="M8.5 11.5a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2l-.8.8"/><path d="M11.5 8.5a3 3 0 0 0-4.2 0L5 10.8a3 3 0 0 0 4.2 4.2l.8-.8"/>','❤️':'<path d="M10 16.5S3 12.3 3 7.8A3.3 3.3 0 0 1 10 6.4 3.3 3.3 0 0 1 17 7.8c0 4.5-7 8.7-7 8.7z"/>','🎮':'<rect x="2.5" y="6" width="15" height="8.5" rx="4"/><path d="M6.5 10.2h3M8 8.7v3"/><circle cx="13" cy="9.4" r=".6"/><circle cx="14.7" cy="11.2" r=".6"/>'};
   const SUB={
     sanh:()=>[['💎 Trang sức',()=>window.openTs&&window.openTs(),'trang','ts'],['👗 Thời trang',()=>window.openFs&&window.openFs(),'thoitrang','fs'],['📰 Tin tức',()=>window.openBao&&window.openBao(),'bao','all']].concat([['🏆 Billboard',()=>view(document.getElementById('bbhead')),'sanh',null,1]]),
-    tin:()=>[['🖼️ Lưu trữ hình ảnh',()=>window.openArc&&window.openArc('img'),'tin'],['🔗 Lưu trữ file & link',()=>window.openArc&&window.openArc('lk'),'tin']],
+    tin:()=>[['🖼️ Lưu trữ hình ảnh',()=>window.openArc&&window.openArc('img'),'tin'],['🔗 Lưu trữ file & link',()=>window.openArc&&window.openArc('lk'),'tin'],['🎬 Lưu trữ video',()=>window.openArc&&window.openArc('vd'),'tin']],
     nhac:()=>[['❤️ Yêu thích',()=>KHO.draw(),'kho']],
     game:()=>[],
     ai:()=>[],
@@ -7381,7 +7381,7 @@ const KHO=(()=>{
   /* giao diện */
   const box=mk('div','arcv');box.id='arc';box.hidden=true;
   box.innerHTML='<div class="arch"><button id="arcb" aria-label="Quay lại">←</button><b>Lưu trữ</b><button id="arcsel" class="sel" type="button">Chọn</button></div>'
-   +'<div class="arctabs"><button data-t="img"></button><button data-t="lk"></button></div>'
+   +'<div class="arctabs"><button data-t="img"></button><button data-t="lk"></button><button data-t="vd"></button></div>'
    +'<div class="arcfind" hidden><input type="search" id="arcq" enterkeyhint="search" autocomplete="off" placeholder="🔎 Tìm file và link" aria-label="Tìm file và link"></div><div class="arcbody" id="arcbody"></div>'
    +'<div class="arcsb" id="arcsb" hidden><button id="arcall" type="button">Chọn tất cả</button><button id="arcdel" class="dg" type="button" disabled>🗑 Xoá</button></div>'
    +'<div class="arcbox" id="arcbox" hidden></div>'
@@ -7410,7 +7410,7 @@ const KHO=(()=>{
   const upd=()=>{bdel.disabled=!sel.size;bdel.textContent='🗑 Xoá'+(sel.size?' ('+sel.size+')':'');bsel.textContent=selMode?'Xong':'Chọn';sb.hidden=!selMode};
   const setSel=v=>{selMode=v;sel.clear();draw()};
   bsel.onclick=()=>setSel(!selMode);
-  bdel.onclick=async()=>{if(await delAsk([...sel],tab==='img'?'ảnh':'mục')){selMode=false;sel.clear();draw()}};
+  bdel.onclick=async()=>{if(await delAsk([...sel],tab==='img'?'ảnh':tab==='vd'?'video':'mục')){selMode=false;sel.clear();draw()}};
   ball.onclick=()=>{const all=[...body.querySelectorAll('[data-k]')];const every=all.length&&all.every(e=>sel.has(e.dataset.k));
     all.forEach(e=>{if(every===sel.has(e.dataset.k))toggle(e,e.dataset.k)})};
   box.querySelector('#arcb').onclick=()=>{if(!lb.hidden)lb.hidden=true;else close()};
@@ -7491,12 +7491,59 @@ const KHO=(()=>{
       if(saved){lnTxt='';ta.value=''}st.textContent=lnMsg;draw();
     };
     z.append(ta,bt,st);return z}
+  /* ===== Video: cùng giao diện với Hình ảnh ===== */
+  (()=>{const st=document.createElement('style');st.textContent='.arcc.vd{position:relative;aspect-ratio:1;overflow:hidden;padding:0}.arcc.vd video{width:100%;height:100%;object-fit:cover;pointer-events:none}.arcc.vd .pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none}.arcbox video{max-width:94%;max-height:65vh;border-radius:16px;background:#000}';document.head.appendChild(st)})();
+  const vURLs=[];let playURL='';
+  const vpick=mk('input');vpick.type='file';vpick.accept='video/*';vpick.multiple=true;vpick.hidden=true;box.appendChild(vpick);
+  let vMsg='';
+  const vSay=t=>{vMsg=t;const e=box.querySelector('#arcvst');if(e)e.textContent=t};
+  const vUpload=files=>{
+    files=[...files].filter(f=>/^video\//.test(f.type)||/\.(mp4|webm|mov|m4v|ogv|3gp|mkv)$/i.test(f.name));
+    if(!files.length){vSay('Không có video hợp lệ để tải lên.');return}
+    q=q.then(async()=>{
+      await loadIdx();let ok=0,bad=0;
+      for(let i=0;i<files.length;i++){
+        vSay('Đang lưu '+(i+1)+'/'+files.length+'…');
+        const id=rid();
+        try{await kv('set','arc:b:'+id,files[i]);if(!await kv('get','arc:b:'+id))throw 0;
+          idx.unshift({id,k:'vd',c:'up',n:(files[i].name||'Video').slice(0,80),m:1,ts:Date.now()});await saveIdx();ok++}
+        catch(e){bad++}}
+      vSay('✅ Đã lưu '+ok+' video'+(bad?' · '+bad+' video lỗi (có thể bộ nhớ máy đã đầy)':'')+'.');
+      if(!box.hidden)draw();
+    }).catch(()=>{vSay('Không lưu được video, hãy thử lại.')});
+  };
+  vpick.onchange=()=>{const f=[...vpick.files];vpick.value='';vUpload(f)};
+  new MutationObserver(()=>{if((lb.hidden||box.hidden)&&playURL){lb.textContent='';lb.hidden=true;URL.revokeObjectURL(playURL);playURL=''}}).observe(box,{subtree:true,attributes:true,attributeFilter:['hidden']});
+  function playVideo(it,b){
+    lb.textContent='';if(playURL)URL.revokeObjectURL(playURL);playURL=URL.createObjectURL(b);
+    const v=mk('video');v.controls=true;v.playsInline=true;v.src=playURL;
+    const bt=mk('div','bt'),dl=mk('a',null,'⬇ Tải xuống');dl.href=playURL;dl.download=it.n;
+    const rm=mk('button','dg','🗑 Xoá'),cl=mk('button',null,'Đóng');
+    rm.onclick=async()=>{if(await delAsk([it.id],'video này')){lb.hidden=true;draw()}};
+    cl.onclick=()=>{lb.hidden=true};
+    bt.append(dl,rm,cl);lb.append(v,mk('small',null,it.n+' · '+dt(it.ts)),bt);lb.hidden=false;
+  }
+  function drawVideos(vids){
+    if(!selMode){
+      const z=mk('div','arcup');z.append(mk('b',null,'📤 Tải video lên'));
+      const bt=mk('button',null,'Chọn video');bt.type='button';const st=mk('small',null,vMsg);st.id='arcvst';z.append(bt,st);
+      z.onclick=()=>vpick.click();
+      z.ondragover=e=>{e.preventDefault();z.classList.add('on')};z.ondragleave=()=>z.classList.remove('on');
+      z.ondrop=e=>{e.preventDefault();z.classList.remove('on');if(e.dataTransfer&&e.dataTransfer.files)vUpload(e.dataTransfer.files)};
+      body.appendChild(z)}
+    if(!vids.length)return;
+    const g=mk('div','arcg');body.appendChild(g);
+    vids.forEach(it=>{const c=mk('button','arcc vd'),v=mk('video');v.muted=true;v.playsInline=true;v.preload='metadata';c.title=it.n;c.setAttribute('aria-label',it.n);c.append(v,mk('span','pl','▶'));c.dataset.k=it.id;
+      if(selMode){c.appendChild(mk('span','ck',sel.has(it.id)?'✓':''));if(sel.has(it.id))c.classList.add('on')}g.appendChild(c);
+      kv('get','arc:b:'+it.id).then(b=>{if(b instanceof Blob){const u=URL.createObjectURL(b);vURLs.push(u);v.src=u+'#t=0.1';c.onclick=()=>selMode?toggle(c,it.id):playVideo(it,b)}}).catch(()=>{})});
+  }
   async function draw(){
     const my=++seq,list=await loadIdx(),L=links();
     const imgs=list.filter(x=>x.k==='img'),aus=list.filter(x=>x.k==='au');
     if(my!==seq)return;
     tabs[0].textContent='🖼️ Hình ảnh ('+imgs.length+')';tabs[1].textContent='🔗 File & link ('+(L.length+aus.length)+')';
-    tabs.forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+    const vids=list.filter(x=>x.k==='vd');tabs[2].textContent='🎬 Video ('+vids.length+')';
+    tabs.forEach(b=>b.classList.toggle('on',b.dataset.t===tab));vURLs.splice(0).forEach(u=>URL.revokeObjectURL(u));
     body.textContent='';find.hidden=tab!=='lk';upd();
     if(tab==='img'){
       if(!selMode)body.appendChild(dropzone());
@@ -7506,6 +7553,7 @@ const KHO=(()=>{
         kv('get','arc:b:'+it.id).then(b=>{if(b&&IMG.test(b)){im.src=b;c.onclick=()=>selMode?toggle(c,it.id):show(it,b)}}).catch(()=>{})});
       return;
     }
+    if(tab==='vd'){drawVideos(vids);return}
     if(!selMode)body.appendChild(linkzone());
     if(!L.length&&!aus.length){return}
     const LF=L.filter(x=>khop(x.u,x.m?'Bạn':x.n,dt(x.ts),'link')),AF=aus.filter(x=>khop(x.m?'Bạn':x.n,dt(x.ts),'file tin nhắn thoại ghi âm'));
@@ -7533,7 +7581,7 @@ const KHO=(()=>{
       });
     }
   }
-  window.openArc=t=>{tab=t==='lk'?'lk':'img';selMode=false;sel.clear();backfill();lb.hidden=true;box.hidden=false;draw()};
+  window.openArc=t=>{tab=t==='lk'||t==='vd'?t:'img';selMode=false;sel.clear();backfill();lb.hidden=true;box.hidden=false;draw()};
 })();
 
 /* Đăng ký / Đăng nhập: có Worker = tài khoản thật (email hoặc Google, dùng trên mọi thiết bị); chưa có Worker = lưu trên thiết bị */
@@ -8928,10 +8976,10 @@ function ogImage(link){
 }
 /* Ảnh nhỏ của một bài: ảnh có sẵn -> ảnh og:image của bài -> biểu tượng. Không bao giờ dùng chung một ảnh cho nhiều bài */
 /* Ảnh tin tức: chỉ dùng ảnh thật (ảnh của tin -> ảnh đại diện bài báo -> ảnh tìm theo tiêu đề), không dùng ảnh vẽ; ấn ảnh để phóng to */
-function artThumb(a){
+function artThumb(a,_g,chiAnhBai){
   const i=mk("img",null,"th");i.alt="";i.referrerPolicy="no-referrer";i.decoding="async";i.style.cssText="display:none;cursor:zoom-in;object-fit:cover";
   const q=String(a.title||"").replace(/\s[-–|]\s[^-–|]{2,40}$/,"").slice(0,120);
-  const c=[a.image,a.link&&(()=>ogImage(a.link)),q&&bingTh(q,480)].filter(Boolean);
+  const c=[a.image,a.link&&(()=>ogImage(a.link)),!chiAnhBai&&q&&bingTh(q,480)].filter(Boolean);
   const next=async()=>{while(c.length){let u=c.shift();if(typeof u==="function")u=await u().catch(()=>"");if(u&&u!==i.src){i.src=u;return}}i.remove()};
   i.onload=()=>{if(i.naturalWidth<40)return next();i.style.display="";a.image=i.src};
   i.onerror=next;
@@ -8939,7 +8987,7 @@ function artThumb(a){
   next();return i;
 }
 function newsExtra(box,a){
-  if(a.excerpt)box.appendChild(mk("span",a.excerpt,"ex"));
+  if(a.excerpt)box.appendChild(mk("span",a.excerpt.replace(/(https?:\/\/|www\.)\S+/gi,"").trim(),"ex"));
   const who=PEOPLE.find(p=>new RegExp("(^|[^\\p{L}\\p{N}])"+p[0]+"($|[^\\p{L}\\p{N}])","u").test(a.title));
   if(!who)return;
   face(who[1]||who[0]).then(u=>{
@@ -9109,9 +9157,30 @@ const CHU_DE={
  "fs-kinh":["kính","ray-?ban","sunglasses","gọng","eyewear","oakley"]
 };
 const CHU_DE_RE={};Object.keys(CHU_DE).forEach(k=>{CHU_DE_RE[k]=new RegExp("(?<![\\p{L}\\p{N}])(?:"+CHU_DE[k].join("|")+")(?![\\p{L}\\p{N}])","iu")});
-function locChuDe(g,l){const re=CHU_DE_RE[g];return re?(l||[]).filter(a=>re.test((a.title||"")+" "+(a.excerpt||""))):l}
+/* Trang sức & Thời trang: CHỈ nhận báo uy tín, tiêu đề đúng chủ đề, loại tin giật gân */
+const NGUON_CHUAN=/(?<![\p{L}\p{N}])(vnexpress|tuổi trẻ|tuoitre|thanh niên|thanhnien|dân trí|dantri|vietnamnet|vietnam\+|vietnamplus|vtv|vov|tiền phong|nhân dân|người lao động|lao động|znews|phụ nữ|sài gòn giải phóng|cafef|cafebiz|vneconomy|elle|harper['’]?s bazaar|vogue|l['’]officiel|esquire|reuters|bbc|forbes|wwd)(?![\p{L}\p{N}])/iu;
+const TIN_RAC=/(?<![\p{L}\p{N}])(cướp|trộm|bắt giữ|khởi tố|bị bắt|lừa đảo|án mạng|giết|tai nạn|tử vong|xổ số|bóng đá|huy chương|thẻ vàng|tử vi|phong thủy|cung hoàng đạo|ly hôn|ngoại tình|khỏa thân|khoả thân|gợi cảm|nóng bỏng|sexy|hở bạo|khuyến mãi|giảm giá sốc|flash sale)(?![\p{L}\p{N}])/iu;
+const CHAT={"ts-vang":/giá vàng|vàng miếng|vàng nhẫn|trang sức|sjc|doji|pnj|giá bạc|bạc thỏi|gold|silver/i,
+ "ts-nhan":/nhẫn (cưới|kim cương|vàng|bạc|đính hôn|cầu hôn)|chiếc nhẫn|mẫu nhẫn|\brings?\b/i,
+ "fs-ao":/áo (dài|khoác|thun|sơ mi|polo|len|phông|vest|blazer)|thời trang|hoodie|jacket|sweater|blazer|t-shirt|polo/i,
+ "fs-mu":/thời trang|mũ (lưỡi trai|rộng vành|len|bucket|beret|nồi|cói|phớt)|nón lá|chiếc (mũ|nón)|mẫu (mũ|nón)|snapback|beanie|new era/i,
+ "fs-kinh":/kính (mắt|râm|mát|cận|thời trang)|mắt kính|gọng|sunglasses|ray-?ban|oakley|eyewear/i};
+const tinChuan=(g,a)=>{const t=a.title||"";return NGUON_CHUAN.test(a.source||"")&&!TIN_RAC.test(t)&&CHU_DE_RE[g].test(t)&&(!CHAT[g]||CHAT[g].test(t))};
+/* Tin tức: mỗi khung chỉ nhận bài của đúng nước đó, từ báo uy tín. Bài nhắc 2 nước trở lên bị loại để không lẫn. Thêm tên ca sĩ mới vào đây */
+const NGUON_BAO=/(?<![\p{L}\p{N}])(billboard|rolling stone|variety|associated press|ap news|nhk|yonhap|korea herald|korea times|south china morning)(?![\p{L}\p{N}])/iu;
+const ranh=(x,f)=>new RegExp("(?<![\\p{L}\\p{N}])(?:"+x+")(?![\\p{L}\\p{N}])",f);
+const NUOC=Object.fromEntries(Object.entries({
+ pop:["(?:ca sĩ|nghệ sĩ|nhạc|sao) Mỹ(?! (?:Tâm|Linh|Anh|Lệ))|US-?UK","Taylor Swift|Mariah Carey|Ella Langley|Billie Eilish|Ariana Grande|Justin Bieber|Lady Gaga|Beyoncé|Drake|Olivia Rodrigo|Sabrina Carpenter|Bruno Mars|The Weeknd|Selena Gomez|Katy Perry|Kendrick Lamar"],
+ vpop:["v-?pop|ca sĩ Việt|nghệ sĩ Việt|nhạc Việt|sao Việt|anh trai say hi|anh trai vượt ngàn chông gai|chị đẹp đạp gió","Sơn Tùng|Mỹ Tâm|Mỹ Linh|HIEUTHUHAI|Hieuthuhai|Hòa Minzy|Đức Phúc|MONO|Tlinh|Hà Anh Tuấn|Đông Nhi|Noo Phước Thịnh|Đen Vâu|Trúc Nhân|Hoàng Thùy Linh|Tùng Dương|Hồ Ngọc Hà|Phương Mỹ Chi|SOOBIN|Soobin|RHYDER|Dương Domic|Quang Hùng MasterD|Vũ Cát Tường|Bích Phương|Karik|Binz|Phan Mạnh Quỳnh|Văn Mai Hương|Thu Minh|Đàm Vĩnh Hưng|Lệ Quyên|Quốc Thiên"],
+ jpop:["j-?pop|ca sĩ Nhật|nghệ sĩ Nhật|nhạc Nhật|Nhật Bản|xứ Phù Tang","YOASOBI|Yoasobi|Kenshi Yonezu|Ado|King Gnu|Mrs\\. GREEN APPLE|Arashi|AKB48|Utada Hikaru|Ayumi Hamasaki|ONE OK ROCK|Snow Man"],
+ cpop:["c-?pop|Cbiz|Hoa ngữ|ca sĩ Trung|nghệ sĩ Trung|nhạc Trung|Trung Quốc|Đài Loan|Hồng Kông|Hong Kong","Châu Kiệt Luân|Jay Chou|Lâm Tuấn Kiệt|Đặng Tử Kỳ|Vương Phi|Trương Kiệt|Tiêu Chiến|Vương Nhất Bác|Lưu Đức Hoa"],
+ kpop:["k-?pop|ca sĩ Hàn|nghệ sĩ Hàn|nhạc Hàn|sao Hàn|Hàn Quốc|xứ Hàn","BTS|BLACKPINK|Blackpink|Jung ?[Kk]ook|Jennie|Lisa|Rosé|Jisoo|G-Dragon|BIGBANG|ENHYPEN|Enhypen|IU|TWICE|SEVENTEEN|aespa|NewJeans|Stray Kids|IVE|LE SSERAFIM|EXO|NCT|Red Velvet|Taeyang|Baekhyun"]
+}).map(([k,[chung,ten]])=>[k,[ranh(chung,"iu"),ranh(ten,"u")]]));
+const coNuoc=(k,t)=>NUOC[k].some(r=>r.test(t));
+function tinNuoc(g,a){const t=(a.title||"").normalize("NFC");return(NGUON_CHUAN.test(a.source||"")||NGUON_BAO.test(a.source||""))&&!TIN_RAC.test(t)&&isArtistNews(a)&&coNuoc(g,t)&&!Object.keys(NUOC).some(k=>k!==g&&coNuoc(k,t))}
+function locChuDe(g,l){if(NUOC[g])return(l||[]).filter(a=>tinNuoc(g,a));const re=CHU_DE_RE[g];if(!re)return l;return(l||[]).filter(a=>/^(ts|fs)-/.test(g)?tinChuan(g,a):re.test((a.title||"")+" "+(a.excerpt||"")))}
 Object.keys(newsCache).forEach(g=>{if(CHU_DE_RE[g]&&newsCache[g].list)newsCache[g].list=locChuDe(g,newsCache[g].list)});
-async function getNews(g,force){const l=locChuDe(g,await getNews0(g,force));if(CHU_DE_RE[g]&&!l.length)throw new Error("chưa có tin đúng chủ đề");return l}
+async function getNews(g,force){const l=locChuDe(g,await getNews0(g,force));if((CHU_DE_RE[g]||NUOC[g])&&!l.length)throw new Error("chưa có tin đúng chủ đề");return l}
 async function getNews0(g,force){
   const c=newsCache[g];if(!force&&c&&Date.now()-c.at<NEWS_TTL)return c.list;
   if(inflight[g])return inflight[g];
@@ -9121,10 +9190,13 @@ async function getNews0(g,force){
   if(q){tries.push(()=>viaRss2Json(q));tries.push(()=>viaProxy(q))}
   inflight[g]=(async()=>{
     let err;
-    if(laNhanh(g)){
+    if(laNhanh(g)||BAO_KEYS.includes(g)){
       try{
-        const l=await duaNguon(tries.map(f=>async()=>{const r=(await f()).filter(a=>a&&a.title&&/^https?:\/\//i.test(a.link||""));if(!r.length)throw new Error("chưa có bài mới");return r}),2000);
-        l.sort((a,b)=>(Date.parse(b.time)||0)-(Date.parse(a.time)||0));newsCache[g]={at:Date.now(),list:l};luuTin(g);return l;
+        /* gom mọi nguồn rồi mới lọc, để còn đủ bài uy tín */
+        const kq=await Promise.allSettled(tries.map(f=>f())),thay=new Map();
+        kq.forEach(x=>{if(x.status!=="fulfilled")return;locChuDe(g,x.value.filter(a=>a&&a.title&&/^https?:\/\//i.test(a.link||""))).forEach(a=>{const k=norm(a.title),cu=thay.get(k);if(!cu||(!cu.image&&a.image))thay.set(k,a)})});
+        const l=[...thay.values()];if(!l.length)throw new Error("chưa có bài mới");
+        l.sort((a,b)=>(b.image?1:0)-(a.image?1:0)||(Date.parse(b.time)||0)-(Date.parse(a.time)||0));newsCache[g]={at:Date.now(),list:l};luuTin(g);return l;
       }catch(e){err=e}
     }else for(const f of tries){
       try{
@@ -9164,7 +9236,7 @@ async function fillBao(g,force){
     const list=await getNews(g,force);
     ol.replaceChildren();ol.dataset.ok="1";
     trustSort(list).slice(0,5).forEach(a=>{
-      const li=mk("li");li.appendChild(artThumb(a,FLAG[g]));
+      const li=mk("li");li.appendChild(artThumb(a,null,true));
       const w=mk("div",null,"tx"),l=mk("span",a.title,"t");
       w.appendChild(l);w.appendChild(mk("span",[a.source,ago(a.time)].filter(Boolean).join(" · "),"a"));newsExtra(w,a);
       li.appendChild(w);ol.appendChild(li);
@@ -9303,7 +9375,7 @@ function tsZoom(big,small,alt){
   const d=mk("button","⬇ Tải ảnh");d.setAttribute("aria-label","Tải ảnh về máy");d.style.cssText="position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);border:0;border-radius:99px;padding:12px 22px;background:rgba(255,255,255,.2);color:#fff;font:700 15px Nunito,system-ui,sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:1;cursor:pointer";
   d.onclick=async e=>{e.stopPropagation();const u=im.currentSrc||im.src;
    try{const r=await fetch(u,{referrerPolicy:"no-referrer"});if(!r.ok)throw 0;const b=await r.blob(),t=(b.type||"").split("/")[1]||"jpg",ext=t.split("+")[0].replace("jpeg","jpg"),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=((alt||"anh").replace(/[\\/:*?"<>|]+/g,"").trim().slice(0,60)||"anh")+"."+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
-   catch(_){window.open(u,"_blank","noopener")}};
+   catch(_){d.textContent="Không tải được ảnh này"}};
   o.onclick=x.onclick=()=>o.remove();o.append(im,x,d);document.body.appendChild(o);
 }
 /* Ưu tiên nguồn uy tín:/* Ưu tiên nguồn uy tín: báo chính thống xếp trước, rồi mới tới tin mới nhất của nguồn khác */
@@ -9317,7 +9389,7 @@ const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+"
 const tinMeta=a=>[a.source,ago(a.time)].filter(Boolean).join(" · ");
 function tinBox(c,g){
   const ol=mk("ol","","top3 tinmoi");ol.dataset.g=g;ol.appendChild(mkLi("Đang tải tin mới..."));
-  c.append(mk("p","📰 Tin mới","tinh"),ol);
+  c.append(mk("p","📰 Tin mới từ báo uy tín","tinh"),ol);
 }
 function veTin(ol,list){
   const l=(list||[]).slice(0,TIN_N),sig=l.map(a=>a.link).join("|");
@@ -9325,9 +9397,10 @@ function veTin(ol,list){
   if(ol.dataset.sig===sig){ol.querySelectorAll("li>.tx>.a").forEach((e,i)=>{if(l[i])e.textContent=tinMeta(l[i])});return}
   ol.dataset.sig=sig;
   ol.replaceChildren(...l.map(a=>{
-    const li=mk("li"),w=mk("div",null,"tx"),t=mk("a",a.title,"t");
-    t.href=a.link;t.target="_blank";t.rel="noopener noreferrer";
-    w.append(t,mk("span",tinMeta(a),"a"));li.append(artThumb(a),w);return li;
+    const boLink=x=>String(x||"").replace(/(https?:\/\/|www\.)\S+/gi,"").trim();
+    const li=mk("li"),w=mk("div",null,"tx");
+    w.append(mk("span",boLink(a.title),"t"),mk("span",tinMeta(a),"a"));if(a.excerpt)w.appendChild(mk("span",boLink(a.excerpt),"ex"));
+    li.append(artThumb(a,null,true),w);return li;
   }));
 }
 async function fillTin(ol,force){
@@ -9426,7 +9499,7 @@ async function fillHomeNews(force){
       const link=mk("a",null,"hn");link.href="#bao";
       const w=mk("div",null,"tx");w.appendChild(mk("span",a.title,"t"));
       w.appendChild(mk("span",[name,a.source,ago(a.time)].filter(Boolean).join(" · "),"a"));
-      newsExtra(w,a);link.append(artThumb(a,FLAG[g]),w);li.replaceChildren(link);
+      newsExtra(w,a);link.append(artThumb(a,null,true),w);li.replaceChildren(link);
     }catch(e){
       if(!li.querySelector("a"))li.replaceChildren(thumb("",FLAG[g]),mk("span","Chưa tải được tin "+name,"a"));
     }
