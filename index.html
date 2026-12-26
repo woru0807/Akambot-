@@ -9047,7 +9047,7 @@ function ogImage(link){
 /* Ảnh nhỏ của một bài: ảnh có sẵn -> ảnh og:image của bài -> biểu tượng. Không bao giờ dùng chung một ảnh cho nhiều bài */
 /* Ảnh tin tức: chỉ dùng ảnh thật (ảnh của tin -> ảnh đại diện bài báo -> ảnh tìm theo tiêu đề), không dùng ảnh vẽ; ấn ảnh để phóng to */
 function artThumb(a,_g,chiAnhBai){
-  const i=mk("img",null,"th");i.alt="";i.referrerPolicy="no-referrer";i.decoding="async";i.style.cssText="display:none;cursor:zoom-in;object-fit:cover";
+  const i=mk("img",null,"th");i.loading="eager";i.alt="";i.referrerPolicy="no-referrer";i.decoding="async";i.style.cssText="display:none;cursor:zoom-in;object-fit:cover";
   const q=String(a.title||"").replace(/\s[-–|]\s[^-–|]{2,40}$/,"").slice(0,120);
   const c=[a.image,a.link&&(()=>ogImage(a.link)),!chiAnhBai&&q&&bingTh(q,480)].filter(Boolean);
   const next=async()=>{while(c.length){let u=c.shift();if(typeof u==="function")u=await u().catch(()=>"");if(u&&u!==i.src){i.src=u;return}}i.remove()};
@@ -9237,8 +9237,9 @@ function docRSS(ten,u){
     }));
   rssCache[u]={at:Date.now(),p};p.catch(()=>{delete rssCache[u]});return p;
 }
+const RSS_TT=[["VnExpress","https://vnexpress.net/rss/doi-song.rss"],["Elle","https://www.elle.vn/feed"],["Harper's Bazaar","https://harpersbazaar.com.vn/feed/"]];
 async function viaBao(g){
-  const ds=g==="ts-vang"?RSS_KT.concat(RSS_GT):RSS_GT;
+  const ds=g==="ts-vang"?RSS_KT.concat(RSS_GT):/^(ts|fs)-/.test(g)?RSS_GT.concat(RSS_TT):RSS_GT;
   const l=(await Promise.allSettled(ds.map(x=>docRSS(x[0],x[1])))).flatMap(x=>x.status==="fulfilled"?x.value:[]);
   if(!l.length)throw new Error("RSS báo không tải được");
   return l;
@@ -9287,7 +9288,7 @@ const NUOC=Object.fromEntries(Object.entries({
  kpop:["k-?pop|ca sĩ Hàn|nghệ sĩ Hàn|nhạc Hàn|sao Hàn|Hàn Quốc|xứ Hàn","BTS|BLACKPINK|Blackpink|Jung ?[Kk]ook|Jennie|Lisa|Rosé|Jisoo|G-Dragon|BIGBANG|ENHYPEN|Enhypen|IU|TWICE|SEVENTEEN|aespa|NewJeans|Stray Kids|IVE|LE SSERAFIM|EXO|NCT|Red Velvet|Taeyang|Baekhyun"]
 }).map(([k,[chung,ten]])=>[k,[ranh(chung,"iu"),ranh(ten,"u")]]));
 const coNuoc=(k,t)=>NUOC[k].some(r=>r.test(t));
-function tinNuoc(g,a){const t=(a.title||"").normalize("NFC");if(a.nuoc===g)return!TIN_RAC.test(t)&&!Object.keys(NUOC).some(k=>k!==g&&coNuoc(k,t));return(NGUON_CHUAN.test(a.source||"")||NGUON_BAO.test(a.source||""))&&!TIN_RAC.test(t)&&isArtistNews(a)&&coNuoc(g,t)&&!Object.keys(NUOC).some(k=>k!==g&&coNuoc(k,t))}
+function tinNuoc(g,a){const t=(a.title||"").normalize("NFC");if(a.nuoc===g)return!TIN_RAC.test(t)&&isArtistNews(a)&&!/\b(NFL|NBA|MLB|NHL|football|game live)\b/i.test(t)&&!Object.keys(NUOC).some(k=>k!==g&&coNuoc(k,t));return(NGUON_CHUAN.test(a.source||"")||NGUON_BAO.test(a.source||""))&&!TIN_RAC.test(t)&&isArtistNews(a)&&coNuoc(g,t)&&!Object.keys(NUOC).some(k=>k!==g&&coNuoc(k,t))}
 function locChuDe(g,l){if(NUOC[g])return(l||[]).filter(a=>tinNuoc(g,a));const re=CHU_DE_RE[g];if(!re)return l;return(l||[]).filter(a=>/^(ts|fs)-/.test(g)?tinChuan(g,a):re.test((a.title||"")+" "+(a.excerpt||"")))}
 Object.keys(newsCache).forEach(g=>{if(CHU_DE_RE[g]&&newsCache[g].list)newsCache[g].list=locChuDe(g,newsCache[g].list)});
 async function getNews(g,force){const l=locChuDe(g,await getNews0(g,force));if((CHU_DE_RE[g]||NUOC[g])&&!l.length)throw new Error("chưa có tin đúng chủ đề");return l}
@@ -9517,7 +9518,7 @@ const wikiImg=t=>fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+enco
 function tsImg(r,k){
   const a=(k&&ANHTHAT[k]||[])[0];
   const c=[r[6]&&(()=>wikiImg(r[6])),a&&[a,a.replace("width=500","width=1600")],[bingTh(r[0],640),bingTh(r[0],1600)]].filter(Boolean);
-  const i=mk("img",null,"th");i.alt=r[0];i.referrerPolicy="no-referrer";i.decoding="async";i.style.cssText="display:none;cursor:zoom-in;object-fit:cover";
+  const i=mk("img",null,"th");i.loading="eager";i.alt=r[0];i.referrerPolicy="no-referrer";i.decoding="async";i.style.cssText="display:none;cursor:zoom-in;object-fit:cover";
   const next=async()=>{while(c.length){let u=c.shift();if(typeof u==="function")u=await u();if(u&&u[0]!==i.src){i.dataset.big=u[1];i.src=u[0];return}}i.remove()};
   i.onload=()=>{if(i.naturalWidth<40)next();else i.style.display=""};
   i.onerror=next;i.onclick=()=>tsZoom(i.dataset.big||i.src,i.src,r[0]);next();return i;
@@ -9581,7 +9582,7 @@ function veTin(ol,list){
 }
 async function fillTin(ol,force){
   const g=ol.dataset.g,c=newsCache[g];
-  if(!ol.dataset.sig&&c&&c.list)veTin(ol,locChuDe(g,c.list));/* hiện ngay tin đã lưu, rồi mới tải tin mới */
+  if(!ol.dataset.sig&&c&&c.list&&locChuDe(g,c.list).length)veTin(ol,locChuDe(g,c.list));/* hiện ngay tin đã lưu, rồi mới tải tin mới */
   try{veTin(ol,await getNews(g,force))}
   catch(e){/* chưa có tin: giữ ẩn khung, lần cập nhật sau tự thử lại */}
 }
@@ -9606,7 +9607,7 @@ async function giaHang(){
       const r=await fetch(GIA_AUTO+"?muc="+c.id.slice(3),{cache:"no-store"}),d=await r.json();
       if(!r.ok||!d.ds||!d.ds.length)return;
       const luc=new Date(d.at).toLocaleDateString("vi-VN");
-      c.querySelector("ol.top3").replaceChildren(...d.ds.map(x=>{
+      c.querySelector("ol.top3:not(.tinmoi)").replaceChildren(...d.ds.map(x=>{
         const li=mk("li"),i=mk("img",null,"th"),w=mk("div",null,"tx"),dl=mk("dl",null,"spec");
         i.src=x.anh;i.alt=x.ten;i.referrerPolicy="no-referrer";i.style.cssText="cursor:zoom-in;object-fit:contain;background:#fff";i.onclick=()=>tsZoom(x.anh,x.anh,x.ten);
         [["Giá trị",x.gia],["Nơi bán",x.noi],["Đánh giá",x.sao?x.sao+"/5":""],["Cập nhật",luc]].forEach(([k,v])=>{if(v)dl.append(mk("dt",k),mk("dd",v))});
@@ -9636,7 +9637,15 @@ async function giaVang(){
     });
   }catch(e){}
 }
-function refreshTs(force){if(!tsInit)return;tsAt=Date.now();giaVang();giaHang()}
+/* khung tin mới trong từng mục: chỉ hiện khi có tin đã qua lọc nguồn */
+function tinMoiMuc(gid,sid,ds,force){
+  document.querySelectorAll("#"+gid+">.card").forEach(c=>{
+    if(c.querySelector(".tinmoi"))return;
+    tinBox(c,c.id.slice(3));const ol=c.lastElementChild,h=ol.previousElementSibling,ref=c.querySelector("ol.top3:not(.tinmoi)");c.insertBefore(h,ref);c.insertBefore(ol,ref);
+  });
+  capNhatTin(gid,sid,mk("span",""),ds,force);
+}
+function refreshTs(force){if(!tsInit)return;tsAt=Date.now();giaVang();giaHang();tinMoiMuc("tsg","tsst",TS,force)}
 const tsLast=()=>tsAt;
 function initTs(){
   if(tsInit)return;tsInit=true;const grid=document.getElementById("tsg"),s=document.getElementById("tsst");
@@ -9682,7 +9691,7 @@ function fsSpec(r,k,n){
   w.appendChild(dl);li.appendChild(w);return li;
 }
 let fsInit=false,fsAt=0;
-function refreshFs(force){if(!fsInit)return;fsAt=Date.now();giaHang()}
+function refreshFs(force){if(!fsInit)return;fsAt=Date.now();giaHang();tinMoiMuc("fsg","fsst",FS,force)}
 const fsLast=()=>fsAt;
 function initFs(){
   if(fsInit)return;fsInit=true;const grid=document.getElementById("fsg"),st=document.getElementById("fsst");
@@ -9721,6 +9730,36 @@ async function fillHomeNews(force){
     }
   }));
 }
+/* ----- Sảnh: khung Trang sức & Thời trang có ảnh, tự cập nhật. Có tin mới thì hiện tin, chưa có thì hiện món trong bộ sưu tập (đổi mỗi ngày) ----- */
+function dongSanh(k,nhan,da){
+  const fs=k[0]==="f",c=newsCache[k],a=c&&locChuDe(k,c.list).find(x=>!da.has(x.title)),ds=xoayNgay((fs?FSINFO:TSINFO)[k]||[]),r=ds[0];
+  if(!a&&!r)return null;
+  if(a)da.add(a.title);
+  const li=mk("li"),w=mk("div",null,"tx");
+  const img=a&&a.image?artThumb(a,null,true):r?tsImg(fs?[r[0],0,0,0,0,0,r[7]]:r,k):artThumb(a,null,true);
+  img.style.pointerEvents="none";
+  w.append(mk("span",a?a.title:r[0],"t"),mk("span",[nhan.replace(/^\S+\s/,""),a?tinMeta(a):(fs?r[4]:r[3])].filter(Boolean).join(" · "),"a"));
+  li.append(img,w);return li;
+}
+const sigSanh={};
+function veSanh(id,ds){
+  const card=document.getElementById(id);if(!card)return;
+  const sig=ds.map(([k])=>(((newsCache[k]||{}).list||[])[0]||{}).link||"").join("|")+Math.floor((Date.now()+252e5)/864e5);
+  if(sigSanh[id]===sig)return;sigSanh[id]=sig;
+  let ol=card.querySelector("ol");if(!ol){ol=mk("ol","","top3");ol.style.textAlign="left";card.appendChild(ol)}
+  /* mục có tin mới xếp trước, tối đa 5 dòng */
+  const xep=[...ds].sort((x,y)=>(newsCache[y[0]]?1:0)-(newsCache[x[0]]?1:0)).slice(0,5);
+  const da=new Set();ol.replaceChildren(...xep.map(([k,t])=>dongSanh(k,t,da)).filter(Boolean));
+}
+let sanhBusy=false;
+async function capNhatSanh(force){
+  veSanh("tsgo",TS);veSanh("ttgo",FS);
+  if(sanhBusy)return;sanhBusy=true;
+  try{for(const [ds,id] of [[TS,"tsgo"],[FS,"ttgo"]])for(const [k] of ds){try{await getNews(k,force);veSanh(id,ds)}catch(e){}}}
+  finally{sanhBusy=false}
+}
+setTimeout(()=>capNhatSanh(false),1500);
+setInterval(()=>{if(document.visibilityState==="visible")capNhatSanh(false)},NEWS_TTL+1000);
 fillHomeNews();
 setInterval(()=>{if(document.visibilityState==="visible")fillHomeNews(true)},NEWS_TTL);
 })();
@@ -16717,6 +16756,8 @@ var o=$('jlopen');if(o)o.onclick=function(){L.hidden=false;cancelAnimationFrame(
   });
 })();
 </script>
-<style id="qt-fit">.qtdock .qtlist{box-sizing:border-box;margin:0;height:52px;padding:0;gap:2px}.qtdock.open .qtlist{padding:0 2px 0 8px;border-radius:26px 0 0 26px}.qtdock #qtbtn{box-sizing:border-box;margin:0;width:52px;height:52px;min-width:52px;min-height:52px;transform:none}.qtdock.open{filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}.qtdock.open #qtbtn{border-radius:0 26px 26px 0;box-shadow:none}.qtdock .qtlist a{margin:0}</style>
+<style id="qt-fit">
+:is(#tsgo,#ttgo){text-decoration:none}:is(#tsgo,#ttgo) .top3{list-style:none;margin:10px 0 0;padding:6px 0 0;border-top:1px solid var(--line);text-align:left}:is(#tsgo,#ttgo) .top3 li{display:flex;gap:10px;align-items:center;padding:6px 0}:is(#tsgo,#ttgo) .top3 .th{width:64px;height:64px;flex:none;border-radius:12px;object-fit:cover}:is(#tsgo,#ttgo) .top3 .tx{flex:1;min-width:0}:is(#tsgo,#ttgo) .top3 .t{display:block;font-size:14px;font-weight:700;color:var(--text);overflow-wrap:anywhere}:is(#tsgo,#ttgo) .top3 .a{display:block;font-size:12px;color:var(--mut)}
+.qtdock .qtlist{box-sizing:border-box;margin:0;height:52px;padding:0;gap:2px}.qtdock.open .qtlist{padding:0 2px 0 8px;border-radius:26px 0 0 26px}.qtdock #qtbtn{box-sizing:border-box;margin:0;width:52px;height:52px;min-width:52px;min-height:52px;transform:none}.qtdock.open{filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}.qtdock.open #qtbtn{border-radius:0 26px 26px 0;box-shadow:none}.qtdock .qtlist a{margin:0}</style>
 </body>
 </html>
