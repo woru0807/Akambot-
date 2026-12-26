@@ -9629,18 +9629,18 @@ let tsInit=false,tsAt=0;
 const GIA_AUTO="https://soft-glitter-e476.nphi0807.workers.dev";/* Dán URL Worker giá (gia-worker.js) vào đây, không có dấu / ở cuối */
 async function giaHang(){
   if(!GIA_AUTO)return;
+  /* Giữ nguyên thông tin đầy đủ của từng món; giá tự động chỉ cập nhật ô "Giá trị" của món trùng tên */
   await Promise.all([...document.querySelectorAll("#tsg>.card,#fsg>.card")].map(async c=>{
     try{
       const r=await fetch(GIA_AUTO+"?muc="+c.id.slice(3),{cache:"no-store"}),d=await r.json();
       if(!r.ok||!d.ds||!d.ds.length)return;
       const luc=new Date(d.at).toLocaleDateString("vi-VN");
-      c.querySelector("ol.top3:not(.tinmoi)").replaceChildren(...d.ds.map(x=>{
-        const goc=Object.values(TSINFO).flat().find(r=>r[0]===x.ten),goc2=Object.values(FSINFO).flat().find(r=>r[0]===x.ten);
-        const li=mk("li"),i=tsImg([x.ten,0,0,0,0,0,(goc&&goc[6])||(goc2&&goc2[7])||""],"",x.anh),w=mk("div",null,"tx"),dl=mk("dl",null,"spec");
-        i.style.objectFit="contain";i.style.background="#fff";
-        [["Giá trị",x.gia],["Nơi bán",x.noi],["Đánh giá",x.sao?x.sao+"/5":""],["Cập nhật",luc]].forEach(([k,v])=>{if(v)dl.append(mk("dt",k),mk("dd",v))});
-        w.append(mk("b",x.ten,"tsn"),dl);li.append(i,w);return li;
-      }));
+      c.querySelectorAll("ol.top3:not(.tinmoi)>li").forEach(li=>{
+        const ten=li.querySelector(".tsn"),x=ten&&d.ds.find(x=>x.ten&&x.gia&&norm(x.ten)===norm(ten.textContent));
+        const dt=x&&[...li.querySelectorAll("dt")].find(e=>e.textContent==="Giá trị");if(!dt)return;
+        const dd=dt.nextElementSibling,n=mk("small",[x.noi&&"Nơi bán: "+x.noi,"cập nhật "+luc].filter(Boolean).join(" · "));
+        n.style.cssText="display:block;font-weight:400;color:var(--mut)";dd.textContent=x.gia;dd.appendChild(n);
+      });
     }catch(e){/* lỗi thì giữ nội dung đang có */}
   }));
 }
