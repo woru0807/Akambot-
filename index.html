@@ -9280,12 +9280,14 @@ async function getNews0(g,force){
         const kq=await Promise.allSettled(tries.map(f=>f())),thay=new Map();
         kq.forEach(x=>{if(x.status!=="fulfilled")return;locChuDe(g,x.value.filter(a=>a&&a.title&&/^https?:\/\//i.test(a.link||""))).forEach(a=>{const k=norm(a.title),cu=thay.get(k);if(!cu||(!cu.image&&a.image))thay.set(k,a)})});
         if(thay.size<3)await themDuPhong(g,thay);
-        const l=[...thay.values()];if(!l.length){const hong=kq.filter(x=>x.status!=="fulfilled");throw new Error(hong.length===kq.length?"mọi nguồn đều lỗi: "+[...new Set(hong.map(x=>(x.reason&&x.reason.message)||"lỗi mạng"))].slice(0,3).join("; "):"nguồn có trả bài nhưng không bài nào đúng chủ đề, lỗi "+hong.length+"/"+kq.length+" nguồn")}
+        const l=[...thay.values()];l.forEach(a=>{a.title=decodeEnt(a.title);if(a.excerpt)a.excerpt=decodeEnt(a.excerpt);if(a.source)a.source=decodeEnt(a.source)});
+        if(!l.length){const hong=kq.filter(x=>x.status!=="fulfilled");throw new Error(hong.length===kq.length?"mọi nguồn đều lỗi: "+[...new Set(hong.map(x=>(x.reason&&x.reason.message)||"lỗi mạng"))].slice(0,3).join("; "):"nguồn có trả bài nhưng không bài nào đúng chủ đề, lỗi "+hong.length+"/"+kq.length+" nguồn")}
         l.sort((a,b)=>(b.image?1:0)-(a.image?1:0)||(Date.parse(b.time)||0)-(Date.parse(a.time)||0));newsCache[g]={at:Date.now(),list:l};luuTin(g);return l;
       }catch(e){err=e}
     }else for(const f of tries){
       try{
         const l=(await f()).filter(a=>a&&a.title&&/^https?:\/\//i.test(a.link||"")&&(!BAO_KEYS.includes(g)||isArtistNews(a)));
+        l.forEach(a=>{a.title=decodeEnt(a.title);if(a.excerpt)a.excerpt=decodeEnt(a.excerpt);if(a.source)a.source=decodeEnt(a.source)});
         if(!l.length)err=new Error("chưa có tin nghệ sĩ mới");
         if(l.length){l.sort((a,b)=>(Date.parse(b.time)||0)-(Date.parse(a.time)||0));newsCache[g]={at:Date.now(),list:l};return l}
       }catch(e){err=e}
@@ -9294,6 +9296,11 @@ async function getNews0(g,force){
     throw err||new Error("không có dữ liệu");
   })().finally(()=>{delete inflight[g]});
   return inflight[g];
+}
+function decodeEnt(s){
+  s=String(s==null?"":s);if(s.indexOf("&")<0)return s;
+  const ta=decodeEnt._ta||(decodeEnt._ta=document.createElement("textarea"));
+  ta.innerHTML=s;return ta.value;
 }
 const baoGrid=document.getElementById("baog");
 function mkLi(msg,img){const li=mk("li");li.appendChild(thumb(img||"","📰"));li.appendChild(mk("span",msg,"a"));return li}
@@ -9646,7 +9653,9 @@ async function fillHomeNews(force){
   await Promise.all(BAO.map(async([g,t])=>{
     const li=document.getElementById("home-"+g),name=t.replace(/^\S+\s/,"");
     try{
-      const l=await getNews(g,force),a=l.find(x=>x.image)||l[0];
+      const l=await Promise.race([getNews(g,force),new Promise((_,rej)=>setTimeout(()=>rej(new Error("quá lâu, bấm Làm mới để thử lại")),15000))]);
+      if(!l||!l.length)throw new Error("không có bài phù hợp");
+      const a=l.find(x=>x.image)||l[0];
       const link=mk("a",null,"hn");link.href="#bao";
       const w=mk("div",null,"tx");w.appendChild(mk("span",a.title,"t"));
       w.appendChild(mk("span",[name,a.source,ago(a.time)].filter(Boolean).join(" · "),"a"));
