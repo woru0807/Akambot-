@@ -9044,36 +9044,12 @@ function ogImage(link){
   };
   return ogP[link]=pull("https://api.allorigins.win/raw?url=").catch(()=>pull("https://api.codetabs.com/v1/proxy/?quest=")).catch(()=>pull("https://corsproxy.io/?url=")).then(u=>{OGM[link]=u;ogSave();return u}).catch(()=>"");
 }
-/* Nguồn không kèm ảnh (Google News): tìm đúng bài đó trên Bing News theo tiêu đề để lấy ảnh. Mỗi lần chạy tối đa 3 yêu cầu */
-let cbDang=0;const cbCho=[],cbNho={};
-const cbChay=()=>{while(cbDang<3&&cbCho.length){cbDang++;cbCho.shift()().finally(()=>{cbDang--;cbChay()})}};
-const cbTu=t=>new Set(String(t).normalize("NFC").toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]);
-function anhCungBai(q){
-  return cbNho[q]||(cbNho[q]=new Promise(ok=>{cbCho.push(async()=>{
-    try{
-      const u="https://www.bing.com/news/search?format=rss&setmkt=vi-VN&setlang=vi&q="+encodeURIComponent(q);
-      const get=async p=>{const r=await tmo(p+encodeURIComponent(u),7000),t=await r.text();if(!r.ok||!t.includes("<item"))throw new Error("HTTP "+r.status);return t};
-      const xml=await get("https://api.allorigins.win/raw?url=").catch(()=>get("https://api.codetabs.com/v1/proxy/?quest=")).catch(()=>get("https://corsproxy.io/?url="));
-      const goc=cbTu(q);
-      for(const it of new DOMParser().parseFromString(xml,"text/xml").getElementsByTagName("item")){
-        const v=n=>{const e=it.getElementsByTagName(n)[0];return e?e.textContent:""},tu=cbTu(v("title"));
-        if([...goc].filter(x=>tu.has(x)).length<goc.size*.7)continue;
-        let anh=v("News:Image").replace(/^http:/,"https:"),link=v("link");
-        if(/bing\.com\/th\?/.test(anh))anh+="&w=400&h=400&c=14";
-        try{link=new URL(link).searchParams.get("url")||link}catch(e){}
-        anh=anh||await ogImage(link);
-        if(anh)return ok(anh);
-      }
-      ok("");
-    }catch(e){delete cbNho[q];ok("")}
-  });cbChay()}));
-}
 /* Ảnh nhỏ của một bài: ảnh có sẵn -> ảnh og:image của bài -> biểu tượng. Không bao giờ dùng chung một ảnh cho nhiều bài */
 /* Ảnh tin tức: chỉ dùng ảnh thật (ảnh của tin -> ảnh đại diện bài báo -> ảnh tìm theo tiêu đề), không dùng ảnh vẽ; ấn ảnh để phóng to */
 function artThumb(a,_g,chiAnhBai){
   const i=mk("img",null,"th");i.loading="eager";i.alt="";i.referrerPolicy="no-referrer";i.decoding="async";i.style.cssText="display:none;cursor:zoom-in;object-fit:cover";
   const q=String(a.title||"").replace(/\s[-–|]\s[^-–|]{2,40}$/,"").slice(0,120);
-  let mh="";const c=[a.image,a.link&&(()=>ogImage(a.link)),q&&(()=>anhCungBai(q)),q&&(async()=>(mh=bingTh(q,480)))].filter(Boolean);
+  let mh="";const c=[a.image,a.link&&(()=>ogImage(a.link)),q&&(async()=>(mh=bingTh(q,480)))].filter(Boolean);
   const next=async()=>{while(c.length){let u=c.shift();if(typeof u==="function")u=await u().catch(()=>"");if(u&&u!==i.src){i.src=u;return}}i.remove()};
   i.onload=()=>{if(i.naturalWidth<40)return next();i.style.display="";if(mh&&i.getAttribute("src")===mh){i.title="Ảnh minh họa";const w=i.parentNode&&i.parentNode.querySelector(".tx");if(w&&!w.querySelector(".mhoa")){const n=mk("small","Ảnh minh họa","mhoa");n.style.cssText="display:block;opacity:.6";w.appendChild(n)}}else a.image=i.src};
   i.onerror=next;
