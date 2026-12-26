@@ -9044,14 +9044,38 @@ function ogImage(link){
   };
   return ogP[link]=pull("https://api.allorigins.win/raw?url=").catch(()=>pull("https://api.codetabs.com/v1/proxy/?quest=")).catch(()=>pull("https://corsproxy.io/?url=")).then(u=>{OGM[link]=u;ogSave();return u}).catch(()=>"");
 }
+/* Nguồn không kèm ảnh (Google News): tìm đúng bài đó trên Bing News theo tiêu đề để lấy ảnh. Mỗi lần chạy tối đa 3 yêu cầu */
+let cbDang=0;const cbCho=[],cbNho={};
+const cbChay=()=>{while(cbDang<3&&cbCho.length){cbDang++;cbCho.shift()().finally(()=>{cbDang--;cbChay()})}};
+const cbTu=t=>new Set(String(t).normalize("NFC").toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]);
+function anhCungBai(q){
+  return cbNho[q]||(cbNho[q]=new Promise(ok=>{cbCho.push(async()=>{
+    try{
+      const u="https://www.bing.com/news/search?format=rss&setmkt=vi-VN&setlang=vi&q="+encodeURIComponent(q);
+      const get=async p=>{const r=await tmo(p+encodeURIComponent(u),7000),t=await r.text();if(!r.ok||!t.includes("<item"))throw new Error("HTTP "+r.status);return t};
+      const xml=await get("https://api.allorigins.win/raw?url=").catch(()=>get("https://api.codetabs.com/v1/proxy/?quest=")).catch(()=>get("https://corsproxy.io/?url="));
+      const goc=cbTu(q);
+      for(const it of new DOMParser().parseFromString(xml,"text/xml").getElementsByTagName("item")){
+        const v=n=>{const e=it.getElementsByTagName(n)[0];return e?e.textContent:""},tu=cbTu(v("title"));
+        if([...goc].filter(x=>tu.has(x)).length<goc.size*.7)continue;
+        let anh=v("News:Image").replace(/^http:/,"https:"),link=v("link");
+        if(/bing\.com\/th\?/.test(anh))anh+="&w=400&h=400&c=14";
+        try{link=new URL(link).searchParams.get("url")||link}catch(e){}
+        anh=anh||await ogImage(link);
+        if(anh)return ok(anh);
+      }
+      ok("");
+    }catch(e){delete cbNho[q];ok("")}
+  });cbChay()}));
+}
 /* Ảnh nhỏ của một bài: ảnh có sẵn -> ảnh og:image của bài -> biểu tượng. Không bao giờ dùng chung một ảnh cho nhiều bài */
 /* Ảnh tin tức: chỉ dùng ảnh thật (ảnh của tin -> ảnh đại diện bài báo -> ảnh tìm theo tiêu đề), không dùng ảnh vẽ; ấn ảnh để phóng to */
 function artThumb(a,_g,chiAnhBai){
   const i=mk("img",null,"th");i.loading="eager";i.alt="";i.referrerPolicy="no-referrer";i.decoding="async";i.style.cssText="display:none;cursor:zoom-in;object-fit:cover";
   const q=String(a.title||"").replace(/\s[-–|]\s[^-–|]{2,40}$/,"").slice(0,120);
-  const c=[a.image,a.link&&(()=>ogImage(a.link)),!chiAnhBai&&q&&bingTh(q,480)].filter(Boolean);
+  let mh="";const c=[a.image,a.link&&(()=>ogImage(a.link)),q&&(()=>anhCungBai(q)),q&&(async()=>(mh=bingTh(q,480)))].filter(Boolean);
   const next=async()=>{while(c.length){let u=c.shift();if(typeof u==="function")u=await u().catch(()=>"");if(u&&u!==i.src){i.src=u;return}}i.remove()};
-  i.onload=()=>{if(i.naturalWidth<40)return next();i.style.display="";a.image=i.src};
+  i.onload=()=>{if(i.naturalWidth<40)return next();i.style.display="";if(mh&&i.getAttribute("src")===mh){i.title="Ảnh minh họa";const w=i.parentNode&&i.parentNode.querySelector(".tx");if(w&&!w.querySelector(".mhoa")){const n=mk("small","Ảnh minh họa","mhoa");n.style.cssText="display:block;opacity:.6";w.appendChild(n)}}else a.image=i.src};
   i.onerror=next;
   i.onclick=e=>{e.preventDefault();e.stopPropagation();tsZoom(/bing\.net\/th/.test(i.src)?i.src.replace(/&w=\d+/,"&w=1600"):i.src,i.src,a.title||"")};
   next();return i;
@@ -9276,7 +9300,7 @@ const CHAT={"ts-vang":/giá vàng|vàng miếng|vàng nhẫn|trang sức|sjc|doj
  "fs-ao":/áo (dài|khoác|thun|sơ mi|polo|len|phông|vest|blazer)|thời trang|hoodie|jacket|sweater|blazer|t-shirt|polo/i,
  "fs-mu":/thời trang|mũ (lưỡi trai|rộng vành|len|bucket|beret|nồi|cói|phớt)|nón lá|chiếc (mũ|nón)|mẫu (mũ|nón)|snapback|beanie|new era/i,
  "fs-kinh":/kính (mắt|râm|mát|cận|thời trang)|mắt kính|gọng|sunglasses|ray-?ban|oakley|eyewear/i};
-const tinChuan=(g,a)=>{const t=a.title||"";return NGUON_CHUAN.test(a.source||"")&&!TIN_RAC.test(t)&&CHU_DE_RE[g].test(t)&&(!CHAT[g]||CHAT[g].test(t))};
+const tinChuan=(g,a)=>{const t=a.title||"";return t.trim().split(/\s+/).length>=4&&NGUON_CHUAN.test(a.source||"")&&!TIN_RAC.test(t)&&CHU_DE_RE[g].test(t)&&(!CHAT[g]||CHAT[g].test(t))};
 /* Tin tức: mỗi khung chỉ nhận bài của đúng nước đó, từ báo uy tín. Bài nhắc 2 nước trở lên bị loại để không lẫn. Thêm tên ca sĩ mới vào đây */
 const NGUON_BAO=/(?<![\p{L}\p{N}])(billboard|rolling stone|variety|associated press|ap news|nhk|yonhap|korea herald|korea times|south china morning)(?![\p{L}\p{N}])/iu;
 const ranh=(x,f)=>new RegExp("(?<![\\p{L}\\p{N}])(?:"+x+")(?![\\p{L}\\p{N}])",f);
@@ -9514,13 +9538,14 @@ function specLi(r,k,n){
 /* Ảnh thật, nét: Wikipedia (ảnh gốc) -> ảnh tìm theo tên trên Bing -> ảnh có sẵn; hỏng hết thì ẩn. Ấn ảnh để phóng to */
 const bingTh=(q,w)=>"https://tse1.mm.bing.net/th?q="+encodeURIComponent(String(q).slice(0,120))+"&w="+w+"&c=7&rs=1&p=0";
 const wikiImg=t=>fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t)).then(r=>r.json()).then(d=>{const o=d.originalimage;if(!o)return null;
-  return[o.width>640&&d.thumbnail?d.thumbnail.source.replace(/\/\d+px-/,"/640px-"):o.source,o.source]}).catch(()=>null);
-function tsImg(r,k){
+  return[o.width>500&&d.thumbnail?d.thumbnail.source.replace(/\/\d+px-/,"/500px-"):o.source,o.source]}).catch(()=>null);
+const ANH_TRONG="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#2a2530"/><text x="48" y="62" font-size="40" text-anchor="middle">💎</text></svg>');
+function tsImg(r,k,dau){
   const a=(k&&ANHTHAT[k]||[])[0];
-  const c=[r[6]&&(()=>wikiImg(r[6])),a&&[a,a.replace("width=500","width=1600")],[bingTh(r[0],640),bingTh(r[0],1600)]].filter(Boolean);
+  const c=[dau&&[dau,dau],r[6]&&(()=>wikiImg(r[6])),a&&[a,a.replace("width=500","width=1280")],[bingTh(r[0],640),bingTh(r[0],1600)]].filter(Boolean);
   const i=mk("img",null,"th");i.loading="eager";i.alt=r[0];i.referrerPolicy="no-referrer";i.decoding="async";i.style.cssText="display:none;cursor:zoom-in;object-fit:cover";
-  const next=async()=>{while(c.length){let u=c.shift();if(typeof u==="function")u=await u();if(u&&u[0]!==i.src){i.dataset.big=u[1];i.src=u[0];return}}i.remove()};
-  i.onload=()=>{if(i.naturalWidth<40)next();else i.style.display=""};
+  const next=async()=>{while(c.length){let u=c.shift();if(typeof u==="function")u=await u();if(u&&u[0]!==i.src){i.dataset.big=u[1];i.src=u[0];return}}if(!i.dataset.trong){i.dataset.trong="1";i.dataset.big="";i.onclick=null;i.style.cursor="default";i.src=ANH_TRONG}};
+  i.onload=()=>{if(!i.dataset.trong&&i.naturalWidth<40)next();else i.style.display=""};
   i.onerror=next;i.onclick=()=>tsZoom(i.dataset.big||i.src,i.src,r[0]);next();return i;
 }
 function tsZoom(big,small,alt){
@@ -9553,7 +9578,8 @@ function tinBox(c,g){
 async function veBia(ol,list){
   const card=ol.closest(".card");if(!card)return;
   for(const a of list){
-    const u=a.image||await ogImage(a.link);if(!u)continue;
+    let u=a.image||await ogImage(a.link);if(!u)continue;
+    if(/bing\.com\/th\?/.test(u))u=u.replace(/&w=\d+&h=\d+/,"&w=960&h=540");
     const ok=await new Promise(r=>{const t=new Image();t.referrerPolicy="no-referrer";t.onload=()=>r(t.naturalWidth>=120);t.onerror=()=>r(false);t.src=u});
     if(!ok)continue;
     let box=card.querySelector(":scope>.bia");
@@ -9609,8 +9635,9 @@ async function giaHang(){
       if(!r.ok||!d.ds||!d.ds.length)return;
       const luc=new Date(d.at).toLocaleDateString("vi-VN");
       c.querySelector("ol.top3:not(.tinmoi)").replaceChildren(...d.ds.map(x=>{
-        const li=mk("li"),i=mk("img",null,"th"),w=mk("div",null,"tx"),dl=mk("dl",null,"spec");
-        i.src=x.anh;i.alt=x.ten;i.referrerPolicy="no-referrer";i.style.cssText="cursor:zoom-in;object-fit:contain;background:#fff";i.onclick=()=>tsZoom(x.anh,x.anh,x.ten);
+        const goc=Object.values(TSINFO).flat().find(r=>r[0]===x.ten),goc2=Object.values(FSINFO).flat().find(r=>r[0]===x.ten);
+        const li=mk("li"),i=tsImg([x.ten,0,0,0,0,0,(goc&&goc[6])||(goc2&&goc2[7])||""],"",x.anh),w=mk("div",null,"tx"),dl=mk("dl",null,"spec");
+        i.style.objectFit="contain";i.style.background="#fff";
         [["Giá trị",x.gia],["Nơi bán",x.noi],["Đánh giá",x.sao?x.sao+"/5":""],["Cập nhật",luc]].forEach(([k,v])=>{if(v)dl.append(mk("dt",k),mk("dd",v))});
         w.append(mk("b",x.ten,"tsn"),dl);li.append(i,w);return li;
       }));
@@ -9737,7 +9764,7 @@ function dongSanh(k,nhan,da){
   if(!a&&!r)return null;
   if(a)da.add(a.title);
   const li=mk("li"),w=mk("div",null,"tx");
-  const img=a&&a.image?artThumb(a,null,true):r?tsImg(fs?[r[0],0,0,0,0,0,r[7]]:r,k):artThumb(a,null,true);
+  const img=a?artThumb(a,null,true):r?tsImg(fs?[r[0],0,0,0,0,0,r[7]]:r,k):artThumb(a,null,true);
   img.style.pointerEvents="none";
   w.append(mk("span",a?a.title:r[0],"t"),mk("span",[nhan.replace(/^\S+\s/,""),a?tinMeta(a):(fs?r[4]:r[3])].filter(Boolean).join(" · "),"a"));
   li.append(img,w);return li;
