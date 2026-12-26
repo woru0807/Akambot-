@@ -94,7 +94,7 @@ html.dockon .app{padding-bottom:calc(28px + 88px)}
 .stage:has(iframe){padding:0}
 .stage iframe{width:100%;height:100%;border:0;display:block}
 .stage a{color:var(--g)}
-.ctl{display:flex;align-items:center;justify-content:space-between;margin:22px 4px 12px}
+.ctl{display:flex;align-items:center;justify-content:center;gap:18px;margin:22px auto 12px;padding:8px 18px;background:var(--in);border-radius:999px;width:fit-content;max-width:100%}
 .ib{background:none;border:0;color:var(--mut);font-size:22px;padding:8px;cursor:pointer}.ib.on{color:var(--g)}
 .pp{width:68px;height:68px;border-radius:50%;border:0;font-size:26px;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--g),var(--g2));box-shadow:0 0 28px rgba(16,185,129,.45)}
 input[type=range]{width:100%;accent-color:var(--g)}
@@ -102,7 +102,7 @@ input[type=range]{width:100%;accent-color:var(--g)}
 .row{display:flex;gap:10px;margin-top:12px}
 .row input,textarea.fb{flex:1;min-width:0;background:var(--in);border:1px solid var(--line);color:var(--text);border-radius:16px;padding:13px 14px;font:inherit;outline:none}
 .btn{border:0;border-radius:16px;padding:12px 20px;color:#fff;font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--g),var(--g2))}
-.q{list-style:none;margin:12px 0 0;padding:0}
+.q{list-style:none;margin:12px 0 0;padding:0;max-height:52vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--g) transparent}.q::-webkit-scrollbar{width:7px}.q::-webkit-scrollbar-thumb{background:var(--g);border-radius:4px}
 .q li{display:flex;align-items:center;gap:8px;padding:10px 2px;border-top:1px solid var(--line)}
 .q li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .q li.cur span{color:var(--g);font-weight:600}
@@ -1702,7 +1702,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
     <ul class="sr" id="favl" hidden></ul></div>
   <div class="card">
     <h2>🌐 Phát nhạc từ link bất kỳ</h2>
-    <div class="row"><input id="url" type="url" placeholder="Dán link YouTube, Spotify, SoundCloud, mp3…"><button class="btn" id="go">▶ Phát</button></div>
+    <div class="row" style="border:1px solid var(--g);border-radius:18px;padding:4px;box-shadow:0 0 0 3px rgba(0,255,170,.12)"><input id="url" type="url" placeholder="Dán link YouTube, Spotify, SoundCloud, mp3…"><button class="btn" id="go">▶ Phát</button></div>
     <div id="msg"></div>
     <ul class="q" id="queue"></ul>
   </div>
@@ -4378,7 +4378,7 @@ html.dockon .app{padding-bottom:calc(28px + 88px)}
 .stage:has(iframe){padding:0}
 .stage iframe{width:100%;height:100%;border:0;display:block}
 .stage a{color:var(--g)}
-.ctl{display:flex;align-items:center;justify-content:space-between;margin:22px 4px 12px}
+.ctl{display:flex;align-items:center;justify-content:center;gap:18px;margin:22px auto 12px;padding:8px 18px;background:var(--in);border-radius:999px;width:fit-content;max-width:100%}
 .ib{background:none;border:0;color:var(--mut);font-size:22px;padding:8px;cursor:pointer}.ib.on{color:var(--g)}
 .pp{width:68px;height:68px;border-radius:50%;border:0;font-size:26px;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--g),var(--g2));box-shadow:0 0 28px rgba(16,185,129,.45)}
 input[type=range]{width:100%;accent-color:var(--g)}
@@ -4386,7 +4386,7 @@ input[type=range]{width:100%;accent-color:var(--g)}
 .row{display:flex;gap:10px;margin-top:12px}
 .row input,textarea.fb{flex:1;min-width:0;background:var(--in);border:1px solid var(--line);color:var(--text);border-radius:16px;padding:13px 14px;font:inherit;outline:none}
 .btn{border:0;border-radius:16px;padding:12px 20px;color:#fff;font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--g),var(--g2))}
-.q{list-style:none;margin:12px 0 0;padding:0}
+.q{list-style:none;margin:12px 0 0;padding:0;max-height:52vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--g) transparent}.q::-webkit-scrollbar{width:7px}.q::-webkit-scrollbar-thumb{background:var(--g);border-radius:4px}
 .q li{display:flex;align-items:center;gap:8px;padding:10px 2px;border-top:1px solid var(--line)}
 .q li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .q li.cur span{color:var(--g);font-weight:600}
@@ -6441,7 +6441,7 @@ const EMAILJS={service:"",template:"",key:""};/* Gửi mã quên mật khẩu b�
 const API="https://soft-glitter-e476.nphi0807.workers.dev";/* Dán URL Cloudflare Worker của bạn vào đây, ví dụ "https://akam.ten-ban.workers.dev" (không có dấu / ở cuối) */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* Tự báo lỗi JavaScript về Worker (/api/report) để bot tự sửa lỗi chẩn đoán; tối đa 5 lần mỗi lần mở trang */
-(()=>{let n=0;const rp=(m,src)=>{if(!API||n++>=5)return;try{fetch(API+"/api/report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({msg:String(m||"").slice(0,200),src:String(src||"").slice(0,60)}),keepalive:true}).catch(()=>{})}catch(e){}};
+(()=>{let n=0;const seen=new Set();const rp=(m,src)=>{if(!API||n>=5)return;const k=String(m||"").slice(0,200)+"|"+String(src||"").slice(0,60);if(seen.has(k))return;seen.add(k);n++;try{fetch(API+"/api/report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({msg:String(m||"").slice(0,200),src:String(src||"").slice(0,60)}),keepalive:true}).catch(()=>{})}catch(e){}};
 addEventListener("error",e=>rp(e.message,(e.filename||"").split("/").pop()+":"+e.lineno));
 addEventListener("unhandledrejection",e=>rp((e.reason&&e.reason.message)||e.reason,"promise"))})();
 /* Admin: không bị khóa tạm / chặn / giới hạn tốc độ trên thiết bị đã đăng nhập vai trò admin */
@@ -7970,7 +7970,7 @@ const KHO=(()=>{
   addEventListener('hashchange',chk);
   async function sync(){
     try{
-      window.__admLoi='Không kết nối được máy chủ.';const r=await call('GET');if(!r.ok){const x=await r.json().catch(()=>({}));window.__admLoi=(r.status===401||r.status===403?'Mã không khớp ADMIN_CODE trên máy chủ':x.error||'Máy chủ báo lỗi')+' (mã lỗi '+r.status+').';return false}
+      window.__admLoi='Không kết nối được máy chủ.';const r=await call('GET');if(!r.ok){const x=await r.json().catch(()=>({}));if(r.status===401||r.status===403){window.__admLoi='Mã không khớp ADMIN_CODE trên máy chủ (mã lỗi '+r.status+').';LS.set('akam:adm','')}else window.__admLoi=(x.error||'Máy chủ báo lỗi')+' (mã lỗi '+r.status+').';return false}
       const j=await r.json();
       $('dmsg').textContent=j.discord?'✅ Đã liên kết Discord cho mọi người.':'Chưa liên kết.';
       $('akmsg').textContent=j.ai?'✅ Đã liên kết AI cho mọi người.':'Chưa liên kết.';
@@ -8046,9 +8046,12 @@ const KHO=(()=>{
   };
   const afo=$('afout'),afm=$('afmsg');
   $('afrun').onclick=async()=>{
+    if($('afrun').disabled)return;$('afrun').disabled=true;
     afo.hidden=true;
-    const j=await af('/api/autofix','POST',afm,'Đang nhờ AI chẩn đoán lỗi… (có thể mất vài giây)');
-    if(j){afm.textContent='✅ Xong. Báo cáo cũng đã gửi về Discord nếu đã liên kết.';afo.textContent=j.report||'Không có gì để báo cáo.';afo.hidden=false}
+    try{
+      const j=await af('/api/autofix','POST',afm,'Đang nhờ AI chẩn đoán lỗi… (có thể mất vài giây)');
+      if(j){afm.textContent='✅ Xong. Báo cáo cũng đã gửi về Discord nếu đã liên kết.';afo.textContent=j.report||'Không có gì để báo cáo.';afo.hidden=false}
+    }finally{$('afrun').disabled=false}
   };
   $('aflist').onclick=async()=>{
     afo.hidden=true;
@@ -8061,8 +8064,9 @@ const KHO=(()=>{
   };
   $('aftog').onclick=()=>{
     if(!ADM){afm.textContent='Hãy nhập mã admin ở trên trước.';return}
+    if($('aftog').disabled)return;$('aftog').disabled=true;
     afo.hidden=true;
-    put({autofix:!AF},afm,!AF?'✅ Đã bật bot tự sửa lỗi.':'Đã tắt bot tự sửa lỗi.').then(()=>sync());
+    put({autofix:!AF},afm,!AF?'✅ Đã bật bot tự sửa lỗi.':'Đã tắt bot tự sửa lỗi.').then(()=>sync()).finally(()=>{$('aftog').disabled=false});
   };
   $('afclr').onclick=()=>{
     if(!ADM){afm.textContent='Hãy nhập mã admin ở trên trước.';return}
@@ -8994,7 +8998,7 @@ function ogImage(link){
     try{u=new URL(u,link).href}catch(e){}
     return u.replace(/^http:/,"https:");
   };
-  return ogP[link]=pull("https://api.allorigins.win/raw?url=").catch(()=>pull("https://api.codetabs.com/v1/proxy/?quest=")).then(u=>{OGM[link]=u;ogSave();return u}).catch(()=>"");
+  return ogP[link]=pull("https://api.allorigins.win/raw?url=").catch(()=>pull("https://api.codetabs.com/v1/proxy/?quest=")).catch(()=>pull("https://corsproxy.io/?url=")).then(u=>{OGM[link]=u;ogSave();return u}).catch(()=>"");
 }
 /* Ảnh nhỏ của một bài: ảnh có sẵn -> ảnh og:image của bài -> biểu tượng. Không bao giờ dùng chung một ảnh cho nhiều bài */
 /* Ảnh tin tức: chỉ dùng ảnh thật (ảnh của tin -> ảnh đại diện bài báo -> ảnh tìm theo tiêu đề), không dùng ảnh vẽ; ấn ảnh để phóng to */
@@ -9030,7 +9034,7 @@ const VI=/[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹ
 async function appleMoi(g){
   const u="https://rss.marketingtools.apple.com/api/v2/"+CC[g]+"/music/most-played/"+(g==="vpop"?100:10)+"/songs.json";
   const get=async p=>{const r=await tmo(p+encodeURIComponent(u),7000);if(!r.ok)throw new Error("HTTP "+r.status);const f=(await r.json()).feed;if(!f||!(f.results||[]).length)throw new Error("rỗng");return f};
-  const f=await get("https://api.allorigins.win/raw?url=").catch(()=>get("https://api.codetabs.com/v1/proxy/?quest="));
+  const f=await get("https://api.allorigins.win/raw?url=").catch(()=>get("https://api.codetabs.com/v1/proxy/?quest=")).catch(()=>get("https://corsproxy.io/?url="));
   let list=f.results.map(e=>({title:e.name,artist:e.artistName,image:(e.artworkUrl100||"").replace("100x100","200x200")}));
   if(g==="vpop")list=list.filter(k=>VI.test(k.title+" "+k.artist));
   if(!list.length)throw new Error("rỗng");
@@ -9146,7 +9150,7 @@ async function tmoGoc(url,ms){const ctl=new AbortController(),tm=setTimeout(()=>
 async function viaBing(q){
   const u="https://www.bing.com/news/search?format=rss&setmkt=vi-VN&setlang=vi&q="+encodeURIComponent(q);
   const get=async p=>{const r=await tmo(p+encodeURIComponent(u),7000),t=await r.text();if(!r.ok||!t.includes("<item"))throw new Error("HTTP "+r.status);return t};
-  const xml=await get("https://api.allorigins.win/raw?url=").catch(()=>get("https://api.codetabs.com/v1/proxy/?quest="));
+  const xml=await get("https://api.allorigins.win/raw?url=").catch(()=>get("https://api.codetabs.com/v1/proxy/?quest=")).catch(()=>get("https://corsproxy.io/?url="));
   const x=new DOMParser().parseFromString(xml,"text/xml");
   const l=[...x.getElementsByTagName("item")].map(i=>{
     const v=n=>{const e=i.getElementsByTagName(n)[0];return e?e.textContent:""};
@@ -9168,7 +9172,8 @@ async function viaRss2Json(q){
 }
 /* Nguồn 3: Google News RSS qua allorigins (dự phòng) */
 async function viaProxy(q){
-  const r=await tmo("https://api.allorigins.win/raw?url="+encodeURIComponent(gnRss(q)),9000);
+  let r=await tmo("https://api.allorigins.win/raw?url="+encodeURIComponent(gnRss(q)),9000);
+  if(!r.ok)r=await tmo("https://corsproxy.io/?url="+encodeURIComponent(gnRss(q)),9000);
   if(!r.ok)throw new Error("HTTP "+r.status);
   const x=new DOMParser().parseFromString(await r.text(),"text/xml");
   return[...x.querySelectorAll("item")].map(i=>{const g=n=>{const e=i.querySelector(n);return e?e.textContent:""},p=splitSrc(g("title"));return{title:p[0],link:g("link"),source:g("source")||p[1],time:toISO(g("pubDate"))}});
@@ -9180,7 +9185,7 @@ const rssCache={};
 function docRSS(ten,u){
   const c=rssCache[u];if(c&&Date.now()-c.at<24e4)return c.p;
   const get=async p=>{const r=await tmo(p+encodeURIComponent(u),8000),t=await r.text();if(!r.ok||!t.includes("<item"))throw new Error("HTTP "+r.status);return t};
-  const p=get("https://api.allorigins.win/raw?url=").catch(()=>get("https://api.codetabs.com/v1/proxy/?quest=")).then(xml=>
+  const p=get("https://api.allorigins.win/raw?url=").catch(()=>get("https://api.codetabs.com/v1/proxy/?quest=")).catch(()=>get("https://corsproxy.io/?url=")).then(xml=>
     [...new DOMParser().parseFromString(xml,"text/xml").getElementsByTagName("item")].map(i=>{
       const v=n=>{const e=i.getElementsByTagName(n)[0];return e?e.textContent.trim():""};
       const enc=i.getElementsByTagName("enclosure")[0],mo=v("description"),anh=/<img[^>]+src=["']([^"']+)/i.exec(mo);
