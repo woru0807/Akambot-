@@ -9583,8 +9583,8 @@ function veTin(ol,list){
 async function fillTin(ol,force){
   const g=ol.dataset.g,c=newsCache[g];
   if(!ol.dataset.sig&&c&&c.list&&locChuDe(g,c.list).length)veTin(ol,locChuDe(g,c.list));/* hiện ngay tin đã lưu, rồi mới tải tin mới */
-  try{veTin(ol,await getNews(g,force))}
-  catch(e){/* chưa có tin: giữ ẩn khung, lần cập nhật sau tự thử lại */}
+  try{veTin(ol,await getNews(g,force));delete ol.dataset.loi}
+  catch(e){ol.dataset.loi=String((e&&e.message)||"lỗi mạng").slice(0,160);/* chưa có tin: giữ ẩn khung, lần cập nhật sau tự thử lại */}
 }
 async function capNhatTin(gid,sid,note,ds,force){
   const grid=document.getElementById(gid),s=document.getElementById(sid);
@@ -9595,7 +9595,8 @@ async function capNhatTin(gid,sid,note,ds,force){
   finally{
     tinBusy[gid]=0;
     const t=Math.max(0,...ds.map(x=>(newsCache[x[0]]||{at:0}).at));
-    ghi("Tin mới tự cập nhật mỗi 5 phút"+(t?" · lần cuối "+hhmm(t):""));
+    const o=[...grid.querySelectorAll(".tinmoi")],hong=o.filter(x=>x.dataset.loi);
+    ghi("Tin mới tự cập nhật mỗi 5 phút"+(t?" · lần cuối "+hhmm(t):"")+(hong.length&&/^(tsg|fsg)$/.test(gid)?" · "+hong.length+"/"+o.length+" mục chưa có tin ("+[...new Set(hong.map(x=>x.dataset.loi))].slice(0,2).join(" | ")+")":""));
   }
 }
 let tsInit=false,tsAt=0;
@@ -9755,7 +9756,7 @@ let sanhBusy=false;
 async function capNhatSanh(force){
   veSanh("tsgo",TS);veSanh("ttgo",FS);
   if(sanhBusy)return;sanhBusy=true;
-  try{for(const [ds,id] of [[TS,"tsgo"],[FS,"ttgo"]])for(const [k] of ds){try{await getNews(k,force);veSanh(id,ds)}catch(e){}}}
+  try{await Promise.all([[TS,"tsgo"],[FS,"ttgo"]].flatMap(([ds,id])=>ds.map(([k])=>getNews(k,force).then(()=>veSanh(id,ds),()=>{}))))}
   finally{sanhBusy=false}
 }
 setTimeout(()=>capNhatSanh(false),1500);
