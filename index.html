@@ -6501,6 +6501,7 @@ function route(){
   /* Young man: dùng chung giao diện Young man, chỉ admin mở được */
   const jar=h==="jarvis"&&!!(window.__admOn||(window.__admOn===undefined&&LS.get('akam:adm','')));if(jar)p="ai";
   window.__jarvis=jar;
+  window.__jvSyncPersona&&window.__jvSyncPersona();
   const jvk=document.getElementById("jv"),jvm=document.getElementById("jvmemn");if(jvk)jvk.classList.toggle("adm",jar);if(jvm)jvm.parentNode.firstChild.textContent="Trí nhớ của "+(jar?"Javier":"Young man")+" (";
   const jt=document.querySelector("#jv .jvh b"),jo=$("jvorb");if(jt)jt.textContent=jar?"🤖 Javier":"🎙️ Young man";
   if(jo)jo.setAttribute("aria-label","Chạm 1 lần mở menu, chạm 2 lần để nói chuyện với "+(jar?"Javier":"Young man"));
@@ -6808,14 +6809,32 @@ $("fsend").onclick=async()=>{
 (()=>{
   const webOn=()=>true; /* luôn bật */
   const SRc=window.SpeechRecognition||window.webkitSpeechRecognition,MODEL="claude-sonnet-5-5";
-  let hist=[],busy=false,stream=null,rec=null,speaking=false,starting=false,auto=LS.get("akam:jvauto",false)===true;
+  let HIST={ym:[],jar:[]},AUTO={ym:LS.get("akam:jvauto_ym",false)===true,jar:LS.get("akam:jvauto_jar",false)===true};
+  let hist=HIST.ym,busy=false,stream=null,rec=null,speaking=false,starting=false,auto=AUTO.ym;
+  let jAwake=false,jKetNoi=LS.get("akam:jvketnoi",false)===true;/* Jarvis: máy có đang mở không; đã được phép kết nối Young man chưa */
   let after=null; /* việc làm sau khi Young man nói xong */
-  const setAuto=v=>{auto=v;LS.set("akam:jvauto",v)};
+  const setAuto=v=>{auto=v;const k=window.__jarvis?"jar":"ym";AUTO[k]=v;LS.set("akam:jvauto_"+k,v)};
+  /* Young man và Jarvis không liên quan gì đến nhau: đổi nhân vật thì đổi hẳn bộ nhớ hội thoại + trạng thái nghe */
+  window.__jvSyncPersona=()=>{
+    const k=window.__jarvis?"jar":"ym";hist=HIST[k];auto=AUTO[k];
+    if(rec)try{rec.abort()}catch(e){}
+    if(!window.__jarvis){jAwake=false}
+    cfg();if(!busy)jorb("",idleText());
+  };
   /* từ đánh thức "music": đang chờ thì bỏ qua mọi câu khác; thức 30 giây sau câu cuối */
   const WAKE=/(^|\s)((?:a|ê|à|á|ơ|hey) ?(?:boy|boi|bôi|bòi|bói|bồi))(?=$|[\s.,!?])/i;
-  let until=0;const awake=()=>Date.now()<until,wakeUp=()=>{until=Date.now()+30000};
-  const idleText=()=>auto?"Đang chờ “a boy”":"Chờ lệnh";
+  const J_WAKE=/tỉnh\s*dậy/i,J_SLEEP=/^\s*nghỉ\s*[.!]*\s*$/i;
+  let until=0;
+  const awake=()=>window.__jarvis?jAwake:Date.now()<until;
+  const wakeUp=()=>{if(!window.__jarvis)until=Date.now()+30000};/* Jarvis thức tới khi tự bảo "nghỉ", không tự tắt theo giờ */
+  const idleText=()=>window.__jarvis?(jAwake?"Đang nghe (nói “nghỉ” để tắt máy)":(auto?"Đã mở máy · chờ nói “tỉnh dậy”":"Đã tắt máy")):(auto?"Đang chờ “a boy”":"Chờ lệnh");
   function heard(t){
+    if(window.__jarvis){
+      if(J_SLEEP.test(t)){jAwake=false;$("jvsaid").textContent="Đã tắt máy.";jlog("t","< Đã tắt máy.");jspeak("Đã tắt máy. Cứ nói tỉnh dậy khi cần mình.");jorb("",idleText());return}
+      if(!jAwake){const m=J_WAKE.exec(t);if(!m)return;jAwake=true;const con=t.slice(m.index+m[0].length).replace(/^[\s.,!?]+/,"");
+        if(!con){$("jvsaid").textContent="Mình dậy rồi, đang nghe.";jlog("t","< Mình dậy rồi, đang nghe.");jspeak("Mình dậy rồi, đang nghe đây");return}
+        ask(con);return}
+      ask(t);return}
     if(!awake()){const m=WAKE.exec(t);if(!m)return;wakeUp();t=t.slice(m.index+m[0].length).replace(/^[\s.,!?]+/,"");
       if(!t){$("jvsaid").textContent="Mình nghe đây.";jlog("t","< Mình nghe đây.");jspeak("Mình nghe đây");return}}
     wakeUp();ask(t)}
@@ -6827,7 +6846,7 @@ $("fsend").onclick=async()=>{
   async function micOK(){try{const t=await navigator.mediaDevices.getUserMedia({audio:true});t.getTracks().forEach(x=>x.stop());return true}catch(e){return e&&e.name==="NotFoundError"?"audio-capture":"not-allowed"}}
   const jlog=(c,t)=>{const l=$("jvlog");if(l.textContent==="Chưa có lệnh nào.")l.textContent="";const d=document.createElement("div");d.className=c;d.textContent=t;l.appendChild(d);l.scrollTop=l.scrollHeight;return d};
   const jorb=(c,s)=>{$("jvorb").className="jvorb "+c;$("jvstate").textContent=s};
-  const cfg=()=>{$("jvcfg").textContent=LS.get("akam:ak","")?"Sẵn sàng · "+MODEL+" · giọng miễn phí trên máy":"Sẵn sàng · chạm 2 lần vào vòng để nói"};
+  const cfg=()=>{const vip=window.__jarvis?"👑 AI VIP · ":"";$("jvcfg").textContent=vip+(LS.get("akam:ak","")?"Sẵn sàng · "+MODEL+" · giọng miễn phí trên máy":(window.__jarvis?"Nói “tỉnh dậy” để đánh thức":"Sẵn sàng · chạm 2 lần vào vòng để nói"))};
   /* ---- công cụ chạy trong trình duyệt ---- */
   const fsr=()=>LS.get("akam:jvfs",{}),fsw=o=>LS.set("akam:jvfs",o);
   const norm=p=>String(p||"").replace(/^\/+/,"").replace(/\.\.+/g,".").trim();
@@ -6877,11 +6896,12 @@ $("fsend").onclick=async()=>{
   /* Công cụ quản lý web: chỉ chạy khi đã mở khóa admin */
   const adm=()=>{if(!window.__admOn)throw new Error("Cần nhập mã admin ở Cài đặt, mục Quản lý.")},txt=id=>(document.getElementById(id)||{}).textContent||"";
   const AT={
-    web_open_page:["Admin: mở một trang của web.",async i=>{adm();if(!PAGES.includes(i.page))throw new Error("Không có trang này");after=()=>{location.hash="#"+i.page};return "Sẽ mở trang "+i.page},{page:{type:"string",enum:PAGES}}],
+    web_open_page:["Admin: mở một trang của web.",async i=>{adm();if(!PAGES.includes(i.page))throw new Error("Không có trang này");if(i.page==="ai"&&!jKetNoi)throw new Error("Chủ chưa cho phép Jarvis kết nối với Young man. Chủ cần nói “kết nối với young man” trước.");after=()=>{location.hash="#"+i.page};return "Sẽ mở trang "+i.page},{page:{type:"string",enum:PAGES}}],
     web_stats:["Admin: xem thống kê người truy cập. Dấu – nghĩa là chưa tải, cần mở trang caocap trước.",async()=>{adm();return "Online: "+txt("st-on")+"; hôm nay: "+txt("st-td")+"; tổng người: "+txt("st-vi")+"; lượt: "+txt("st-vs")+"; đã đăng ký: "+txt("st-us")}],
     web_fix:["Admin: chạy tự sửa lỗi và đọc kết quả.",async()=>{adm();document.getElementById("afrun").click();await new Promise(r=>setTimeout(r,4000));return txt("afout")||txt("afmsg")||"Đã bấm chạy, chưa có kết quả."}]
   };
-  for(const [name,[description,fn,props]] of Object.entries(AT)){TOOLS.push({name,description,input_schema:{type:"object",properties:props||{},required:props?Object.keys(props):[]}});IMPL[name]=fn}
+  const JARVIS_TOOLS=[];
+  for(const [name,[description,fn,props]] of Object.entries(AT)){JARVIS_TOOLS.push({name,description,input_schema:{type:"object",properties:props||{},required:props?Object.keys(props):[]}});IMPL[name]=fn}
   function moPhongBay(i){
     const h=Number(i.altitude_m),v=Number(i.speed_ms),A=i.area_m2==null?.7:Number(i.area_m2),Cd=i.drag_coef==null?1:Number(i.drag_coef);
     if(!(h>=0&&h<=20000&&v>=0&&v<=600&&A>0&&Cd>0))throw new Error("Cần độ cao 0–20000 m, vận tốc 0–600 m/s, diện tích và hệ số cản lớn hơn 0");
@@ -6913,10 +6933,10 @@ $("fsend").onclick=async()=>{
   };
   IMPL.open_page=async i=>{const pg=String(i.page||"").trim();if(!PAGES.includes(pg))return "Web không có trang đó.";if(PREMP.includes(pg)&&!window.__admOn)return "Trang này cần nhập mã admin trước.";location.hash="#"+pg;return "Mở ngay đây."};
   TOOLS.push({name:"open_page",description:"Mở một trang của web khi người dùng yêu cầu.",input_schema:{type:"object",properties:{page:{type:"string",enum:PAGES}},required:["page"]}});
-  const SYS="Bạn là "+(window.__jarvis?"Javier":"Young man")+", trợ lý giọng nói chạy trong trình duyệt của người dùng."+(window.__jarvis?" Nói chuyện dí dỏm, hơi châm biếm, đôi khi mỉa mai nhẹ nhàng kiểu quản gia tinh anh, nhưng luôn tuyệt đối trung thành và tôn trọng chủ, không bao giờ thật sự xúc phạm.":"")+" Trả lời bằng tiếng Việt, ngắn gọn (1-3 câu), tự nhiên để đọc thành tiếng, không dùng markdown. Bạn có công cụ thật: kho file lưu trên thiết bị, tính toán, tìm kiếm web (khi chủ cho phép), tải trang https, quét camera để nhận diện khuôn mặt và đồ vật đã ghi nhớ, xem giờ, tạo liên kết bản đồ và hẹn việc mỗi ngày. Khi được nhờ làm việc, hãy gọi công cụ rồi báo kết quả thật, không bịa kết quả. Thiếu thông tin quan trọng thì hỏi lại một câu ngắn. Những gì bạn không thật sự làm được (như xâm nhập hệ thống người khác, theo dõi người khác, đo chỉ số y tế), hãy nói thẳng là không làm được thay vì giả vờ.";
+  const SYS=()=>"Bạn là "+(window.__jarvis?"Javier":"Young man")+", trợ lý giọng nói chạy trong trình duyệt của người dùng."+(window.__jarvis?" Bạn là AI cấp cao nhất (VIP) của web này, là bộ não quản lý web: tự quét lỗi và tự sửa web khi được nhờ hoặc theo lịch. Bạn hoàn toàn tách biệt với Young man: không chia sẻ trí nhớ, không tự ý hoạt động ở giao diện Young man hay nói thay Young man, trừ khi chủ đã ra lệnh “kết nối với young man”. Nói chuyện dí dỏm, hơi châm biếm, đôi khi mỉa mai nhẹ nhàng kiểu quản gia tinh anh, nhưng luôn tuyệt đối trung thành và tôn trọng chủ, không bao giờ thật sự xúc phạm.":"")+" Trả lời bằng tiếng Việt, ngắn gọn (1-3 câu), tự nhiên để đọc thành tiếng, không dùng markdown. Bạn có công cụ thật: kho file lưu trên thiết bị, tính toán, tìm kiếm web (khi chủ cho phép), tải trang https, quét camera để nhận diện khuôn mặt và đồ vật đã ghi nhớ, xem giờ, tạo liên kết bản đồ và hẹn việc mỗi ngày. Khi được nhờ làm việc, hãy gọi công cụ rồi báo kết quả thật, không bịa kết quả. Thiếu thông tin quan trọng thì hỏi lại một câu ngắn. Những gì bạn không thật sự làm được (như xâm nhập hệ thống người khác, theo dõi người khác, đo chỉ số y tế), hãy nói thẳng là không làm được thay vì giả vờ.";
   async function claude(messages){
     const k=LS.get("akam:ak","");if(!k)throw new Error("Chưa có khóa Anthropic. Vào Cài đặt, mục Quản lý, thẻ Cài đặt Young man để dán khóa.");
-    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:AH(k),body:JSON.stringify({model:MODEL,max_tokens:2048,system:SYS,tools:webOn()?TOOLS.concat([{type:"web_search_20250305",name:"web_search",max_uses:3}]):TOOLS,messages:messages})});
+    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:AH(k),body:JSON.stringify({model:MODEL,max_tokens:2048,system:SYS(),tools:(window.__jarvis?TOOLS.concat(JARVIS_TOOLS):TOOLS).concat(webOn()?[{type:"web_search_20250305",name:"web_search",max_uses:3}]:[]),messages:messages})});
     const j=await r.json();if(!r.ok)throw new Error(r.status===401?"Khóa Anthropic không đúng.":(j.error&&j.error.message)||"Lỗi API "+r.status);return j}
 
   /* ---- chế độ không cần khóa: hiểu các lệnh quen thuộc ngay trong trình duyệt ---- */
@@ -7018,6 +7038,14 @@ $("fsend").onclick=async()=>{
     finally{clearTimeout(to)}
   }
   const local=t=>{const l=t.replace(/^(young ?man[,! ]*)?(hãy |bạn )?/i,""),m=SH.exec(l);
+    if(window.__jarvis&&window.__admOn&&/^(quét|kiểm tra|rà soát)( toàn bộ)? lỗi( web)?$|^(sửa|tự sửa)( lỗi)?( web)?( ngay)?$/i.test(l.trim()))
+      return async()=>{$("jvsaid").textContent="Đang quét và tự sửa lỗi web…";jorb("think","Đang quét lỗi web");
+        let o;try{o=await IMPL.web_fix()}catch(e){o=e.message}
+        $("jvsaid").textContent=o;jlog("t","< "+o);jorb("speak","Javier trả lời");await jspeak("Đã quét xong web. "+String(o).slice(0,200))};
+    if(window.__jarvis&&/^(kết nối|cho phép kết nối)( với)? young ?man$/i.test(l.trim()))
+      return async()=>{jKetNoi=true;LS.set("akam:jvketnoi",true);const o="Đã kết nối với Young man. Mình được phép mở và thao tác bên đó.";$("jvsaid").textContent=o;jlog("t","< "+o);await jspeak(o)};
+    if(window.__jarvis&&/^ngắt kết nối( với)? young ?man$/i.test(l.trim()))
+      return async()=>{jKetNoi=false;LS.set("akam:jvketnoi",false);const o="Đã ngắt kết nối với Young man.";$("jvsaid").textContent=o;jlog("t","< "+o);await jspeak(o)};
     if(m)return()=>sherlock(m[1]);
     if(window.k3run&&/^(vẽ|mô phỏng|sửa hình) /i.test(l))return()=>{window.k3run(l.replace(/^sửa hình/i,"sửa"));$("jvsaid").textContent="“"+t+"” → xem ở Khung 3D"}};
   let dang=false;
@@ -7080,7 +7108,7 @@ $("fsend").onclick=async()=>{
   $("jvhud").addEventListener("keydown",e=>{const g=e.target.closest&&e.target.closest(".wg");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();wheel(false);act(g.dataset.k)}});
   $("jvgo").onclick=()=>ask($("jvcmd").value);
   $("jvcmd").onkeydown=e=>{if(e.key==="Enter")$("jvgo").click()};
-  $("jvnew").onclick=()=>{hist=[];$("jvsaid").textContent="Đã bắt đầu cuộc trò chuyện mới.";$("jvlog").innerHTML='<div class="d">Chưa có lệnh nào.</div>'};
+  $("jvnew").onclick=()=>{hist=HIST[window.__jarvis?"jar":"ym"]=[];$("jvsaid").textContent="Đã bắt đầu cuộc trò chuyện mới.";$("jvlog").innerHTML='<div class="d">Chưa có lệnh nào.</div>'};
   $("jvksave").onclick=()=>{const k=$("jvkey").value.trim(),m=$("jvsetmsg");if(!/^sk-ant-[\w-]{20,}$/.test(k)){m.textContent="Khóa không hợp lệ (phải bắt đầu bằng sk-ant-).";return}LS.set("akam:ak",k);$("jvkey").value="";m.textContent="✅ Đã lưu khóa Anthropic.";cfg()};
   /* ---- chiếu hình 3D đè lên camera (vẽ bằng canvas, không cần thư viện) ---- */
   const SHAPES={heart:"trái tim",cube:"khối lập phương",ball:"quả cầu",donut:"bánh vòng",boot:"ủng giáp",reactor:"lò phản ứng"},KEYS=Object.keys(SHAPES);
@@ -7235,6 +7263,11 @@ $("fsend").onclick=async()=>{
     for(const t of LS.get("akam:jvsch",[])){const key=t.id+day;if(t.time!==hm||done.has(key))continue;done.add(key);
       if(!LS.get("akam:ak","")){jlog("t","[nhắc "+t.time+"] "+t.instruction);jspeak("Nhắc bạn: "+t.instruction);continue}
       try{const j=await agent("Việc đã hẹn lúc "+t.time+": "+t.instruction+". Hãy thực hiện rồi ghi kết quả vào file ket-qua-"+t.time.replace(":","h")+".txt.");jlog("t","[hẹn giờ "+t.time+"] "+j.reply)}catch(e){jlog("e","[hẹn giờ] "+e.message)}}},20000);
+  /* Jarvis: tự quét và tự sửa lỗi web mỗi 10 phút khi máy đang mở */
+  setInterval(async()=>{
+    if(!window.__jarvis||!jAwake||!window.__admOn||!onJv()||busy||speaking)return;
+    try{const o=await IMPL.web_fix();jlog("t","[tự quét lỗi] "+o)}catch(e){jlog("e","[tự quét lỗi] "+e.message)}
+  },600000);
   cfg();
 })();
 
