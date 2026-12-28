@@ -9589,8 +9589,8 @@ async function veBia(ol,list){
     if(!ok)continue;
     let box=card.querySelector(":scope>.bia");
     if(box&&box.dataset.src===u)return;
-    const n=mk("a",null,"bia"),i=mk("img"),c=mk("span",[a.title,a.source].filter(Boolean).join(" · ")+" ↗");
-    n.dataset.src=u;n.href=a.link;n.target="_blank";n.rel="noopener noreferrer";n.style.cssText="display:block;margin:8px 0;text-decoration:none;color:inherit";
+    const n=mk("div",null,"bia"),i=mk("img"),c=mk("span",[a.title,a.source].filter(Boolean).join(" · "));
+    n.dataset.src=u;n.style.cssText="display:block;margin:8px 0;color:inherit";
     i.alt=a.title||"";i.referrerPolicy="no-referrer";i.src=u;i.style.cssText="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px";
     c.style.cssText="display:block;margin-top:6px";n.append(i,c);
     if(box)box.replaceWith(n);else card.querySelector(":scope>b").after(n);
